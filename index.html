@@ -281,6 +281,7 @@ main.library>#list{margin-right:-24px;padding-right:24px}main.library{overflow-x
 #exitpop.on{opacity:1}
 #exitpop,#exitpop *{font-family:Staatliches,sans-serif!important;font-weight:400!important;letter-spacing:normal}
 #exitpop b{display:block;font-size:1.5rem;margin-bottom:4px}#exitpop span{font-size:1.05rem;opacity:.75}
+.updskip{display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;font-size:.95rem;opacity:.9}.updbox{width:20px;height:20px;border:2px solid var(--line);border-radius:5px;display:inline-block;position:relative}.updbox.on{background:#00d455;border-color:#00d455}.updbox.on::after{content:'';position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid #04210f;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .confirm button.exitgo{background:#00d455!important;border-color:#00d455!important;color:#04210f!important}
 #logo{position:relative;border:0!important;border-radius:50%;background:var(--sheen) center/100% 100%,var(--vinyl,#0c0c0d) center/100% 100%;box-shadow:0 0 6px rgba(0,0,0,.4)}
 #logo::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--marks) center/100% 100%;animation:spin 5s linear infinite}
@@ -349,7 +350,7 @@ setTimeout(go,4000)})()</script>
 </div>
 <p id="np-hint" class="mute" hidden>To see the song: Spotify → Settings → Device Broadcast Status ON</p>
 <div id="dock"><div id="mini" hidden><button type="button" id="mx" aria-label="Close">✕</button><span id="mart"><img id="mimg" alt=""></span><div id="mmid"><span id="mname"></span><span id="msub"></span><div id="mseek"><span id="mpos">0:00</span><input type="range" id="mbar" min="0" max="1000" value="0" aria-label="Song position"><span id="mlen">0:00</span></div></div><div id="mbtn"></div></div>
-<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig">Created by SHK · Updated 2026.12.14 16:15</div></div></div>
+<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig">Created by SHK · Updated 2026.12.14 16:31</div></div></div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -1176,6 +1177,11 @@ window.__toast=(text,longer)=>{let e=document.getElementById('toast');if(!e){e=d
 window.__exitHint=()=>{if(document.querySelector('.confirm'))return;const c=el('div','','confirm'),d=el('div'),ch=el('div','','choices');
   d.append(el('h2','EXIT ?'));
   ch.append(btn('Cancel',()=>c.remove()),btn('Exit',()=>{try{Android.quit()}catch(e){c.remove()}},'exitgo'));d.append(ch);c.append(d);document.body.appendChild(c)};
+window.__updateAsk=()=>{if(document.querySelector('.confirm'))return;const c=el('div','','confirm'),d=el('div'),ch=el('div','','choices');
+  let skip=false;const row=el('div','','updskip'),box=el('span','','updbox'),lab=el('span',"Don't ask again today");
+  row.append(box,lab);row.onclick=()=>{skip=!skip;box.classList.toggle('on',skip)};
+  d.append(el('h2','NEW VERSION'),el('p','Update now?'),row);
+  ch.append(btn('No',()=>{try{Android.skipUpdate(skip)}catch(e){}c.remove()}),btn('Update',()=>{try{Android.applyUpdate()}catch(e){c.remove()}},'exitgo'));d.append(ch);c.append(d);document.body.appendChild(c)};
 window.__back=()=>{
   if(closeTop())return true;
   const dg=[...document.querySelectorAll('.dg')].pop()?.querySelector('button');
@@ -2428,5 +2434,5 @@ setTimeout(()=>sync(false),3000);
 
 <script>addEventListener("load",()=>setTimeout(()=>{try{Android.pageOk()}catch(e){}},3000))</script>
 </body>
-<!--lpver:237-->
+<!--lpver:239-->
 </html>
