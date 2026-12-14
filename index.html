@@ -350,7 +350,7 @@ setTimeout(go,4000)})()</script>
 </div>
 <p id="np-hint" class="mute" hidden>To see the song: Spotify → Settings → Device Broadcast Status ON</p>
 <div id="dock"><div id="mini" hidden><button type="button" id="mx" aria-label="Close">✕</button><span id="mart"><img id="mimg" alt=""></span><div id="mmid"><span id="mname"></span><span id="msub"></span><div id="mseek"><span id="mpos">0:00</span><input type="range" id="mbar" min="0" max="1000" value="0" aria-label="Song position"><span id="mlen">0:00</span></div></div><div id="mbtn"></div></div>
-<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig">Created by SHK · Updated 2026.12.14 16:45</div></div></div>
+<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig">Created by SHK · Updated 2026.12.14 16:52</div></div></div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -364,10 +364,12 @@ const $=id=>document.getElementById(id);
   const disc=(g,r,color)=>{g.beginPath();g.arc(c,c,r*R,0,7);g.fillStyle=color;g.fill()};
   const gaps=[.52,.645,.76,.865],grain=[];
   for(let r=.4,soft=.5;r<.955;r+=2/R){soft=soft*.6+rnd()*.4;grain.push([r,soft])}
+  // one smooth radial gradient instead of hundreds of thin circles: thin circles make dark blotches at top, bottom, left and right
+  const grooves=(g,color)=>{const t=g.createRadialGradient(c,c,0,c,c,R),n=grain.length;t.addColorStop(0,color(0));for(let i=0;i<n;i+=4){const m=grain.slice(i,i+4);t.addColorStop(m[0][0],color(m.reduce((a,x)=>a+x[1],0)/m.length))}t.addColorStop(1,color(0));g.beginPath();g.arc(c,c,.955*R,0,2*Math.PI);g.moveTo(c+.4*R,c);g.arc(c,c,.4*R,0,2*Math.PI,true);g.fillStyle=t;g.fill()};
   const set=(k,[big,small])=>{document.documentElement.style.setProperty(k,big);document.documentElement.style.setProperty(k+'-s',small)};
   set('--vinyl',paint(g=>{
     disc(g,1,'#0c0c0d');disc(g,.962,'#0a0a0b');
-    for(const [r,v] of grain)ring(g,r,1.2,`rgba(255,255,255,${(v*.075).toFixed(3)})`);
+    grooves(g,v=>`rgba(255,255,255,${(v*.045).toFixed(3)})`);
     for(const r of gaps){ring(g,r,4,'#070708');ring(g,r+.006,1,'rgba(255,255,255,.1)')}
     ring(g,.385,9,'#121214');
   }));
@@ -378,7 +380,7 @@ const $=id=>document.getElementById(id);
     disc(g,.985,light);
     g.globalCompositeOperation='destination-out';
     disc(g,.37,'#000');
-    for(const [r,v] of grain)ring(g,r,1.2,`rgba(0,0,0,${(.75-v*.7).toFixed(3)})`);
+    grooves(g,v=>`rgba(0,0,0,${((.75-v*.7)*.6).toFixed(3)})`);
     for(const r of gaps)ring(g,r,4,'rgba(0,0,0,.6)');
     const fade=g.createRadialGradient(c,c,.82*R,c,c,.985*R);fade.addColorStop(0,'rgba(0,0,0,0)');fade.addColorStop(1,'#000');disc(g,1,fade);
   }));
