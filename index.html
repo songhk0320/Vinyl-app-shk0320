@@ -355,7 +355,7 @@ setTimeout(go,4000)})()</script>
 </div>
 <p id="np-hint" class="mute" hidden>To see the song: Spotify → Settings → Device Broadcast Status ON</p>
 <div id="dock"><div id="mini" hidden><button type="button" id="mx" aria-label="Close">✕</button><span id="mart"><img id="mimg" alt=""></span><div id="mmid"><span id="mname"></span><span id="msub"></span><div id="mseek"><span id="mpos">0:00</span><input type="range" id="mbar" min="0" max="1000" value="0" aria-label="Song position"><span id="mlen">0:00</span></div></div><div id="mbtn"></div></div>
-<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.14 23:26">Created by SHK</div></div></div>
+<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.14 23:29">Created by SHK</div></div></div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -1821,7 +1821,7 @@ window.prefetch=r=>{window.spWarm&&window.spWarm()};   // opening an album no lo
 // "Fill links" at the bottom right of an opened album's song list: links only the songs that have none
 {
   const st=document.createElement('style');
-  st.textContent='.fillrow{display:flex;justify-content:flex-end;margin:10px 0 4px}.fillrow button{min-height:40px;padding:4px 16px;border-radius:999px}.fillrow small{align-self:center;margin-right:10px;color:var(--mute)}';
+  st.textContent='.fillrow{display:flex;justify-content:flex-end;margin:10px 0 4px}.fillrow button{min-height:40px;padding:4px 16px;border-radius:999px}.fillrow small{align-self:center;margin-right:10px;color:var(--mute)}.fillrow .sp{margin:0 auto 0 0!important;border-radius:999px!important;display:inline-flex;align-items:center;min-height:40px;padding:4px 16px;border-radius:999px}';
   document.head.append(st);
   const addFill=()=>{
     for(const d of document.querySelectorAll('#list>li.open details')){
@@ -1830,6 +1830,9 @@ window.prefetch=r=>{window.spWarm&&window.spWarm()};   // opening an album no lo
       row.className='fillrow';b.type='button';b.textContent='Fill links';
       const c=document.createElement('button');c.type='button';c.textContent='Clear links';c.style.marginRight='8px';c.className='danger';
       row.append(note,c,b);d.append(row);
+      // Spotify sits on the same line as Clear links / Fill links while the song list is open; when it is folded it goes back under it
+      {const li=d.closest('li'),sp=li&&li.querySelector('a.sp'),links=li&&li.querySelector('.links');
+       if(sp&&links){const place=()=>{if(d.open)row.prepend(sp);else links.append(sp)};place();d.addEventListener('toggle',place)}}
       c.onclick=e=>{
         e.stopPropagation();
         const r=(typeof items!=='undefined'?items:[]).find(x=>x.id===openId);if(!r)return;
@@ -2520,5 +2523,5 @@ function paint(){if(info)info.textContent='Last update '+(localStorage.getItem(K
 
 <script>addEventListener("load",()=>setTimeout(()=>{try{Android.pageOk()}catch(e){}},3000))</script>
 </body>
-<!--lpver:258-->
+<!--lpver:261-->
 </html>
