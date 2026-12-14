@@ -350,7 +350,7 @@ setTimeout(go,4000)})()</script>
 </div>
 <p id="np-hint" class="mute" hidden>To see the song: Spotify → Settings → Device Broadcast Status ON</p>
 <div id="dock"><div id="mini" hidden><button type="button" id="mx" aria-label="Close">✕</button><span id="mart"><img id="mimg" alt=""></span><div id="mmid"><span id="mname"></span><span id="msub"></span><div id="mseek"><span id="mpos">0:00</span><input type="range" id="mbar" min="0" max="1000" value="0" aria-label="Song position"><span id="mlen">0:00</span></div></div><div id="mbtn"></div></div>
-<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.14 16:59">Created by SHK</div></div></div>
+<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.14 17:03">Created by SHK</div></div></div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -2375,7 +2375,7 @@ window.__import=text=>{
       // an empty list is saved on purpose: with no list at all the app would start again from the records built into it
       try{localStorage.clear();localStorage.setItem('lp-records','[]');const set=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==='lp-records')set.call(this,k,'[]')}}catch(e){}
       try{openId=null;asking=null;__replace([]);window.__forget&&window.__forget()}catch(e){}
-      location.reload()},'Reset',true),'danger');   // setItem off: nothing still running may write anything back
+      try{Android.quit()}catch(e){location.reload()}},'Reset',true),'danger');   // setItem off: nothing still running may write anything back
   reset.id='resetall';
   const wrap=el('div','','row');wrap.style.marginTop='28px';wrap.append(reset);$('moreBody').append(wrap);
 }
@@ -2421,13 +2421,13 @@ window.__appNow=st=>{   // the app's answer: 'same' (nothing newer) or 'fail'
   const chg=window.__colChg;
   if(typeof chg==='string'){window.__toast&&window.__toast('Could not update: '+chg,true);return}
   try{localStorage.setItem(KA,stamp())}catch(e){}paint();
-  window.__toast&&window.__toast(st==='fail'?(chg===true?'Albums updated · app: no connection':'Could not update'):(chg===true?'Updated':'Already up to date'),st==='fail')};
+  window.__toast&&window.__toast(st==='fail'?(chg===true?'Albums updated · app: no connection':'Could not update'):(chg===true?'Updated':'이미 최신 버전이에요'),st==='fail')};
 async function updateAll(){
   const chg=await sync();window.__colChg=chg;
   if(typeof chg==='string'&&!(window.Android&&Android.updateNow)){window.__toast&&window.__toast('Could not update: '+chg,true);return}
   try{localStorage.setItem(KA,stamp())}catch(e){}paint();
   if(window.Android&&Android.updateNow){try{localStorage.setItem(KA,stamp())}catch(e){}Android.updateNow();return}
-  window.__toast&&window.__toast(chg===true?'Updated':'Already up to date',false);
+  window.__toast&&window.__toast(chg===true?'Updated':'이미 최신 버전이에요',false);
 }
 // More page: one button and one line
 let info;
@@ -2449,5 +2449,5 @@ function paint(){if(info)info.textContent='Last update '+(localStorage.getItem(K
 
 <script>addEventListener("load",()=>setTimeout(()=>{try{Android.pageOk()}catch(e){}},3000))</script>
 </body>
-<!--lpver:245-->
+<!--lpver:246-->
 </html>
