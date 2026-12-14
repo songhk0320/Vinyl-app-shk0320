@@ -281,7 +281,7 @@ main.library>#list{margin-right:-24px;padding-right:24px}main.library{overflow-x
 #exitpop.on{opacity:1}
 #exitpop,#exitpop *{font-family:Staatliches,sans-serif!important;font-weight:400!important;letter-spacing:normal}
 #exitpop b{display:block;font-size:1.5rem;margin-bottom:4px}#exitpop span{font-size:1.05rem;opacity:.75}
-#exitbtn{display:none;position:fixed;top:10px;right:12px;z-index:10;width:36px;height:36px;min-height:0;padding:0;place-items:center;background:transparent;border:0;color:var(--mute,#8a8a8a)}#exitbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}body:has(main.home:not(.opened)) #exitbtn,body:has(main.more) #exitbtn{display:grid}
+#exitbtn{display:none;position:fixed;top:10px;right:12px;z-index:10;width:36px;height:36px;min-height:0;padding:0;place-items:center;background:transparent;border:0;color:var(--mute,#8a8a8a)}#exitbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}body:has(main.home:not(.opened)) #exitbtn,body:has(main.more) #exitbtn{display:grid}main.more{padding-top:46px}
 .fbad{border-color:#e5484d!important;box-shadow:0 0 0 2px rgba(229,72,77,.35)!important}
 .updskip{display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;font-size:.95rem;opacity:.9}.updbox{width:20px;height:20px;border:2px solid var(--line);border-radius:5px;display:inline-block;position:relative}.updbox.on{background:#00d455;border-color:#00d455}.updbox.on::after{content:'';position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid #04210f;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .confirm button.exitgo{background:#00d455!important;border-color:#00d455!important;color:#04210f!important}
@@ -353,7 +353,7 @@ setTimeout(go,4000)})()</script>
 </div>
 <p id="np-hint" class="mute" hidden>To see the song: Spotify → Settings → Device Broadcast Status ON</p>
 <div id="dock"><div id="mini" hidden><button type="button" id="mx" aria-label="Close">✕</button><span id="mart"><img id="mimg" alt=""></span><div id="mmid"><span id="mname"></span><span id="msub"></span><div id="mseek"><span id="mpos">0:00</span><input type="range" id="mbar" min="0" max="1000" value="0" aria-label="Song position"><span id="mlen">0:00</span></div></div><div id="mbtn"></div></div>
-<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.14 17:35">Created by SHK</div></div></div>
+<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.14 17:38">Created by SHK</div></div></div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -2503,5 +2503,5 @@ function paint(){if(info)info.textContent='Last update '+(localStorage.getItem(K
 
 <script>addEventListener("load",()=>setTimeout(()=>{try{Android.pageOk()}catch(e){}},3000))</script>
 </body>
-<!--lpver:251-->
+<!--lpver:252-->
 </html>
