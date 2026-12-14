@@ -354,7 +354,7 @@ setTimeout(go,4000)})()</script>
 </div>
 <p id="np-hint" class="mute" hidden>To see the song: Spotify → Settings → Device Broadcast Status ON</p>
 <div id="dock"><div id="mini" hidden><button type="button" id="mx" aria-label="Close">✕</button><span id="mart"><img id="mimg" alt=""></span><div id="mmid"><span id="mname"></span><span id="msub"></span><div id="mseek"><span id="mpos">0:00</span><input type="range" id="mbar" min="0" max="1000" value="0" aria-label="Song position"><span id="mlen">0:00</span></div></div><div id="mbtn"></div></div>
-<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.14 18:28">Created by SHK</div></div></div>
+<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.14 19:07">Created by SHK</div></div></div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -1926,14 +1926,17 @@ async function playable(r,p){
   try{const g=await resolve(r,p.artist||r.artist,p.title);if(g&&g.track&&window.addLinks)window.addLinks(r.id,{[p.title]:g.track});return !!(g&&g.track)}catch(e){return false}
 }
 // the next (or previous) song that can be played; songs still waiting for a link are passed over
+const linkedNow=(r,p)=>!!((r.links&&r.links[p.title])||(r.auto&&r.auto[p.title])||(found[keyOf(r,p.title)]&&found[keyOf(r,p.title)].track));
 async function goFrom(r,list,at,dir,round){
   const n=list.length;
-  for(let k=1;k<n;k++){
-    let j=at+dir*k;
-    // Next on the last song goes round to the first (with "round"); otherwise the record simply ends
-    if(round)j=(j%n+n)%n;else if(j<0||j>=n)break;
-    if(await playable(r,list[j]))return playFromRecord({r,list,at},j);
-  }
+  // first only the songs that already have a link (no waiting); only when none is left the others are looked up
+  for(const quick of [true,false])
+    for(let k=1;k<n;k++){
+      let j=at+dir*k;
+      // Next on the last song goes round to the first (with "round"); otherwise the record simply ends
+      if(round)j=(j%n+n)%n;else if(j<0||j>=n)break;
+      if(quick?linkedNow(r,list[j]):await playable(r,list[j]))return playFromRecord({r,list,at},j);
+    }
   return false;
 }
 window.recordStep=dir=>{
@@ -2511,5 +2514,5 @@ function paint(){if(info)info.textContent='Last update '+(localStorage.getItem(K
 
 <script>addEventListener("load",()=>setTimeout(()=>{try{Android.pageOk()}catch(e){}},3000))</script>
 </body>
-<!--lpver:254-->
+<!--lpver:255-->
 </html>
