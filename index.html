@@ -350,7 +350,7 @@ setTimeout(go,4000)})()</script>
 </div>
 <p id="np-hint" class="mute" hidden>To see the song: Spotify → Settings → Device Broadcast Status ON</p>
 <div id="dock"><div id="mini" hidden><button type="button" id="mx" aria-label="Close">✕</button><span id="mart"><img id="mimg" alt=""></span><div id="mmid"><span id="mname"></span><span id="msub"></span><div id="mseek"><span id="mpos">0:00</span><input type="range" id="mbar" min="0" max="1000" value="0" aria-label="Song position"><span id="mlen">0:00</span></div></div><div id="mbtn"></div></div>
-<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.14 17:08">Created by SHK</div></div></div>
+<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.14 17:13">Created by SHK</div></div></div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -2441,6 +2441,51 @@ function paint(){if(info)info.textContent='Last update '+(localStorage.getItem(K
   if(anchor&&anchor.parentNode)anchor.parentNode.before(row);else $('moreBody').append(row);
   paint();
 }
+// Upload collection: the albums on this phone go to the owner's GitHub page (needs a token that only reaches that one repository)
+{
+  const API='https://api.github.com/repos/songhk0320/Vinyl-app-shk0320/contents/records.json',KT='lp-gh-token';
+  const tok=()=>{try{return localStorage.getItem(KT)||''}catch(e){return ''}};
+  const row=el('div','','row');row.style.marginTop='14px';
+  const field=el('input');field.type='password';field.placeholder='GitHub token';field.autocomplete='off';field.style.gridColumn='1/-1';
+  const save=btn('Save token',()=>{const v=field.value.trim();if(!v)return;try{localStorage.setItem(KT,v)}catch(e){}field.value='';draw();window.__toast&&window.__toast('Token saved',false)});
+  const del=btn('Remove token',()=>{try{localStorage.removeItem(KT)}catch(e){}draw()});
+  const up=btn('Upload collection',()=>{
+    if(!tok()){window.__toast&&window.__toast('Add your GitHub token first',true);return}
+    if(document.querySelector('.confirm'))return;
+    const c=el('div','','confirm'),d=el('div'),ch=el('div','','choices');
+    d.append(el('h2','UPLOAD ?'),el('p',`Put these ${items.length} albums on GitHub for everyone?`));
+    ch.append(btn('Cancel',()=>c.remove()),btn('Upload',()=>{c.remove();doUpload()},'exitgo'));d.append(ch);c.append(d);document.body.appendChild(c)},'primary');
+  up.style.gridColumn='1/-1';up.style.width='100%';
+  const note=el('div','','mute');note.style.gridColumn='1/-1';note.style.fontSize='.8rem';
+  function draw(){row.replaceChildren();
+    if(tok()){note.textContent='Token saved on this phone';row.append(up,note,del)}
+    else{row.append(field,save,up)}}
+  async function doUpload(){
+    const T=tok();
+    try{
+      let all;try{all=JSON.parse(localStorage.getItem('lp-records'))}catch(e){}
+      if(!Array.isArray(all))all=items;
+      const out=all.map(r=>{const t={};for(const m of [r.links,r.auto])for(const k of Object.keys(m||{})){const x=window.timeOf?timeOf(r,k):0;if(x)t[k]=x}return Object.keys(t).length?{...r,times:t}:r});
+      const bytes=new TextEncoder().encode(JSON.stringify(out));let bin='';
+      for(let i=0;i<bytes.length;i+=32768)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+32768));
+      const b64=btoa(bin),H={Authorization:'Bearer '+T,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
+      window.__toast&&window.__toast('Uploading…',false);
+      for(let tryN=0;tryN<2;tryN++){
+        const g=await fetch(API+'?ref=main&t='+Date.now(),{headers:H,cache:'no-store'});
+        if(g.status===401||g.status===403){window.__toast&&window.__toast('Token not accepted',true);return}
+        const sha=g.ok?(await g.json()).sha:undefined;
+        const r=await fetch(API,{method:'PUT',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify({message:'Update collection',content:b64,branch:'main',...(sha?{sha}:{})})});
+        if(r.ok){window.__toast&&window.__toast(`Uploaded ${out.length} albums`,false);return}
+        if(r.status===401||r.status===403){window.__toast&&window.__toast('Token not accepted',true);return}
+        if(r.status!==409&&r.status!==422){window.__toast&&window.__toast('Upload failed ('+r.status+')',true);return}
+      }
+      window.__toast&&window.__toast('Upload failed. Try again.',true);
+    }catch(e){window.__toast&&window.__toast('Upload failed: '+(e.message||e),true)}
+  }
+  draw();
+  const anchor=document.getElementById('resetall');
+  if(anchor&&anchor.parentNode)anchor.parentNode.before(row);else $('moreBody').append(row);
+}
 // right after an update that restarted the page
 (function w(){const sp=document.getElementById('splash');if(sp&&!sp.classList.contains('out')){setTimeout(w,100);return}
   try{if(window.Android&&Android.justUpdated&&Android.justUpdated())window.__toast&&window.__toast('Updated',false)}catch(e){}})();
@@ -2449,5 +2494,5 @@ function paint(){if(info)info.textContent='Last update '+(localStorage.getItem(K
 
 <script>addEventListener("load",()=>setTimeout(()=>{try{Android.pageOk()}catch(e){}},3000))</script>
 </body>
-<!--lpver:247-->
+<!--lpver:248-->
 </html>
