@@ -93,7 +93,7 @@ main{height:100vh;height:100dvh;min-height:560px;display:flex;flex-direction:col
 :is(#list,.pvlist)>li.open>.art{width:min(250px,66%);margin:12px auto}
 .open>strong{font-size:1.2rem!important}.open>div.mute{font-size:.95rem!important}
 :is(#list,.pvlist)>li.open>.links{display:block;margin-top:10px;white-space:normal}:is(#list,.pvlist)>li.open .sp{display:inline-block;margin:10px 0 0}
-.ttl{display:flex;align-items:flex-start;gap:12px;margin-top:10px}.ttl>div{flex:1;min-width:0}.ttl .sp{flex:none;margin:0!important;display:inline-flex;align-items:center}.ttl strong{display:block;font-size:1.2rem!important;margin:0!important;line-height:1.15!important}.ttl .mute{font-size:.95rem!important}
+.hasp{position:relative;line-height:44px;margin-top:0!important;padding-right:130px}.hasp>.sp{line-height:1.2;position:absolute;right:0;top:50%;transform:translateY(-50%);margin:0!important;min-height:40px!important;padding:6px 16px!important}
 .topbar{display:flex;align-items:center;gap:8px}.topbar .back{margin-right:auto}.topbar button{min-height:0;padding:8px 14px}button.danger{background:#e5484d;border-color:#e5484d;color:#fff;font-weight:600}
 .open>.row{justify-content:flex-start;margin-top:12px}
 #form{position:fixed;inset:0;z-index:40;overflow:auto;margin:0;border-radius:0;align-content:start}
@@ -356,7 +356,7 @@ setTimeout(go,4000)})()</script>
 </div>
 <p id="np-hint" class="mute" hidden>To see the song: Spotify → Settings → Device Broadcast Status ON</p>
 <div id="dock"><div id="mini" hidden><button type="button" id="mx" aria-label="Close">✕</button><span id="mart"><img id="mimg" alt=""></span><div id="mmid"><span id="mname"></span><span id="msub"></span><div id="mseek"><span id="mpos">0:00</span><input type="range" id="mbar" min="0" max="1000" value="0" aria-label="Song position"><span id="mlen">0:00</span></div></div><div id="mbtn"></div></div>
-<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.14 23:35">Created by SHK</div></div></div>
+<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.14 23:38">Created by SHK</div></div></div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -861,9 +861,8 @@ function render(){
       shade.append(box);shade.onclick=e=>{e.stopPropagation();if(e.target===shade)cancel()};li.append(shade);
     }
     window.extraButtons?.(r,row);
-    if(openId===r.id){   // in an opened album the Spotify button sits to the right of the title and artist, under the jacket
-      const st=li.querySelector(':scope>strong'),mu=li.querySelector(':scope>div.mute');
-      if(st&&mu){const wrap=el('div','','ttl'),txt=el('div');st.before(wrap);txt.append(st,mu);wrap.append(txt,sp)}}
+    if(openId===r.id){   // in an opened album the Spotify button sits at the right end of the green Tracks line
+      const sm=li.querySelector('details>summary');if(sm){sm.classList.add('hasp');sm.append(sp)}}
     li.append(row);list.append(li);
     if(openId===r.id){li.className='open';window.prefetch&&setTimeout(()=>window.prefetch(r),0);{const tb=el('div','','topbar');tb.append(btn('← Back',()=>{openId=null;asking=null;render()},'back'),editB,delB);li.prepend(tb)}const d=li.querySelector('details');if(d)d.open=true}
     else{li.tabIndex=0;li.onclick=e=>{if(e&&e.target.closest('a'))return;openId=r.id;render()};li.onkeydown=e=>{if(e.key==='Enter'&&e.target===li)li.onclick()}}
@@ -2524,5 +2523,5 @@ function paint(){if(info)info.textContent='Last update '+(localStorage.getItem(K
 
 <script>addEventListener("load",()=>setTimeout(()=>{try{Android.pageOk()}catch(e){}},3000))</script>
 </body>
-<!--lpver:263-->
+<!--lpver:264-->
 </html>
