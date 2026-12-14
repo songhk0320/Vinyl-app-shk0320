@@ -54,7 +54,7 @@ li.track{background:none;border:0;border-radius:0;padding:2px 0}
 .side{margin-top:10px;font-weight:600;font-size:.9rem}
 .sp{display:inline-block;margin-top:6px;color:var(--acc);font-size:.9rem}
 .cover{float:right;width:72px;height:72px;object-fit:cover;border-radius:8px;margin:0 0 6px 10px}
-.dg{position:fixed;inset:0;background:var(--bg);z-index:9}.dg-panel{height:100%;overflow:auto;padding:16px;max-width:640px;margin:0 auto}
+.dg{position:fixed;inset:0;background:var(--bg);z-index:50}.dg-panel{height:100%;overflow:auto;padding:16px;max-width:640px;margin:0 auto}
 .pvlist{list-style:none;margin:0;padding:0}.pvlist>li.open{padding-bottom:120px!important}
 .pvbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;gap:6px;padding:10px 16px;background:var(--card);border-top:2px solid var(--acc);text-align:center}
 .pvpick{margin-top:14px;display:grid;gap:10px}.pvchips{display:flex;flex-wrap:wrap;gap:6px}.pvchips button{padding:8px 12px}
@@ -138,7 +138,7 @@ body.playing main{padding-bottom:66px}body.playing :is(#list,.pvlist)>li.open,bo
 #sides{display:contents}
 :is(#list,.pvlist)>li.open .side{font-family:Staatliches,Pretendard,sans-serif!important;font-weight:400;font-size:1.05rem;letter-spacing:.02em}
 #spfill,#spcover{background:var(--acc);border-color:var(--acc);color:var(--on)}
-.confirm{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.65)}
+.confirm{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.65)}
 .confirm>div{width:min(320px,100%);padding:24px 20px;display:grid;gap:14px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:16px}
 .confirm h2{margin:0;font-size:1.4rem}.confirm p{margin:0}.confirm .choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}.confirm button{min-height:48px}
 :is(#list,.pvlist)>li>p,textarea[name=memo]{font-family:Pretendard,system-ui,sans-serif!important;font-weight:700!important;letter-spacing:-.045em!important;text-transform:none}
@@ -281,6 +281,7 @@ main.library>#list{margin-right:-24px;padding-right:24px}main.library{overflow-x
 #exitpop.on{opacity:1}
 #exitpop,#exitpop *{font-family:Staatliches,sans-serif!important;font-weight:400!important;letter-spacing:normal}
 #exitpop b{display:block;font-size:1.5rem;margin-bottom:4px}#exitpop span{font-size:1.05rem;opacity:.75}
+.fbad{border-color:#e5484d!important;box-shadow:0 0 0 2px rgba(229,72,77,.35)!important}
 .updskip{display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;font-size:.95rem;opacity:.9}.updbox{width:20px;height:20px;border:2px solid var(--line);border-radius:5px;display:inline-block;position:relative}.updbox.on{background:#00d455;border-color:#00d455}.updbox.on::after{content:'';position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid #04210f;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .confirm button.exitgo{background:#00d455!important;border-color:#00d455!important;color:#04210f!important}
 #logo{position:relative;border:0!important;border-radius:50%;background:var(--sheen) center/100% 100%,var(--vinyl,#0c0c0d) center/100% 100%;box-shadow:0 0 6px rgba(0,0,0,.4)}
@@ -350,7 +351,7 @@ setTimeout(go,4000)})()</script>
 </div>
 <p id="np-hint" class="mute" hidden>To see the song: Spotify → Settings → Device Broadcast Status ON</p>
 <div id="dock"><div id="mini" hidden><button type="button" id="mx" aria-label="Close">✕</button><span id="mart"><img id="mimg" alt=""></span><div id="mmid"><span id="mname"></span><span id="msub"></span><div id="mseek"><span id="mpos">0:00</span><input type="range" id="mbar" min="0" max="1000" value="0" aria-label="Song position"><span id="mlen">0:00</span></div></div><div id="mbtn"></div></div>
-<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.14 17:20">Created by SHK</div></div></div>
+<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.14 17:24">Created by SHK</div></div></div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -1185,6 +1186,12 @@ window.__updateAsk=()=>{if(document.querySelector('.confirm'))return;const c=el(
   d.append(el('h2','NEW VERSION'),el('p','Update now?'),row);
   ch.append(btn('No',()=>{try{Android.skipUpdate(skip)}catch(e){}c.remove()}),btn('Update',()=>{try{Android.applyUpdate()}catch(e){c.remove()}},'exitgo'));d.append(ch);c.append(d);document.body.appendChild(c)};
 (function waitAsk(){const sp=document.getElementById('splash');if(sp&&sp.isConnected&&!sp.classList.contains('out')){setTimeout(waitAsk,60);return}try{if(window.Android&&Android.updatePending&&Android.updatePending())window.__updateAsk()}catch(e){}})();
+document.addEventListener('invalid',e=>{e.preventDefault();const f=e.target;
+  if(window.__invAt&&Date.now()-window.__invAt<400)return;window.__invAt=Date.now();   // one message, for the first empty field
+  f.classList.add('fbad');f.addEventListener('input',()=>f.classList.remove('fbad'),{once:true});
+  const lb=f.closest('label'),name=lb?(lb.firstChild&&lb.firstChild.nodeType===3?lb.firstChild.textContent.trim():''):'';
+  try{f.scrollIntoView({block:'center',behavior:'smooth'});f.focus({preventScroll:true})}catch(x){}
+  window.__toast&&window.__toast((name||'This field')+' is required',false)},true);
 window.__back=()=>{
   if(closeTop())return true;
   const dg=[...document.querySelectorAll('.dg')].pop()?.querySelector('button');
@@ -2494,5 +2501,5 @@ function paint(){if(info)info.textContent='Last update '+(localStorage.getItem(K
 
 <script>addEventListener("load",()=>setTimeout(()=>{try{Android.pageOk()}catch(e){}},3000))</script>
 </body>
-<!--lpver:249-->
+<!--lpver:250-->
 </html>
