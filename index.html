@@ -356,7 +356,7 @@ setTimeout(go,4000)})()</script>
 </div>
 <p id="np-hint" class="mute" hidden>To see the song: Spotify → Settings → Device Broadcast Status ON</p>
 <div id="dock"><div id="mini" hidden><button type="button" id="mx" aria-label="Close">✕</button><span id="mart"><img id="mimg" alt=""></span><div id="mmid"><span id="mname"></span><span id="msub"></span><div id="mseek"><span id="mpos">0:00</span><input type="range" id="mbar" min="0" max="1000" value="0" aria-label="Song position"><span id="mlen">0:00</span></div></div><div id="mbtn"></div></div>
-<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.15 00:58">Created by SHK</div></div></div>
+<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.15 00:59">Created by SHK</div></div></div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -732,18 +732,7 @@ function runtime(r){
   for(const t of String(r.tracks||'').split('\n')){if(!t.trim()||/^(SIDE [A-H]|[A-H]면)$/i.test(t.trim()))continue;all++;const x=timeOf(r,songParts(r,t).title);if(x){sum+=x;known++}}
   return known?fmtTime(sum)+(known<all?'+':''):'';
 }
-window.paintTimes=()=>{
-  for(const a of document.querySelectorAll('.track a.tr[data-record]')){
-    const r=items.find(x=>x.id===a.dataset.record);if(!r)continue;
-    const sec=timeOf(r,a.dataset.song);let d=a.querySelector('.dur');
-    if(!sec){d&&d.remove();continue}
-    if(!d){d=el('span','','dur');a.append(d)}d.textContent=fmtTime(sec);
-  }
-  for(const m of document.querySelectorAll('summary[data-record]')){
-    const r=items.find(x=>x.id===m.dataset.record);if(!r)continue;
-    const tn=m.firstChild;if(!tn||tn.nodeType!==3)continue;const n=tn.nodeValue.replace(/ ·.*$/,''),t=runtime(r);tn.nodeValue=n+(t?' · '+t:'');
-  }
-};
+window.paintTimes=()=>{};   // times are drawn when the album is drawn; nothing is filled in afterwards
 function fmtTime(n){n=Math.round(+n||0);const h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=n%60,p=x=>String(x).padStart(2,'0');return h?`${h}:${p(m)}:${p(s)}`:`${m}:${p(s)}`}
 function trackItem(r,t,i){
   const {title,artist}=songParts(r,t);
@@ -2523,5 +2512,5 @@ function paint(){if(info)info.textContent='Last update '+(localStorage.getItem(K
 
 <script>addEventListener("load",()=>setTimeout(()=>{try{Android.pageOk()}catch(e){}},3000))</script>
 </body>
-<!--lpver:265-->
+<!--lpver:266-->
 </html>
