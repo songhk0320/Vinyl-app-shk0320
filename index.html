@@ -354,7 +354,7 @@ setTimeout(go,4000)})()</script>
 </div>
 <p id="np-hint" class="mute" hidden>To see the song: Spotify → Settings → Device Broadcast Status ON</p>
 <div id="dock"><div id="mini" hidden><button type="button" id="mx" aria-label="Close">✕</button><span id="mart"><img id="mimg" alt=""></span><div id="mmid"><span id="mname"></span><span id="msub"></span><div id="mseek"><span id="mpos">0:00</span><input type="range" id="mbar" min="0" max="1000" value="0" aria-label="Song position"><span id="mlen">0:00</span></div></div><div id="mbtn"></div></div>
-<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.14 19:07">Created by SHK</div></div></div>
+<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.14 19:09">Created by SHK</div></div></div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -1202,6 +1202,8 @@ document.addEventListener('invalid',e=>{e.preventDefault();const f=e.target;
     const c=el('div','','confirm'),d=el('div'),ch=el('div','','sortopts');
     for(const o of sel.options)ch.append(btn(o.textContent,()=>{sel.value=o.value;sel.dispatchEvent(new Event('change',{bubbles:true}));c.remove()},o.value===sel.value?'exitgo':''));
     d.append(el('h2','SORT BY'),ch);c.append(d);c.onclick=ev=>{if(ev.target===c)c.remove()};document.body.appendChild(c)})})();
+document.addEventListener('click',e=>{const a=document.activeElement;   // a tap on empty space closes the keyboard
+  if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA')&&!e.target.closest('input,textarea,select,label,button,a,li'))a.blur()},true);
 window.__back=()=>{
   if(closeTop())return true;
   const dg=[...document.querySelectorAll('.dg')].pop()?.querySelector('button');
@@ -2514,5 +2516,5 @@ function paint(){if(info)info.textContent='Last update '+(localStorage.getItem(K
 
 <script>addEventListener("load",()=>setTimeout(()=>{try{Android.pageOk()}catch(e){}},3000))</script>
 </body>
-<!--lpver:255-->
+<!--lpver:256-->
 </html>
