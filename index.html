@@ -119,7 +119,7 @@ input::placeholder{font-family:Staatliches,Pretendard,sans-serif!important}
 @media (max-width:350px){#logo{width:88px!important;height:88px!important}main .head h1{font-size:1.4rem}}
 .tools select{width:118px!important}.tools #dir{flex:none;width:44px;padding:0;font-family:Pretendard,system-ui,sans-serif!important;font-size:1.1rem}
 .sig{flex:none;text-align:center;font-size:.75rem;line-height:1;color:var(--mute);margin:0;padding-bottom:2px}
-#count b{font-family:Staatliches,Pretendard,sans-serif!important;font-weight:400;font-size:1.5em;color:var(--ink);margin-right:1px}
+#count b{font-family:Staatliches,Pretendard,sans-serif!important;font-weight:400;font-size:2.1em;line-height:1;color:var(--acc);margin-right:3px;vertical-align:-.12em}
 .track a.tr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;color:var(--ink)!important;text-decoration:none}
 .track a.tr .dur{margin-left:auto;white-space:nowrap;flex:none;color:var(--mute);font-size:.82rem;font-variant-numeric:tabular-nums}.track a.tr::after{content:"▶";font-size:.6rem;color:var(--acc);flex:none;margin-left:30px}
 li.track{position:relative}
@@ -364,7 +364,7 @@ setTimeout(go,4000)})()</script>
 </div>
 <p id="np-hint" class="mute" hidden>To see the song: Spotify → Settings → Device Broadcast Status ON</p>
 <div id="dock"><div id="mini" hidden><button type="button" id="mx" aria-label="Close">✕</button><span id="mart"><img id="mimg" alt=""></span><div id="mmid"><span id="mname"></span><span id="msub"></span><div id="mseek"><span id="mpos">0:00</span><input type="range" id="mbar" min="0" max="1000" value="0" aria-label="Song position"><span id="mlen">0:00</span></div></div><div id="mbtn"></div></div>
-<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.17 21:54">Created by SHK</div></div></div>
+<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.19 14:32">Created by SHK</div></div></div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -840,7 +840,7 @@ function render(){
   window.__qxSync&&window.__qxSync();
   {let rc=$('rescount');if(!rc){rc=el('div','','');rc.id='rescount';$('sorter').after(rc)}
    const filtered=shown.length!==items.length;rc.textContent=loaded?(filtered?`${shown.length} of ${items.length}`:`${shown.length} albums`):''}
-  $('count').replaceChildren(...(loaded?[el('b',String(shown.length)),q?` of ${items.length} records`:' records']:[]));
+  $('count').replaceChildren(...(loaded?[el('b',String(items.length)),' records']:[]));
   const list=$('list');
   // the list keeps its place when nothing about what it shows changed (an album opened and closed, a song tapped)
   const view_key=[tab,mode,pick,$('q').value,$('sort').value,desc,shown.length].join('|'),keepAt0=list.dataset.key===view_key?list.scrollTop:(window.__keepAt||0),keepAt=keepAt0,asked=window.__keepN||0;window.__keepAt=0;window.__keepN=0;
@@ -2564,5 +2564,5 @@ function paint(){if(info)info.textContent='Last update '+(localStorage.getItem(K
 
 <script>addEventListener("load",()=>setTimeout(()=>{try{Android.pageOk()}catch(e){}},3000))</script>
 </body>
-<!--lpver:274-->
+<!--lpver:275-->
 </html>
