@@ -1289,20 +1289,6 @@ async function replaceAll(next,say){
     say('Imported.');return true;
   }catch(e){say('Import stopped. Import the same file again.');return false;}
 }
-// one-time import of the phone's export of 12 Dec 2026 that is published beside this page
-let seeding=false;
-async function seedOnce(){
-  if(seeding||!db||!loaded)return;seeding=true;
-  const say=t=>{$('status').textContent=t};
-  try{
-    const mark=db.doc('meta/import-20261212');
-    if((await mark.get()).exists){clearInterval(timer);return}
-    const next=await (await fetch('records-20261212.json')).json();
-    if(await replaceAll(next,say)){await mark.set({done:Date.now()});clearInterval(timer);say('')}
-    else seeding=false;
-  }catch(e){seeding=false;say('Could not import yet. Reopen the page.')}
-}
-const timer=setInterval(seedOnce,1000);
 file.onchange=async()=>{
   const f=file.files[0];file.value='';if(!f||!db||!loaded)return;
   let next;try{next=JSON.parse(await f.text())}catch(e){}
