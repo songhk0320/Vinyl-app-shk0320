@@ -425,6 +425,8 @@ function show(name){queueMicrotask(markPlaying);
 
 function el(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
 const side=t=>t.trim().replace(/^(?:([A-H])면|SIDE ?([A-H]))$/i,(m,a,b)=>'SIDE '+(a||b).toUpperCase());
+// songs on a record: the lines of its track list, without the SIDE A / SIDE B headings (counted the same way as the opened album's "Tracks (n)")
+function trackCount(r){let n=0;for(const t of String(r.tracks||'').split('\n')){if(!t.trim())continue;if(/^SIDE [A-H]$/.test(side(t)))continue;n++}return n}
 function btn(text,fn,cls){const b=el('button',text,cls);b.type='button';b.onclick=fn;return b}
 
 // genre: what was saved on the record, else the first sorting of the collection
@@ -843,7 +845,7 @@ function render(){
   {const dd=main.classList.contains('grouped')?gdescBy[mode]:desc;$('dir').textContent=dd?'↓':'↑';$('dir').setAttribute('aria-label',dd?'Descending':'Ascending')}
   window.__qxSync&&window.__qxSync();
   {let rc=$('rescount');if(!rc){rc=el('div','','');rc.id='rescount';$('sorter').after(rc)}
-   const filtered=shown.length!==items.length;rc.textContent=loaded?(filtered?`${shown.length} of ${items.length}`:`${shown.length} albums`):''}
+   const filtered=shown.length!==items.length;rc.textContent=loaded?(filtered?`${shown.length} of ${items.length}`:`${shown.length} albums · ${items.reduce((n,r)=>n+trackCount(r),0)} tracks`):''}
   $('count').replaceChildren(...(loaded?[el('b',String(items.length)),' records']:[]));
   const list=$('list');
   // the list keeps its place when nothing about what it shows changed (an album opened and closed, a song tapped)
@@ -2556,5 +2558,5 @@ function paint(){if(info)info.textContent='Last update '+(localStorage.getItem(K
 
 <script>addEventListener("load",()=>setTimeout(()=>{try{Android.pageOk()}catch(e){}},3000))</script>
 </body>
-<!--lpver:278-->
+<!--lpver:279-->
 </html>
