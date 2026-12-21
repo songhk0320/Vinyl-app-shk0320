@@ -341,7 +341,7 @@ setTimeout(go,4000)})()</script>
 <label>Artist<input name="artist" required maxlength="200"></label>
 <label>Album<input name="album" required maxlength="200"></label>
 <label>Year<input name="year" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="e.g. 1977"></label>
-<label>Genre<input name="genre" maxlength="60" placeholder="Auto — or type your own" autocomplete="off"><span id="genrechips" hidden></span></label>
+<label>Genre<input name="genre" maxlength="200" placeholder="Auto — or type your own" autocomplete="off"><span id="genrechips" hidden></span></label>
 <textarea name="tracks" hidden></textarea>
 <div id="sides"></div>
 <button type="button" id="addside">+ Add side</button>
@@ -433,7 +433,8 @@ const BY_ARTIST={};for(const [k,v] of Object.entries(SORTED)){const a=k.split('|
 const sortedAs=r=>SORTED[(r.artist+'|'+r.album).toLowerCase()]||BY_ARTIST[String(r.artist||'').toLowerCase()];
 const isKorean=r=>sortedAs(r)?.[1]==='Korea'||/[가-힣]/.test(String(r.artist||''));   // Korean artists are filled in automatically
 const genreOf=r=>r.genre||sortedAs(r)?.[0]||(isKorean(r)?'한국':'Unsorted');
-const genresOf=r=>{const g=genreOf(r);return isKorean(r)&&g!=='한국'?[g,'한국']:[g]};   // a Korean album is also listed under Korean, next to its own genre
+const splitGenres=g=>{const seen=new Set();return String(g||'').split(',').map(x=>x.trim()).filter(x=>x&&!seen.has(x.toLowerCase())&&seen.add(x.toLowerCase()))};
+const genresOf=r=>{const gs=splitGenres(genreOf(r));if(!gs.length)gs.push('Unsorted');return isKorean(r)&&!gs.some(g=>g==='한국')?[...gs,'한국']:gs};   // an album can hold several genres ("Soul, Funk, R&B") and is listed under each; a Korean album is also listed under Korean
 // library grouping: all albums, or a list of groups and then one group's albums
 let mode='all',pick=null,gdescBy={genre:true,artist:true,decade:false};   // group lists: Genre and Artist by how many albums each holds (most first); Years by decade, oldest first
 const decadeOf=r=>{const y=/^\d{4}$/.test(r.year)?Math.floor(r.year/10)*10:0;return y?y+'~'+(y+9):'Unknown'};
@@ -965,12 +966,14 @@ $('coverfile').onchange=()=>{
 };
 let genreNames=[];
 const showGenres=()=>{
-  const q=form.elements.genre.value.trim().toLowerCase(),box=$('genrechips');
-  const list=genreNames.filter(n=>!q||n.toLowerCase().includes(q)).filter(n=>n.toLowerCase()!==q);
-  box.replaceChildren(...list.map(n=>{const b=el('button',n);b.type='button';b.onpointerdown=e=>e.preventDefault();b.onclick=()=>{form.elements.genre.value=n;box.hidden=true};return b}));
+  // several genres are written with commas; the chips suggest the one being typed now (after the last comma)
+  const input=form.elements.genre,parts=input.value.split(','),q=parts[parts.length-1].trim().toLowerCase(),box=$('genrechips');
+  const have=new Set(parts.slice(0,-1).map(x=>x.trim().toLowerCase()));
+  const list=genreNames.filter(n=>!have.has(n.toLowerCase())&&(!q||n.toLowerCase().includes(q))&&n.toLowerCase()!==q).slice(0,q?40:16);
+  box.replaceChildren(...list.map(n=>{const b=el('button',n);b.type='button';b.onpointerdown=e=>e.preventDefault();b.onclick=()=>{parts[parts.length-1]=(parts.length>1?' ':'')+n;input.value=parts.join(',');box.hidden=true};return b}));
   box.hidden=!list.length;
 };
-const fillGenres=()=>{genreNames=[...new Set([...GENRES,...items.map(r=>r.genre).filter(Boolean)])]};fillGenres();
+const fillGenres=()=>{const m=new Map();for(const n of [...items.flatMap(r=>splitGenres(r.genre)),...GENRES]){const k=n.toLowerCase(),g=m.get(k)||{n,c:0};g.c++;m.set(k,g)}genreNames=[...m.values()].sort((a,b)=>b.c-a.c).map(g=>g.n)};fillGenres();   // most used first
 form.elements.genre.addEventListener('focus',showGenres);form.elements.genre.addEventListener('input',showGenres);
 form.elements.genre.addEventListener('blur',()=>setTimeout(()=>{$('genrechips').hidden=true},150));
 function openForm(r,fill){
