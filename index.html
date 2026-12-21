@@ -307,6 +307,7 @@ main.library>#list{margin-right:-24px;padding-right:24px}main.library{overflow-x
 */
 .spi{display:inline-flex;vertical-align:middle;margin-right:7px}.spi svg{width:18px;height:18px;display:block}
 #spb{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:28px;padding:2px 9px;background:#1ed760;border:1px solid #1ed760;border-radius:10px;color:#04210f!important;text-decoration:none;white-space:nowrap;font-family:Staatliches,Pretendard,sans-serif;font-size:.9rem}#spb svg{width:16px;height:16px;display:block}
+:is(#list,.pvlist)>li:not(.open)>.genres{display:none}:is(#list,.pvlist)>li.open>.genres{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}:is(#list,.pvlist)>li.open>.genres>span{padding:4px 11px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink);font-family:Pretendard,system-ui,sans-serif!important;font-weight:700;font-size:.82rem;letter-spacing:-.045em;line-height:1.3}
 </style>
 <style id="splashcss">
 #splash{position:fixed;inset:0;z-index:99999;background:#0b0b0c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px;transition:opacity .35s}
@@ -459,6 +460,7 @@ function paintGroups(q){
 function albumCard(r,title){
   const li=el('li');
     li.append(el('strong',title),el('div',[r.artist,r.year].filter(Boolean).join(' · '),'mute'));
+    {const gs=splitGenres(genreOf(r));if(gs.length){const g=el('div','','genres');for(const n of gs)g.append(el('span',n));li.append(g)}}   // the album's genres, shown when it is opened
     if(r.tracks){const d=el('details');let ol,n=0;for(const t of r.tracks.split('\n')){if(!t.trim())continue;const h=side(t);if(/^SIDE [A-H]$/.test(h)){d.append(el('div',h,'side'));ol=null;continue}if(!ol){ol=el('ol');d.append(ol)}ol.append(trackItem(r,t,n));n++}{const sm=el('summary',`Tracks (${n})`+(runtime(r)?` · ${runtime(r)}`:''));sm.dataset.record=r.id||'';d.prepend(sm)};li.append(d)}
     if(r.memo)li.append(el('p',r.memo));
     const art=el('div','','art'),disc=el('span','','disc'),jk=el('span','','jk');
@@ -2554,5 +2556,5 @@ function paint(){if(info)info.textContent='Last update '+(localStorage.getItem(K
 
 <script>addEventListener("load",()=>setTimeout(()=>{try{Android.pageOk()}catch(e){}},3000))</script>
 </body>
-<!--lpver:277-->
+<!--lpver:278-->
 </html>
