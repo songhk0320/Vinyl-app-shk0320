@@ -308,6 +308,29 @@ main.library>#list{margin-right:-24px;padding-right:24px}main.library{overflow-x
 .spi{display:inline-flex;vertical-align:middle;margin-right:7px}.spi svg{width:18px;height:18px;display:block}
 #spb{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:28px;padding:2px 9px;background:#1ed760;border:1px solid #1ed760;border-radius:10px;color:#04210f!important;text-decoration:none;white-space:nowrap;font-family:Staatliches,Pretendard,sans-serif;font-size:.9rem}#spb svg{width:16px;height:16px;display:block}
 :is(#list,.pvlist)>li:not(.open)>.genres{display:none}:is(#list,.pvlist)>li.open>.genres{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}:is(#list,.pvlist)>li.open>.genres>span{padding:4px 11px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink);font-family:Pretendard,system-ui,sans-serif!important;font-weight:700;font-size:.82rem;letter-spacing:-.045em;line-height:1.3}
+
+/* each song's own genre: a small (i) at the right end of the song row, the genre shows when it is tapped */
+li.track{padding-right:30px}
+.track .lk{right:44px}
+.track .gi{position:absolute;right:0;top:50%;transform:translateY(-50%);width:28px;height:28px;min-height:0;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center;color:var(--mute)}
+.track .gi svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.track .gi.none{opacity:.35}
+.confirm .gname{font-size:1.7rem;line-height:1.15;color:var(--acc-ink)}
+.confirm .gsong,.confirm .gsong *{font-family:Pretendard,system-ui,sans-serif!important;font-weight:700;letter-spacing:-.045em}
+.confirm .gq{font-size:.85rem}
+.confirm .gq b{font-family:Staatliches,Pretendard,sans-serif!important;font-weight:400;color:var(--ink)}
+/* Search: songs by genre */
+#gf{display:none}
+main.search>#gf{display:flex;flex:none;gap:6px;overflow-x:auto;padding:10px 2px 8px;margin:0 -2px;scrollbar-width:none}
+main.search>#gf::-webkit-scrollbar{display:none}
+#gf button{flex:none;display:inline-flex;align-items:center;gap:5px;height:32px;min-height:0;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 6%,transparent);white-space:nowrap;font-family:Pretendard,system-ui,sans-serif!important;font-weight:700;font-size:.82rem;letter-spacing:-.045em}
+#gf button span{font-family:Pretendard,system-ui,sans-serif!important;font-weight:700;color:var(--mute);font-size:.75rem;letter-spacing:-.02em}
+#gf button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+#gf button[aria-pressed=true] span{color:var(--on);opacity:.75}
+#gcount{display:none}
+main.search>#gcount{display:block;flex:none;margin:-2px 4px 4px;text-align:right;font-family:Staatliches,Pretendard,sans-serif!important;font-size:.9rem;color:var(--mute)}
+main.search>#gcount[hidden]{display:none}
+#songs .tg{color:var(--acc-ink)}
 </style>
 <style id="splashcss">
 #splash{position:fixed;inset:0;z-index:99999;background:#0b0b0c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px;transition:opacity .35s}
@@ -356,7 +379,7 @@ setTimeout(go,4000)})()</script>
 </div>
 <div id="sorter"><div id="chips"></div><select id="sort" aria-label="Sort"><option value="year">Release</option><option value="artist">Artist</option><option value="album">Album</option><option value="new">Recent</option></select><button type="button" id="dir" aria-label="Ascending">↑</button></div>
 <div id="tqw"><input id="tq" type="search" enterkeyhint="search" placeholder="Search" aria-label="Search songs"><button type="button" class="qx" id="tqx" aria-label="Clear search"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button></div>
-<ul id="songs"></ul>
+<div id="gf" role="toolbar" aria-label="Genre"></div><div id="gcount" hidden></div><ul id="songs"></ul>
 <ul id="gl"></ul>
 <ul id="list"></ul>
 <nav id="pager" aria-label="Pages" hidden><button type="button" id="first" aria-label="First">«</button><button type="button" id="prev">Prev</button><span id="nums"></span><button type="button" id="next">Next</button><button type="button" id="last" aria-label="Last">»</button></nav>
@@ -419,7 +442,7 @@ function show(name){queueMicrotask(markPlaying);
   if(name!==tab){const sc=document.querySelector('#songs'),li=document.querySelector('#list');
     mem[tab]={openId,mode,pick,page,y:window.scrollY,s:sc?sc.scrollTop:0,l:li?li.scrollTop:0,n:shownLimit};
     back=mem[name]||null;tab=name;mode=back?back.mode:'all';pick=back?back.pick:null;openId=back?back.openId:null;page=back?back.page:0;window.__keepAt=back?back.l:0;window.__keepN=back?back.n||0:0}
-  else{mode='all';pick=null;openId=null;page=0;if(name==='home')$('q').value=''}
+  else{mode='all';pick=null;openId=null;page=0;if(name==='home')$('q').value='';if(name==='search')gpick=null}
   asking=null;$('q').blur();$('tq').blur();render();
   if(back){const put=()=>{const sc=document.querySelector('#songs'),li=document.querySelector('#list');window.scrollTo(0,back.y);if(sc)sc.scrollTop=back.s;if(li)li.scrollTop=back.l};put();setTimeout(put,60);setTimeout(put,250)}else window.scrollTo(0,0)}
 
@@ -436,6 +459,11 @@ const BY_ARTIST={};for(const [k,v] of Object.entries(SORTED)){const a=k.split('|
 const sortedAs=r=>SORTED[(r.artist+'|'+r.album).toLowerCase()]||BY_ARTIST[String(r.artist||'').toLowerCase()];
 const isKorean=r=>sortedAs(r)?.[1]==='Korea'||/[가-힣]/.test(String(r.artist||''));   // Korean artists are filled in automatically
 const genreOf=r=>r.genre||sortedAs(r)?.[0]||(isKorean(r)?'한국':'Unsorted');
+// each song's own genre (tgenre: song line → genre, "(?)" at the end when not fully sure)
+const TG_ORDER=['Soul','Funk / Disco','R&B','Pop','Dance-Pop','Pop Ballad','Soft Pop / AC','Soft Rock / AOR','Rock','Oldies Rock & Roll','Folk / Country','Fusion / Smooth Jazz','Jazz / Standards','Instrumental / New Age','Soundtrack / Musical','Christmas','Korean Ballad','Korean Pop','Korean Folk','Korean Indie / Rock'];
+const trackGenre=(r,line)=>{const v=String((r.tgenre||{})[String(line||'').trim()]||'').trim();if(!v)return null;const sure=!/\(\?\)\s*$/.test(v);return {name:v.replace(/\s*\(\?\)\s*$/,''),sure}};
+const tgCount=()=>{const c=new Map();for(const r of items)for(const line of String(r.tracks||'').split('\n')){if(!line.trim()||/^SIDE [A-H]$/.test(side(line)))continue;const g=trackGenre(r,line);if(g)c.set(g.name,(c.get(g.name)||0)+1)}return c};   // songs of each genre
+let gpick=null;   // the genre picked on the Search tab (null: all songs)
 const splitGenres=g=>{const seen=new Set();return String(g||'').split(',').map(x=>x.trim()).filter(x=>x&&!seen.has(x.toLowerCase())&&seen.add(x.toLowerCase()))};
 const genresOf=r=>{const gs=splitGenres(genreOf(r));if(!gs.length)gs.push('Unsorted');return isKorean(r)&&!gs.some(g=>g==='한국')?[...gs,'한국']:gs};   // an album can hold several genres ("Soul, Funk, R&B") and is listed under each; a Korean album is also listed under Korean
 // library grouping: all albums, or a list of groups and then one group's albums
@@ -721,17 +749,29 @@ window.songParts=(r,line)=>{
   return {title:songTitle(text),artist};
 };
 const squash=t=>{const s=String(t).normalize('NFC').toLowerCase();return s.replace(/[^\p{L}\p{N}]/gu,'')||s.replace(/\s+/g,'')};
+function paintGenreChips(){
+  const box=$('gf'),count=tgCount();
+  const names=[...TG_ORDER.filter(n=>count.has(n)),...[...count.keys()].filter(n=>!TG_ORDER.includes(n)).sort(abc)];
+  if(gpick&&!count.has(gpick))gpick=null;
+  const all=btn('All',()=>{gpick=null;renderSongs();box.scrollLeft=0},'');all.setAttribute('aria-pressed',!gpick);
+  box.replaceChildren(all,...names.map(n=>{const b=btn(n,()=>{gpick=gpick===n?null:n;renderSongs();$('songs').scrollTop=0},'');b.append(el('span',String(count.get(n))));b.setAttribute('aria-pressed',gpick===n);return b}));
+  box.hidden=!names.length;
+  const on=box.querySelector('[aria-pressed=true]');if(on&&gpick)queueMicrotask(()=>{const l=on.offsetLeft-12;if(l<box.scrollLeft||on.offsetLeft+on.offsetWidth>box.scrollLeft+box.clientWidth)box.scrollLeft=l})
+}
 function renderSongs(){
+  paintGenreChips();
   const q=squash($('tq').value),list=$('songs'),found=[];
-  if(q)for(const r of items){let idx=0;for(const line of String(r.tracks||'').split('\n')){
+  if(q||gpick)for(const r of items){let idx=0;for(const line of String(r.tracks||'').split('\n')){
     if(!line.trim()||/^SIDE [A-H]$/.test(side(line)))continue;
-    const {title,artist}=songParts(r,line);if([title,artist,r.artist,r.album,genreOf(r)].some(v=>squash(v||'').includes(q)))found.push({r,title,artist,idx});
+    const {title,artist}=songParts(r,line),g=trackGenre(r,line);
+    if((!gpick||(g&&g.name===gpick))&&(!q||[title,artist,r.artist,r.album,genreOf(r),g&&g.name].some(v=>squash(v||'').includes(q))))found.push({r,title,artist,idx,g});
     idx++;
   }}
   // titles that begin with what was typed come first
-  found.sort((a,b)=>squash(b.title).startsWith(q)-squash(a.title).startsWith(q));
+  if(q)found.sort((a,b)=>squash(b.title).startsWith(q)-squash(a.title).startsWith(q));
+  {const c=$('gcount');c.hidden=!gpick;c.textContent=gpick?`${found.length} song${found.length===1?'':'s'}`:''}
   queueMicrotask(markPlaying);
-  list.replaceChildren(...found.slice(0,300).map(({r,title,artist,idx})=>{
+  list.replaceChildren(...found.slice(0,300).map(({r,title,artist,idx,g})=>{
     const pic=String(r.cover||'').startsWith('data:image/')?r.cover:'';
     const b=btn('',()=>{$('tq').blur();
       if(window.playTrack){window.playTrack(r,artist,title,idx);return}sent(r,title,artist,idx);
@@ -739,9 +779,10 @@ function renderSongs(){
       else window.open('https://open.spotify.com/search/'+encodeURIComponent((artist+' '+title).trim()),'_blank','noopener')});
     const art=el(pic?'img':'span','',pic?'':'nocover'),text=el('span','','text'),li=el('li');if(pic){art.src=pic;art.alt=''}
     text.append(el('span',title),el('span',[artist||r.artist,r.album].filter(Boolean).join(' · '),'mute'));
+    if(gpick&&g&&!g.sure)text.lastChild.prepend(el('span','(?) ','tg'));
     b.dataset.song=title;b.dataset.record=r.id||'';b.dataset.idx=idx;b.append(art,text,el('span','▶','go'));li.append(b);return li;
   }));
-  if(q&&!found.length)list.append(el('li','No songs found.','mute none'));
+  if((q||gpick)&&!found.length)list.append(el('li','No songs found.','mute none'));
 }
 // a song's length comes from its Spotify link (looked up once and kept on this phone), an album's from adding its songs up
 function timeOf(r,title){const id=(r.links&&r.links[title])||(r.auto&&r.auto[title]),c=window.__dur;return id&&c&&c[id]>0?c[id]:0}
@@ -775,7 +816,22 @@ function trackItem(r,t,i){
   const lk=btn('',e=>{e.stopPropagation();linkSong(r,title,artist)},'lk'+(linked?' on':''));
   lk.setAttribute('aria-label',linked?'Spotify link set: change':'Set a Spotify link for this song');
   lk.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.6 13.4a1 1 0 0 1 0-1.4l3.5-3.5a1 1 0 1 1 1.4 1.4L12 13.4a1 1 0 0 1-1.4 0zM8.5 19.5a4 4 0 0 1-2.8-6.8l2.1-2.1a1 1 0 0 1 1.4 1.4l-2.1 2.1a2 2 0 0 0 2.8 2.8l2.1-2.1a1 1 0 0 1 1.4 1.4l-2.1 2.1a4 4 0 0 1-2.8 1.2zm7.4-5.5a1 1 0 0 1-.7-1.7l2.1-2.1a2 2 0 0 0-2.8-2.8l-2.1 2.1a1 1 0 1 1-1.4-1.4l2.1-2.1a4 4 0 0 1 5.6 5.6l-2.1 2.1a1 1 0 0 1-.7.3z"/></svg>';
-  li.append(a,lk);return li;
+  const g=trackGenre(r,t),gi=btn('',e=>{e.preventDefault();e.stopPropagation();genreInfo(r,t,title)},'gi'+(g?'':' none'));
+  gi.setAttribute('aria-label',g?'Genre: '+g.name:'No genre yet');
+  gi.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 11v5.6"/><path d="M12 7.6v.1" stroke-width="2.6"/></svg>';
+  li.append(a,lk,gi);return li;
+}
+// the song's genre in a small box; from there all songs of that genre can be listed on the Search tab
+function genreInfo(r,line,title){
+  const g=trackGenre(r,line),shade=el('div','','confirm'),box=el('div'),close=()=>shade.remove();
+  box.append(el('p','Genre','mute'),el('h2',g?g.name:'No genre yet','gname'),el('p',title,'gsong'));
+  if(g&&!g.sure){const p=el('p','','mute gq');p.append(el('b','(?)'),document.createTextNode(' Less certain'));box.append(p)}
+  const n=g?tgCount().get(g.name)||0:0;
+  const ch=el('div','','choices');
+  ch.append(btn('Close',close));
+  if(g)ch.append(btn(`All ${n} song${n===1?'':'s'}`,()=>{close();gpick=g.name;$('tq').value='';window.__qxSync&&window.__qxSync();if(tab==='search')render();else show('search');$('songs').scrollTop=0},'primary'));
+  else ch.style.gridTemplateColumns='1fr';
+  box.append(ch);shade.append(box);shade.onclick=e=>{if(e.target===shade)close()};document.body.append(shade);
 }
 const trackId=v=>{const m=/(?:track[/:])([A-Za-z0-9]{22})/.exec(String(v||''));return m?m[1]:''};
 // links for several songs at once (the ones found on the record's saved Spotify album)
@@ -2558,5 +2614,5 @@ function paint(){if(info)info.textContent='Last update '+(localStorage.getItem(K
 
 <script>addEventListener("load",()=>setTimeout(()=>{try{Android.pageOk()}catch(e){}},3000))</script>
 </body>
-<!--lpver:279-->
+<!--lpver:280-->
 </html>
