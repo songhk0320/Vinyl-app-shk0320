@@ -331,8 +331,9 @@ main.library>#list{margin-right:-24px;padding-right:24px}main.library{overflow-x
 .confirm .gq b{font-family:Staatliches,Pretendard,sans-serif!important;font-weight:400;color:var(--ink)}
 /* Search: songs by genre */
 #gf{display:none}
-main.search>#gf{display:flex;flex:none;gap:6px;overflow-x:auto;padding:10px 2px 8px;margin:0 -2px;scrollbar-width:none}
+main.search>#gf{display:flex;flex-direction:column;position:relative;flex:none;gap:6px;overflow-x:auto;padding:10px 2px 8px;margin:0 -2px;scrollbar-width:none}
 main.search>#gf::-webkit-scrollbar{display:none}
+.gfr{display:flex;flex:none;gap:6px;width:max-content}
 #gf button{flex:none;display:inline-flex;align-items:center;gap:5px;height:32px;min-height:0;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 6%,transparent);white-space:nowrap;font-family:Pretendard,system-ui,sans-serif!important;font-weight:700;font-size:.82rem;letter-spacing:-.045em}
 #gf button span{font-family:Pretendard,system-ui,sans-serif!important;font-weight:700;color:var(--mute);font-size:.75rem;letter-spacing:-.02em}
 #gf button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
@@ -406,7 +407,7 @@ setTimeout(go,4000)})()</script>
 </div>
 <p id="np-hint" class="mute" hidden>To see the song: Spotify → Settings → Device Broadcast Status ON</p>
 <div id="dock"><div id="mini" hidden><button type="button" id="mx" aria-label="Close">✕</button><span id="mart"><img id="mimg" alt=""></span><div id="mmid"><span id="mname"></span><span id="msub"></span><div id="mseek"><span id="mpos">0:00</span><input type="range" id="mbar" min="0" max="1000" value="0" aria-label="Song position"><span id="mlen">0:00</span></div></div><div id="mbtn"></div></div>
-<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.25 19:24">Created by SHK</div></div></div>
+<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.25 19:53">Created by SHK</div></div></div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -459,7 +460,7 @@ function show(name){queueMicrotask(markPlaying);
   if(name!==tab){const sc=document.querySelector('#songs'),li=document.querySelector('#list');
     mem[tab]={openId,mode,pick,page,y:window.scrollY,s:sc?sc.scrollTop:0,l:li?li.scrollTop:0,n:shownLimit};
     back=mem[name]||null;tab=name;mode=back?back.mode:'all';pick=back?back.pick:null;openId=back?back.openId:null;page=back?back.page:0;window.__keepAt=back?back.l:0;window.__keepN=back?back.n||0:0}
-  else{mode='all';pick=null;openId=null;page=0;if(name==='home')$('q').value='';if(name==='search')gpick=null}
+  else{mode='all';pick=null;openId=null;page=0;if(name==='home')$('q').value='';if(name==='search')gpick.clear()}
   asking=null;$('q').blur();$('tq').blur();render();
   if(back){const put=()=>{const sc=document.querySelector('#songs'),li=document.querySelector('#list');window.scrollTo(0,back.y);if(sc)sc.scrollTop=back.s;if(li)li.scrollTop=back.l};put();setTimeout(put,60);setTimeout(put,250)}else window.scrollTo(0,0)}
 
@@ -482,7 +483,7 @@ const genreOf=r=>{if(r.genre)return r.genre;const a=sortedAs(r)?.[0];if(!a)retur
 const TG_ORDER=GENRES;
 const trackGenre=(r,line)=>{const v=String((r.tgenre||{})[String(line||'').trim()]||'').trim();if(!v)return null;const sure=!/\(\?\)\s*$/.test(v);const names=[...new Set(v.replace(/\s*\(\?\)\s*$/,'').split(',').map(x=>x.trim()).filter(Boolean))];if(!names.length)return null;return {name:names[0],names,sure}};   // a song can hold several genres: the first is its main one, "(?)" is about the main one
 const tgCount=()=>{const c=new Map();for(const r of items)for(const line of String(r.tracks||'').split('\n')){if(!line.trim()||/^SIDE [A-H]$/.test(side(line)))continue;const g=trackGenre(r,line);if(g)for(const n of g.names)c.set(n,(c.get(n)||0)+1)}return c};   // a song counts under each of its genres   // songs of each genre
-let gpick=null;   // the genre picked on the Search tab (null: all songs)
+let gpick=new Set();   // the genres picked on the Search tab (empty: all songs); a song with any of them is listed
 const splitGenres=g=>{const seen=new Set();return String(g||'').split(',').map(x=>x.trim()).filter(x=>x&&!seen.has(x.toLowerCase())&&seen.add(x.toLowerCase()))};
 const genresOf=r=>{const gs=splitGenres(genreOf(r));if(!gs.length)gs.push('Unsorted');return isKorean(r)&&!gs.some(g=>/^korean$/i.test(g))?[...gs,'Korean']:gs};   // an album can hold several genres ("Soul, Funk, R&B") and is listed under each; a Korean album is also listed under Korean
 // library grouping: all albums, or a list of groups and then one group's albums
@@ -771,11 +772,13 @@ const squash=t=>{const s=String(t).normalize('NFC').toLowerCase();return s.repla
 function paintGenreChips(){
   const box=$('gf'),count=tgCount();
   const names=[...TG_ORDER.filter(n=>count.has(n)),...[...count.keys()].filter(n=>!TG_ORDER.includes(n)).sort(abc)];
-  if(gpick&&!count.has(gpick))gpick=null;
-  const all=btn('All',()=>{gpick=null;renderSongs();box.scrollLeft=0},'');all.setAttribute('aria-pressed',!gpick);
-  box.replaceChildren(all,...names.map(n=>{const b=btn(n,()=>{gpick=gpick===n?null:n;renderSongs();$('songs').scrollTop=0},'');b.append(el('span',String(count.get(n))));b.setAttribute('aria-pressed',gpick===n);return b}));
-  box.hidden=!names.length;
-  const on=box.querySelector('[aria-pressed=true]');if(on&&gpick)queueMicrotask(()=>{const l=on.offsetLeft-12;if(l<box.scrollLeft||on.offsetLeft+on.offsetWidth>box.scrollLeft+box.clientWidth)box.scrollLeft=l})
+  for(const n of [...gpick])if(!count.has(n))gpick.delete(n);
+  const all=btn('All',()=>{gpick.clear();renderSongs();box.scrollLeft=0;$('songs').scrollTop=0},'');all.setAttribute('aria-pressed',!gpick.size);
+  const chips=[all,...names.map(n=>{const b=btn(n,()=>{gpick.has(n)?gpick.delete(n):gpick.add(n);renderSongs();$('songs').scrollTop=0},'');b.append(el('span',String(count.get(n))));b.setAttribute('aria-pressed',gpick.has(n));return b})];
+  // two rows that scroll sideways together
+  const half=Math.ceil(chips.length/2),x=box.scrollLeft;
+  box.replaceChildren(...[chips.slice(0,half),chips.slice(half)].map(part=>{const row=el('div','','gfr');row.append(...part);return row}));
+  box.scrollLeft=x;box.hidden=!names.length;
 }
 // people in the credits (players, writers, singers, producers): who matches what was typed, and what they did on a song
 const named=(raw,q)=>{   // "david foster" also finds "David Walter Foster"
@@ -804,10 +807,10 @@ function creditHit(r,line,is){
 function renderSongs(){
   paintGenreChips();
   const q=squash($('tq').value),list=$('songs'),found=[],is=named($('tq').value,q);
-  if(q||gpick)for(const r of items){let idx=0;for(const line of String(r.tracks||'').split('\n')){
+  if(q||gpick.size)for(const r of items){let idx=0;for(const line of String(r.tracks||'').split('\n')){
     if(!line.trim()||/^SIDE [A-H]$/.test(side(line)))continue;
     const {title,artist}=songParts(r,line),g=trackGenre(r,line);
-    if(!gpick||(g&&g.names.includes(gpick))){
+    if(!gpick.size||(g&&g.names.some(n=>gpick.has(n)))){
       const plain=!q||[title,artist,r.artist,r.album,(r.tart||{})[line.trim()],genreOf(r),...(g?g.names:[])].some(v=>squash(v||'').includes(q)),hit=plain?null:creditHit(r,line,is);
       if(plain||hit)found.push({r,title,artist,idx,g,hit,rank:hit?(hit.album?3:2):squash(title).startsWith(q)?0:1})}
     idx++;
@@ -815,7 +818,7 @@ function renderSongs(){
   // titles that begin with what was typed come first
   // then other titles, singers and albums, then the songs a person took part in, last the albums that only list the person as a whole
   if(q)found.sort((a,b)=>a.rank-b.rank);
-  {const c=$('gcount');c.hidden=!(gpick||(q&&found.length));c.textContent=gpick||q?`${found.length} song${found.length===1?'':'s'}`:''}
+  {const c=$('gcount');c.hidden=!(gpick.size||(q&&found.length));c.textContent=gpick.size||q?`${found.length} song${found.length===1?'':'s'}`:''}
   queueMicrotask(markPlaying);
   list.replaceChildren(...found.slice(0,300).map(({r,title,artist,idx,g,hit})=>{
     const pic=String(r.cover||'').startsWith('data:image/')?r.cover:'';
@@ -826,10 +829,10 @@ function renderSongs(){
     const art=el(pic?'img':'span','',pic?'':'nocover'),text=el('span','','text'),li=el('li');if(pic){art.src=pic;art.alt=''}
     text.append(el('span',title),el('span',[artist||r.artist,r.album].filter(Boolean).join(' · '),'mute'));
     if(hit){const l=[...hit.by].slice(0,2).map(([n,x])=>n+' · '+x.join(', ')).join(' / ');text.append(el('span',(hit.album?'Album credits: ':'')+l,'who'))}
-    if(gpick&&g&&!g.sure&&g.name===gpick)text.children[1].prepend(el('span','(?) ','tg'));
+    if(g&&!g.sure&&gpick.has(g.name))text.children[1].prepend(el('span','(?) ','tg'));
     b.dataset.song=title;b.dataset.record=r.id||'';b.dataset.idx=idx;b.append(art,text,el('span','▶','go'));li.append(b);return li;
   }));
-  if((q||gpick)&&!found.length)list.append(el('li','No songs found.','mute none'));
+  if((q||gpick.size)&&!found.length)list.append(el('li','No songs found.','mute none'));
 }
 // a song's length comes from its Spotify link (looked up once and kept on this phone), an album's from adding its songs up
 function timeOf(r,title){const id=(r.links&&r.links[title])||(r.auto&&r.auto[title]),c=window.__dur;return id&&c&&c[id]>0?c[id]:0}
@@ -872,8 +875,9 @@ function trackItem(r,t,i){
 // the song's genre in a small box; from there all songs of that genre can be listed on the Search tab
 function genreInfo(r,line,title){
   const g=trackGenre(r,line),shade=el('div','','confirm'),box=el('div'),close=()=>shade.remove(),count=tgCount();
-  const go=name=>{close();gpick=name;$('tq').value='';window.__qxSync&&window.__qxSync();if(tab==='search')render();else show('search');$('songs').scrollTop=0};
-  const goWho=n=>{close();gpick=null;$('tq').value=n;window.__qxSync&&window.__qxSync();if(tab==='search')render();else show('search');$('songs').scrollTop=0};
+  const go=name=>{close();gpick=new Set([name]);$('tq').value='';window.__qxSync&&window.__qxSync();if(tab==='search')render();else show('search');$('songs').scrollTop=0;
+    const on=$('gf').querySelector('[aria-pressed=true]');if(on)$('gf').scrollLeft=on.offsetLeft-12};
+  const goWho=n=>{close();gpick.clear();$('tq').value=n;window.__qxSync&&window.__qxSync();if(tab==='search')render();else show('search');$('songs').scrollTop=0};
   // who really sings, who wrote it, who plays and who made it: only what is known, never the album's artist repeated
   const k=String(line||'').trim(),tart=(r.tart||{})[k],comp=(r.comp||{})[k],wr=(r.writ||{})[k],{own,alb,auto}=creditsOf(r,k);
   const first=(l,n)=>(l.find(x=>x[0]===n)||[])[1];
@@ -2899,5 +2903,5 @@ function paint(){if(info)info.textContent='Last update '+(localStorage.getItem(K
 
 <script>addEventListener("load",()=>setTimeout(()=>{try{Android.pageOk()}catch(e){}},3000))</script>
 </body>
-<!--lpver:298-->
+<!--lpver:299-->
 </html>
