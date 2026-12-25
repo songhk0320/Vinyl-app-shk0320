@@ -333,7 +333,7 @@ main.library>#list{margin-right:-24px;padding-right:24px}main.library{overflow-x
 #gf{display:none}
 main.search>#gf{display:grid;grid-template-columns:max-content;position:relative;flex:none;gap:6px;overflow-x:auto;padding:10px 2px 8px;margin:0 -2px;scrollbar-width:none}
 main.search>#gf::-webkit-scrollbar{display:none}
-.gfr{display:flex;gap:6px}#gf .greset{margin-left:auto;background:transparent;border-color:var(--acc);color:var(--acc)}
+.gfr{display:flex;gap:6px}#gf .greset{margin-left:auto;width:44px;padding:0;justify-content:center;background:transparent;border-color:var(--acc);color:var(--acc)}
 #gf button{flex:none;display:inline-flex;align-items:center;gap:5px;height:32px;min-height:0;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 6%,transparent);white-space:nowrap;font-family:Pretendard,system-ui,sans-serif!important;font-weight:700;font-size:.82rem;letter-spacing:-.045em}
 #gf button span{font-family:Pretendard,system-ui,sans-serif!important;font-weight:700;color:var(--mute);font-size:.75rem;letter-spacing:-.02em}
 #gf button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
@@ -407,7 +407,7 @@ setTimeout(go,4000)})()</script>
 </div>
 <p id="np-hint" class="mute" hidden>To see the song: Spotify → Settings → Device Broadcast Status ON</p>
 <div id="dock"><div id="mini" hidden><button type="button" id="mx" aria-label="Close">✕</button><span id="mart"><img id="mimg" alt=""></span><div id="mmid"><span id="mname"></span><span id="msub"></span><div id="mseek"><span id="mpos">0:00</span><input type="range" id="mbar" min="0" max="1000" value="0" aria-label="Song position"><span id="mlen">0:00</span></div></div><div id="mbtn"></div></div>
-<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.25 20:25">Created by SHK</div></div></div>
+<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.25 20:28">Created by SHK</div></div></div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -779,7 +779,7 @@ function paintGenreChips(){
   const half=Math.ceil(chips.length/2),x=box.scrollLeft;
   box.replaceChildren(...[chips.slice(0,half),chips.slice(half)].map(part=>{const row=el('div','','gfr');row.append(...part);return row}));
   // at the end of the first row, above the last genre: clears every genre and the typed words
-  {const c=btn('Reset',()=>{gpick.clear();$('tq').value='';$('tq').blur();window.__qxSync&&window.__qxSync();renderSongs();box.scrollLeft=0;$('songs').scrollTop=0},'greset');c.type='button';c.setAttribute('aria-label','Reset all filters');box.firstChild.append(c)}
+  {const c=btn('',()=>{gpick.clear();$('tq').value='';$('tq').blur();window.__qxSync&&window.__qxSync();renderSongs();box.scrollLeft=0;$('songs').scrollTop=0},'greset');c.type='button';c.setAttribute('aria-label','Reset all filters');c.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5v5h5"/><path d="M4.6 9.5A8 8 0 1 1 4 13.5"/></svg>';box.firstChild.append(c)}
   box.scrollLeft=x;box.hidden=!names.length;
 }
 // people in the credits (players, writers, singers, producers): who matches what was typed, and what they did on a song
@@ -2905,5 +2905,5 @@ function paint(){if(info)info.textContent='Last update '+(localStorage.getItem(K
 
 <script>addEventListener("load",()=>setTimeout(()=>{try{Android.pageOk()}catch(e){}},3000))</script>
 </body>
-<!--lpver:301-->
+<!--lpver:302-->
 </html>
