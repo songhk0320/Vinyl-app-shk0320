@@ -402,7 +402,7 @@ setTimeout(go,4000)})()</script>
 </div>
 <p id="np-hint" class="mute" hidden>To see the song: Spotify → Settings → Device Broadcast Status ON</p>
 <div id="dock"><div id="mini" hidden><button type="button" id="mx" aria-label="Close">✕</button><span id="mart"><img id="mimg" alt=""></span><div id="mmid"><span id="mname"></span><span id="msub"></span><div id="mseek"><span id="mpos">0:00</span><input type="range" id="mbar" min="0" max="1000" value="0" aria-label="Song position"><span id="mlen">0:00</span></div></div><div id="mbtn"></div></div>
-<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.25 10:20">Created by SHK</div></div></div>
+<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.25 10:52">Created by SHK</div></div></div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -781,14 +781,20 @@ const named=(raw,q)=>{   // "david foster" also finds "David Walter Foster"
     let ok=squash(n).includes(q);
     if(!ok&&words.length>1){const w=n.split(/[\s-]+/).map(squash);let at=0;ok=words.every(x=>{while(at<w.length&&!w[at].startsWith(x))at++;return at++<w.length})}
     memo.set(n,ok);return ok}};
+// a song's credits: the checked ones that come with the app, else what the app found by itself when the album was added
+function creditsOf(r,line){
+  const k=String(line||'').trim(),C=window.CRED||{A:{},P:[]},cr=(C.A[r.id]||{})[k],rows=l=>l.map(x=>[C.R[x[0]],x.slice(1).map(n=>C.N[n])]);
+  if(cr)return {own:rows(cr[0]),alb:cr[1]>=0?[C.P[cr[1]][0],rows(C.P[cr[1]][1])]:null};
+  return (window.__credOwn&&window.__credOwn(r,k))||{own:[],alb:null};
+}
 function creditHit(r,line,is){
-  const k=String(line||'').trim(),C=window.CRED||{A:{},P:[]},cr=((C.A[r.id]||{})[k])||[[],-1],by=new Map();
+  const k=String(line||'').trim(),{own,alb}=creditsOf(r,k),by=new Map();
   const add=(n,role)=>{if(is(n)){if(!by.has(n))by.set(n,[]);if(!by.get(n).includes(role))by.get(n).push(role)}};
   const comp=(r.comp||{})[k],wr=(r.writ||{})[k];
   if(comp)for(const n of comp.split(', '))add(n,'Composer');else if(wr)for(const n of wr.split(', '))add(n,'Writer');
-  for(const x of cr[0])for(const n of x.slice(1))add(C.N[n],C.R[x[0]]);
+  for(const [role,l] of own)for(const n of l)add(n,role);
   if(by.size)return {by,album:false};
-  if(cr[1]>=0)for(const x of C.P[cr[1]][1])for(const n of x.slice(1))add(C.N[n],C.R[x[0]]);
+  if(alb)for(const [role,l] of alb[1])for(const n of l)add(n,role);
   return by.size?{by,album:true}:null;
 }
 function renderSongs(){
@@ -865,8 +871,8 @@ function genreInfo(r,line,title){
   const go=name=>{close();gpick=name;$('tq').value='';window.__qxSync&&window.__qxSync();if(tab==='search')render();else show('search');$('songs').scrollTop=0};
   const goWho=n=>{close();gpick=null;$('tq').value=n;window.__qxSync&&window.__qxSync();if(tab==='search')render();else show('search');$('songs').scrollTop=0};
   // who really sings, who wrote it, who plays and who made it: only what is known, never the album's artist repeated
-  const k=String(line||'').trim(),tart=(r.tart||{})[k],comp=(r.comp||{})[k],wr=(r.writ||{})[k],C=window.CRED||{A:{},P:[]},cr=((C.A[r.id]||{})[k])||[[],-1];
-  const rows=l=>l.map(x=>[C.R[x[0]],x.slice(1).map(n=>C.N[n])]),own=rows(cr[0]),alb=cr[1]>=0?C.P[cr[1]]:null,first=(l,n)=>(l.find(x=>x[0]===n)||[])[1];
+  const k=String(line||'').trim(),tart=(r.tart||{})[k],comp=(r.comp||{})[k],wr=(r.writ||{})[k],{own,alb,auto}=creditsOf(r,k);
+  const first=(l,n)=>(l.find(x=>x[0]===n)||[])[1];
   const PROD=['Programming','Arranger','Conductor','Producer','Engineer'],TOP=['Vocals','Lyrics'];
   const body=el('div','','gbody');box.classList.add('ginfo');box.append(el('h2',title,'gsong'),body);
   const nb=n=>n.length<25?n.replace(/ /g,'\u00a0'):n;
@@ -890,7 +896,8 @@ function genreInfo(r,line,title){
   part('Musicians',own.filter(x=>!TOP.includes(x[0])&&!PROD.includes(x[0])));
   part('Production',own.filter(x=>PROD.includes(x[0])));
   // credits printed for the whole album, not for this song alone
-  if(alb){part(alb[0]?'Album credits · '+alb[0]:'Album credits',rows(alb[1]))}
+  if(alb){part(alb[0]?'Album credits · '+alb[0]:'Album credits',alb[1])}
+  if(auto&&(own.length||alb))body.append(el('p','Credits added automatically, not checked','mute gq'));
   const ch=el('div','','choices');ch.style.gridTemplateColumns='1fr';ch.append(btn('Close',close));
   box.append(ch);shade.append(box);shade.onclick=e=>{if(e.target===shade)close()};document.body.append(shade);
 }
@@ -1132,12 +1139,16 @@ form.onsubmit=async e=>{
           if(links[t]&&!links[n]){links[n]=links[t];delete links[t]}
           if(auto[t]&&!auto[n]){auto[n]=auto[t];delete auto[t]}
           if(times[t]&&!times[n]){times[n]=times[t];delete times[t]}});
+        // ... and so do its genre, writers and credits (kept by the whole line)
+        const ln=t=>String(t||'').split('\n').map(x=>x.trim()).filter(x=>x&&!/^(SIDE [A-H]|[A-H]면)$/i.test(x)),b0=ln(was.tracks),a0=ln(data.tracks);
+        if(b0.length===a0.length){const mv=o=>{const x={...o};b0.forEach((t,i)=>{const n=a0[i];if(t!==n&&!b0.includes(n)&&x[t]!==undefined&&x[n]===undefined){x[n]=x[t];delete x[t]}});return x};
+          for(const f of ['tgenre','comp','writ','tart'])if(was[f])move[f]=mv(was[f]);if(was.cred&&was.cred.s)move.cred={...was.cred,s:mv(was.cred.s)}}
         move.links=links;move.auto=auto;if(was.times&&!(pending&&pending.times))move.times=times;
       }
       await db.doc('records/'+editing).update({...data,...pending,...move});
     }
     else await db.collection('records').add({...data,...pending,created:Date.now()});
-    $('status').textContent='';closeForm();
+    $('status').textContent='';closeForm();window.__fillInfo&&setTimeout(window.__fillInfo,1500);
   }catch(err){fail()}
   $('save').disabled=false;
 };
@@ -1490,6 +1501,7 @@ function genreFrom(d){
   if(!out.length){const map={'Pop':'Pop','Rock':'Rock','Funk / Soul':'Soul','Jazz':'Jazz','Folk, World, & Country':'Folk','Hip Hop':'R&B','Electronic':'Dance-Pop','Classical':'Instrumental'};const g=map[gs[0]];if(g)add(g)}
   return out.slice(0,3).join(', ');
 }
+window.__dg={api,genreFrom,has:()=>!!getToken()};
 function open(r){
   const box=el('div','','dg'),panel=el('div','','dg-panel'),msg=el('p','','mute'),body=el('div');
   const close=()=>box.remove();
@@ -1563,6 +1575,159 @@ const add=btn('Fill from Discogs',()=>{
 add.type='button';add.id='dcfill';
 form.insertBefore(add,form.elements.artist.closest('label'));
 render();
+})();
+</script>
+<script>(()=>{
+// A newly added album (or a song added to an old one) gets its credits and song genres by itself:
+// Discogs (when this phone has a token) for the printed credits, MusicBrainz for who plays on and who wrote each song.
+// Only what those two say is written down; nothing found stays blank. Genres found this way carry "(?)": nobody has checked them.
+const ORDER=['Lyrics','Vocals','Backing vocals','Guitar','Bass','Drums','Percussion','Keyboards','Saxophone','Trumpet','Trombone','Horns','Flute','Woodwinds','Harp','Harmonica','Strings','Programming','Other instruments','Orchestra','Conductor','Arranger','Producer','Engineer','Accordion'];
+const NOTPLAY=['Lyrics','Vocals','Backing vocals','Programming','Conductor','Arranger','Producer','Engineer'];
+const INS=[['Guitar',/guitar|dobro|pedal steel|ukulele|banjo|mandolin|sitar/i],['Bass',/\bbass\b/i],['Drums',/\bdrums?\b|drum kit/i],['Percussion',/percussion|conga|bongo|tambourine|timbale|kalimba|vibraphone|vibes|marimba|xylophone|glockenspiel|timpani|cowbell|bells|shaker|cabasa|claves|triangle|cymbal|handclap|claps|maracas|cuica|tabla/i],['Keyboards',/piano|keyboard|synth|organ\b|clavinet|rhodes|harpsichord|celesta|accordion|mellotron|moog|vocoder|wurlitzer|melodica/i],['Saxophone',/saxo/i],['Trumpet',/trumpet|flugelhorn|cornet/i],['Trombone',/trombone|tuba|euphonium/i],['Horns',/\bhorns?\b|brass/i],['Flute',/flute|piccolo|recorder/i],['Woodwinds',/clarinet|oboe|bassoon|woodwind|\breeds?\b/i],['Harp',/\bharp\b/i],['Harmonica',/harmonica/i],['Strings',/violin|viola|cello|strings?\b|fiddle/i]];
+const instrument=t=>{if(/bass guitar|guitar \(bass|double bass|contrabass|acoustic bass|electric bass|synth(esizer)? bass|fretless/i.test(t))return 'Bass';
+  if(/bass (clarinet|flute|trombone|saxophone|drum|harmonica)/i.test(t))t=t.replace(/bass /i,'');const h=INS.find(([,re])=>re.test(t));return h?h[0]:''};
+const SAME={'David Walter Foster':'David Foster','Paulinho DaCosta':'Paulinho da Costa','Paulinho Da Costa':'Paulinho da Costa'};   // one spelling for the same person
+const put=(o,role,n)=>{n=String(n||'').trim();n=SAME[n]||n;if(!n||/^\[?(unknown|no artist|traditional|various)/i.test(n))return;const l=o[role]=o[role]||[];if(!l.some(x=>squash(x)===squash(n)))l.push(n)};
+const size=o=>Object.values(o).reduce((a,b)=>a+b.length,0);
+const norm=s=>{s=String(s||'').normalize('NFKC').toLowerCase().replace(/\[.*?\]|\(.*?\)/g,' ').replace(/\s-\s.*(remaster|version|mix|edit|live|mono|stereo).*$/,'').replace(/&/g,'and').replace(/in['’](?=\s|$)/g,'ing');return s.replace(/[^\p{L}\p{N}]/gu,'')};
+const like=(a,b)=>{let x=norm(a),y=norm(b);if(!x||!y){x=squash(a);y=squash(b)}if(!x||!y)return 0;if(x===y)return 1;
+  let p=[...Array(y.length+1).keys()];for(let i=1;i<=x.length;i++){const q=[i];for(let j=1;j<=y.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(x[i-1]!==y[j-1]));p=q}
+  return 1-p[y.length]/Math.max(x.length,y.length)};
+const linesOf=r=>String(r.tracks||'').split('\n').map(x=>x.trim()).filter(x=>x&&!/^SIDE [A-H]$/.test(side(x)));
+const best=(t,list,name)=>{let b=null,s=.86;for(const x of list){const k=like(t,name(x));if(k>=s&&(!b||k>s)){b=x;s=k}}return b};
+
+/* ---- Discogs ---- */
+const dname=a=>String(a.anv||a.name||'').replace(/ \(\d+\)$/,'').replace(/\*$/,'');
+function dgRole(o,w,a){   // o: roles, w: {comp,writ}
+  for(let part of String(a.role||'').split(/,(?![^\[]*\])/)){
+    part=part.trim();const main=part.replace(/\s*\[.*$/,''),n=dname(a);
+    if(/assistant|executive|master|lacquer|photo|design|artwork|liner|sleeve|coordinat|a&r|management|copyist|translat|technician|supervis/i.test(part))continue;
+    if(/^(written|songwriter|words by, music)/i.test(main)){put(w,'writ',n);continue}
+    if(/^(composed|music by|composer)/i.test(main)){put(w,'comp',n);continue}
+    if(/^(lyrics|words)/i.test(main)){put(o,'Lyrics',n);continue}
+    if(/backing|background|chorus|choir|harmony vocals/i.test(main)){put(o,'Backing vocals',n);continue}
+    if(/vocal|^voice/i.test(main)){put(o,/backing|background/i.test(part)?'Backing vocals':'Vocals',n);continue}
+    if(/produc/i.test(main)){put(o,'Producer',n);continue}
+    if(/arrange|orchestrat/i.test(main)){put(o,'Arranger',n);continue}
+    if(/conduct/i.test(main)){put(o,'Conductor',n);continue}
+    if(/programm|sequenc/i.test(main)){put(o,'Programming',n);continue}
+    if(/engineer|^record(ed|ing) by|^mixed/i.test(main)){put(o,'Engineer',n);continue}
+    if(/^orchestra/i.test(main)){put(o,'Orchestra',n);continue}
+    const i=instrument(main);if(i)put(o,i,n)}
+}
+const flat=l=>{const out=[];const w=t=>{if(t.sub_tracks&&t.sub_tracks.length){t.sub_tracks.forEach(w);return}if(!t.type_||t.type_==='track')out.push(t)};(l||[]).forEach(w);return out};
+function onTracks(spec,tr){   // "A1, A3 to B2" → those tracks
+  const at=p=>tr.findIndex(t=>String(t.position).toLowerCase()===p.trim().toLowerCase()),out=new Set();
+  for(const p of String(spec).split(',')){const m=/^(.+?)\s+to\s+(.+)$/i.exec(p.trim()),a=at(m?m[1]:p),b=m?at(m[2]):a;if(a<0||b<a)continue;for(let i=a;i<=b;i++)out.add(tr[i])}
+  return out}
+function readDiscogs(d){
+  const tr=flat(d.tracklist),per=new Map(tr.map(t=>[t,{o:{},w:{}}])),al={o:{},w:{}};
+  for(const a of d.extraartists||[]){if(a.tracks)for(const t of onTracks(a.tracks,tr))dgRole(per.get(t).o,per.get(t).w,a);else dgRole(al.o,al.w,a)}
+  for(const t of tr)for(const a of t.extraartists||[])dgRole(per.get(t).o,per.get(t).w,a);
+  let n=size(al.o);for(const x of per.values())n+=size(x.o)+size(x.w);
+  return {d,tr,per,al,n}}
+const fits=(r,tr)=>{const l=linesOf(r).filter(x=>best(songParts(r,x).title,tr,t=>t.title));return l.length};
+async function fromDiscogs(r){
+  const D=window.__dg;if(!D||!D.has())return null;
+  let got=null;
+  if(r.discogs)got=readDiscogs(await D.api('/releases/'+Number(r.discogs)));
+  else{
+    const q=[/^various/i.test(r.artist)?'':r.artist,r.album.replace(/ \(Single\)$/,'')].join(' ').trim();
+    const s=await D.api('/database/search?type=release&per_page=5&q='+encodeURIComponent(q)),need=Math.ceil(linesOf(r).length*.6);
+    for(const x of (s.results||[]).slice(0,3)){const g=readDiscogs(await D.api('/releases/'+Number(x.id)));if(fits(r,g.tr)>=need){got=g;break}}   // only a record with the same songs
+  }
+  // a pressing with hardly any credits: the first pressing usually has them printed
+  if(got&&got.n<6&&got.d.master_id){const m=await D.api('/masters/'+Number(got.d.master_id));
+    if(m.main_release&&m.main_release!==got.d.id){const g=readDiscogs(await D.api('/releases/'+Number(m.main_release)));if(g.n>got.n&&fits(r,g.tr)>=Math.ceil(linesOf(r).length*.6))got={...g,d:{...g.d,country:got.d.country}}}}
+  return got}
+
+/* ---- MusicBrainz (one request a second) ---- */
+let last=0;const nap=ms=>new Promise(f=>setTimeout(f,ms));
+async function mb(path){
+  for(let t=0;t<12;t++){
+    await nap(Math.max(0,1150-(Date.now()-last)));last=Date.now();
+    let res;try{res=await fetch('https://musicbrainz.org/ws/2/'+path+(path.includes('?')?'&':'?')+'fmt=json')}catch(e){if(!navigator.onLine)throw e;await nap(1500*(t+1));continue}
+    if(res.ok)return res.json();if(res.status===404||res.status===400)return {};
+    await nap(1000+700*t)}
+  throw Error('MusicBrainz is busy')}
+const qq=s=>String(s).replace(/\(.*?\)|\[.*?\]/g,' ').replace(/["\\]/g,' ').replace(/\s+/g,' ').trim();
+function mbRoles(rels,o){
+  for(const z of rels||[]){if(!z.artist)continue;const n=z.artist.name,t=z.type,at=(z.attributes||[]).filter(a=>!/^(guest|additional|solo|co|minor)$/.test(a));
+    if(t==='instrument'){if(!at.length)put(o,'Other instruments',n);for(const a of at)put(o,instrument(a)||'Other instruments',n)}
+    else if(t==='vocal')put(o,at.some(a=>/background|choir|other|backing/.test(a))&&!at.some(a=>/lead/.test(a))?'Backing vocals':'Vocals',n);
+    else if(t==='producer'){if(!at.includes('executive'))put(o,'Producer',n)}
+    else if(/arranger|orchestrator/.test(t))put(o,'Arranger',n);
+    else if(t==='programming')put(o,'Programming',n);else if(t==='conductor')put(o,'Conductor',n);else if(t==='performing orchestra')put(o,'Orchestra',n);
+    else if(/^(engineer|recording|mix)$/.test(t)&&!at.includes('assistant'))put(o,'Engineer',n)}
+  return o}
+function mbWriters(rels,o,w){
+  for(const x of rels||[])if(x.work)for(const z of x.work.relations||[])if(z.artist){const n=z.artist.name;
+    if(z.type==='composer')put(w,'comp',n);else if(z.type==='writer')put(w,'writ',n);else if(z.type==='lyricist'||z.type==='librettist')put(o,'Lyrics',n)}}
+async function fromMB(r,out){   // out is filled as it goes, so an interrupted search keeps what it already has
+  const lines=linesOf(r),va=/^various/i.test(r.artist),al=qq(r.album.replace(/ - Original.*/,'').replace(r.artist+' ',''))||qq(r.album);
+  const seen=new Set();let pick=null,hit=0;
+  for(const [q,min] of [[`release:"${al}"`+(va?'':` AND artist:"${qq(r.artist)}"`),Math.ceil(lines.length*.5)],[`release:"${al}"`,Math.max(4,Math.ceil(lines.length*.7))]]){
+    const s=await mb('release?limit=12&query='+encodeURIComponent(q));
+    const c=(s.releases||[]).filter(x=>!seen.has(x.id)&&(/\blive\b|라이브/i.test(r.album)||!/\blive\b|라이브/i.test(x.title+' '+(x.disambiguation||'')))&&(like(x.title,al)>.6||norm(x.title).includes(norm(al)))).sort((a,b)=>(b.score||0)-(a.score||0)||Math.abs((a['track-count']||0)-lines.length)-Math.abs((b['track-count']||0)-lines.length)).slice(0,3);
+    for(const x of c){seen.add(x.id);
+      const d=await mb('release/'+x.id+'?inc=recordings+artist-credits+artist-rels+recording-level-rels+work-rels+work-level-rels+genres');
+      const tr=(d.media||[]).flatMap(m=>m.tracks||[]),n=lines.filter(l=>best(songParts(r,l).title,tr,t=>t.title)).length;if(n<min)continue;
+      const a=mbRoles(d.relations,{});if(size(a)>size(out.al))out.al=a;
+      for(const l of lines){const {title,artist}=songParts(r,l),t=best(title,tr,t=>t.title);if(!t)continue;
+        if(va&&artist&&like(artist,(t['artist-credit']||[]).map(y=>y.name+(y.joinphrase||'')).join(''))<.5)continue;
+        const o=mbRoles(t.recording.relations,{}),w={};mbWriters(t.recording.relations,o,w);
+        if(size(o)>size(out.s[l]||{}))out.s[l]=o;if(size(w)>size(out.w[l]||{}))out.w[l]=w;
+        const g=(t.recording.genres||[]).slice().sort((x,y)=>y.count-x.count).slice(0,3).map(y=>y.name);if(g.length&&!out.g[l])out.g[l]=g}
+      if(n>hit){hit=n;pick=d}}
+    if(pick)break}
+  // songs still without a writer: the song itself is looked up. Only who wrote it is taken: another recording can have other players
+  let left=30;
+  for(const l of lines){if(out.w[l]&&size(out.w[l])||left--<=0)continue;const {title,artist}=songParts(r,l);if(!artist||!qq(title))continue;
+    const s=await mb('recording?limit=5&query='+encodeURIComponent(`recording:"${qq(title)}" AND artist:"${qq(artist)}"`));
+    const x=(s.recordings||[]).find(y=>norm(y.title)===norm(title)&&like((y['artist-credit']||[]).map(z=>z.name+(z.joinphrase||'')).join(''),artist)>.85);if(!x)continue;
+    const d=await mb('recording/'+x.id+'?inc=work-rels+work-level-rels+artist-rels'),o={},w={};mbWriters(d.relations,o,w);
+    if(size(w))out.w[l]=w;if(o.Lyrics){const p=out.s[l]=out.s[l]||{};if(!p.Lyrics)p.Lyrics=o.Lyrics}}
+  return out}
+
+/* ---- together ---- */
+const sig=r=>{let h=0;for(const c of [r.artist,r.album,r.discogs||'',...linesOf(r)].join('|'))h=(h*31+c.codePointAt(0))|0;return 'v1:'+h};
+const known=r=>!!(window.CRED&&CRED.A[r.id]);
+const need=r=>{const l=linesOf(r);return !!l.length&&r.info!==sig(r)&&(!known(r)||l.some(x=>!(r.tgenre||{})[x]))};
+const merge=(a,b)=>{const o={};for(const x of [a,b])for(const [k,l] of Object.entries(x||{}))for(const n of l)put(o,k,n);return o};
+async function fill(id){
+  const r=items.find(x=>x.id===id);if(!r||!need(r))return false;
+  const s0=sig(r),lines=linesOf(r).filter(l=>!known(r)||!(r.tgenre||{})[l]);let bad=false,dg=null,m={al:{},s:{},g:{},w:{}};
+  try{dg=await fromDiscogs(r)}catch(e){bad=true}
+  try{await fromMB(r,m)}catch(e){bad=true}
+  const now=items.find(x=>x.id===id);if(!now||sig(now)!==s0)return false;   // edited or removed meanwhile
+  const G=window.__dg&&__dg.genreFrom;let album=now.genre||(dg&&G?G(dg.d):'')||(/^(unsorted|한국)$/i.test(genreOf(now))?'':genreOf(now));
+  if(!album&&G&&!isKorean(now)){const c={};for(const l of lines)for(const g of G({genres:[],styles:m.g[l]||[]}).split(', '))if(g)c[g]=(c[g]||0)+1;album=Object.keys(c).sort((x,y)=>c[y]-c[x]).slice(0,2).join(', ')}   // the genres most of its songs have
+  const tg={...(now.tgenre||{})},comp={...(now.comp||{})},writ={...(now.writ||{})},S={};
+  for(const l of lines){
+    const t=dg&&best(songParts(now,l).title,dg.tr,x=>x.title),p=t?dg.per.get(t):{o:{},w:{}};
+    const o=merge(m.s[l],p.o);if(size(o))S[l]=o;
+    const w=m.w[l]&&size(m.w[l])?m.w[l]:p.w;
+    if(!comp[l]&&!writ[l]){if(w.comp)comp[l]=[...w.comp,...(w.writ||[]).filter(n=>!w.comp.includes(n))].join(', ');else if(w.writ)writ[l]=w.writ.join(', ')}
+    if(!tg[l]){const own=!isKorean(now)&&G&&m.g[l]?G({genres:[],styles:m.g[l]}):'',g=own||album;if(g)tg[l]=g+' (?)'}
+  }
+  const up={tgenre:tg};if(Object.keys(comp).length)up.comp=comp;if(Object.keys(writ).length)up.writ=writ;
+  const a=known(now)?{}:merge(dg&&dg.al.o,m.al),old=known(now)||!now.info?now.cred||{}:{};   // a first try that was cut short is added to
+  if(size(a)||Object.keys(S).length)up.cred={...(size(a)?{a}:old.a?{a:old.a}:{}),s:{...(old.s||{}),...S}};
+  if(!now.genre&&album)up.genre=album;
+  if(!bad)up.info=s0;
+  await db.doc('records/'+id).update(up);
+  return !bad&&(Object.keys(S).length||size(a)||Object.keys(comp).length||Object.keys(writ).length)?'full':'part'}
+let busy=false,again=0;const tried=new Set();
+window.__fillInfo=async()=>{
+  if(busy||!window.Android||!db)return;busy=true;
+  try{for(;;){const r=items.find(x=>need(x)&&!tried.has(x.id+sig(x)));if(!r)break;tried.add(r.id+sig(r));
+    const res=await fill(r.id);if(res==='full')window.__toast&&window.__toast('Credits and genres added: '+r.album,false);
+    if(!items.find(x=>x.id===r.id)?.info&&again<5){again++;setTimeout(()=>{tried.clear();window.__fillInfo()},120000)}}}   // the service was busy: once more in two minutes, else when the app opens next
+  catch(e){}finally{busy=false}};
+window.__credOwn=(r,k)=>{const c=r.cred;if(!c)return null;const rows=o=>ORDER.filter(x=>o&&o[x]).map(x=>[x,o[x]]),own=rows((c.s||{})[k]);
+  return {auto:true,own,alb:c.a&&own.filter(x=>!NOTPLAY.includes(x[0])).length<2?['',rows(c.a)]:null}};
+(function w(){const sp=document.getElementById('splash');if(sp&&sp.isConnected&&!sp.classList.contains('out')){setTimeout(w,300);return}setTimeout(window.__fillInfo,5000)})();
+addEventListener('online',()=>{tried.clear();window.__fillInfo()});
 })();
 </script>
 <script>(()=>{
@@ -2699,5 +2864,5 @@ function paint(){if(info)info.textContent='Last update '+(localStorage.getItem(K
 
 <script>addEventListener("load",()=>setTimeout(()=>{try{Android.pageOk()}catch(e){}},3000))</script>
 </body>
-<!--lpver:293-->
+<!--lpver:294-->
 </html>
