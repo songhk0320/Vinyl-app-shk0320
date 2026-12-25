@@ -330,14 +330,14 @@ main.library>#list{margin-right:-24px;padding-right:24px}main.library{overflow-x
 .confirm button.gmore{min-height:0;padding:1px 10px;border-radius:999px;font-size:.85rem;vertical-align:baseline}
 .confirm .gq b{font-family:Staatliches,Pretendard,sans-serif!important;font-weight:400;color:var(--ink)}
 /* Search: songs by genre */
-#gf{display:none}
+#gf,#gsub{display:none}main.search>#gsub{display:flex;flex:none;gap:6px;overflow-x:auto;padding:0 2px 8px;margin:-2px -2px 0;scrollbar-width:none}main.search>#gsub[hidden]{display:none}#gsub::-webkit-scrollbar{display:none}#gsub button{background:transparent;border-style:dashed}#gsub button[aria-pressed=true]{border-style:solid}
 main.search>#gf{display:grid;grid-template-columns:max-content;position:relative;flex:none;gap:6px;overflow-x:auto;padding:10px 2px 8px;margin:0 -2px;scrollbar-width:none}
 main.search>#gf::-webkit-scrollbar{display:none}
 .gfr{display:flex;gap:6px}.gmode{display:flex;margin-right:auto;border:1px solid var(--line);border-radius:999px;padding:2px;gap:2px}.gmode button{height:28px;min-height:0;padding:0 14px;border:0;border-radius:999px;background:transparent;color:var(--mute);font-family:Staatliches,Pretendard,sans-serif!important;font-size:.9rem;line-height:1}.gmode button[aria-pressed=true]{background:var(--acc);color:var(--on)}#gf .greset{margin-left:auto;width:44px;padding:0;justify-content:center;color:var(--ink)}
-#gf button{flex:none;display:inline-flex;align-items:center;gap:5px;height:32px;min-height:0;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 6%,transparent);white-space:nowrap;font-family:Pretendard,system-ui,sans-serif!important;font-weight:700;font-size:.82rem;letter-spacing:-.045em}
-#gf button span{font-family:Pretendard,system-ui,sans-serif!important;font-weight:700;color:var(--mute);font-size:.75rem;letter-spacing:-.02em}
-#gf button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
-#gf button[aria-pressed=true] span{color:var(--on);opacity:.75}
+#gf button,#gsub button{flex:none;display:inline-flex;align-items:center;gap:5px;height:32px;min-height:0;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 6%,transparent);white-space:nowrap;font-family:Pretendard,system-ui,sans-serif!important;font-weight:700;font-size:.82rem;letter-spacing:-.045em}
+#gf button span,#gsub button span{font-family:Pretendard,system-ui,sans-serif!important;font-weight:700;color:var(--mute);font-size:.75rem;letter-spacing:-.02em}
+#gf button[aria-pressed=true],#gsub button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+#gf button[aria-pressed=true] span,#gsub button[aria-pressed=true] span{color:var(--on);opacity:.75}
 #gcount{display:none}
 main.search>#gcount{display:flex;justify-content:flex-end;align-items:center;min-height:32px;flex:none;margin:-2px 4px 4px 0;font-family:Staatliches,Pretendard,sans-serif!important;font-size:.9rem;color:var(--mute)}
 main.search>#gcount[hidden]{display:none}
@@ -397,7 +397,7 @@ setTimeout(go,4000)})()</script>
 </div>
 <div id="sorter"><div id="chips"></div><select id="sort" aria-label="Sort"><option value="year">Release</option><option value="artist">Artist</option><option value="album">Album</option><option value="new">Recent</option></select><button type="button" id="dir" aria-label="Ascending">↑</button></div>
 <div id="tqw"><input id="tq" type="search" enterkeyhint="search" placeholder="Search" aria-label="Search songs"><button type="button" class="qx" id="tqx" aria-label="Clear search"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button></div>
-<div id="gf" role="toolbar" aria-label="Genre"></div><div id="gcount" hidden></div><ul id="songs"></ul>
+<div id="gf" role="toolbar" aria-label="Genre"></div><div id="gsub" role="toolbar" aria-label="Finer genre" hidden></div><div id="gcount" hidden></div><ul id="songs"></ul>
 <ul id="gl"></ul>
 <ul id="list"></ul>
 <nav id="pager" aria-label="Pages" hidden><button type="button" id="first" aria-label="First">«</button><button type="button" id="prev">Prev</button><span id="nums"></span><button type="button" id="next">Next</button><button type="button" id="last" aria-label="Last">»</button></nav>
@@ -407,7 +407,7 @@ setTimeout(go,4000)})()</script>
 </div>
 <p id="np-hint" class="mute" hidden>To see the song: Spotify → Settings → Device Broadcast Status ON</p>
 <div id="dock"><div id="mini" hidden><button type="button" id="mx" aria-label="Close">✕</button><span id="mart"><img id="mimg" alt=""></span><div id="mmid"><span id="mname"></span><span id="msub"></span><div id="mseek"><span id="mpos">0:00</span><input type="range" id="mbar" min="0" max="1000" value="0" aria-label="Song position"><span id="mlen">0:00</span></div></div><div id="mbtn"></div></div>
-<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.25 20:57">Created by SHK</div></div></div>
+<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.25 21:08">Created by SHK</div></div></div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -473,6 +473,8 @@ function btn(text,fn,cls){const b=el('button',text,cls);b.type='button';b.onclic
 // genre: what was saved on the record, else the first sorting of the collection
 // the genres, used for songs and albums alike; each is one single genre (several can be given instead)
 const GENRES=['Soul', 'Funk', 'Disco', 'R&B', 'Pop', 'Dance-Pop', 'Europop', 'Pop Ballad', 'Adult Contemporary', 'Soft Rock', 'AOR', 'City Pop', 'Rock', 'Rock & Roll', 'Folk', 'Country', 'Jazz', 'Smooth Jazz', 'Fusion', 'Standards', 'Instrumental', 'New Age', 'Soundtrack', 'Musical', 'Christmas', 'Korean Ballad', 'Korean Pop', 'Korean Folk', 'Korean Indie', 'Korean Rock'];
+// finer genres: given to a song next to its main ones; the Search tab offers them in a third row once a genre is picked
+const SUBG=new Set(["Motown", "Girl Group", "Philly Soul", "Blue-Eyed Soul", "Quiet Storm", "Doo-Wop", "Gospel", "Jazz-Funk", "Boogie", "New Jack Swing", "Hip-Hop", "Synth-Pop", "House", "Reggae", "Latin", "Pop Rock", "Power Ballad", "Yacht Rock", "Arena Rock", "Hard Rock", "Glam Rock", "Psychedelic Rock", "Folk Rock", "Merseybeat", "Rockabilly", "Country Pop", "Britpop", "J-Rock", "Indie Pop", "Indie Rock", "Shibuya-kei", "Swing", "Vocal Jazz", "Post-Bop"]);
 const SORTED={"various artists|this is the motown sound! (deluxe edition)":["Soul/Funk","World"],"the beatles|hey jude":["Rock","World"],"carpenters|a song for you":["Pop","World"],"carpenters|now & then":["Pop","World"],"carpenters|i won't last a day without you (single)":["Pop","World"],"the stylistics|twin deluxe":["Soul/Funk","World"],"carpenters|golden prize vol.2":["Pop","World"],"carpenters|horizon":["Pop","World"],"earth, wind & fire|that's the way of the world":["Soul/Funk","World"],"abba|arrival":["Pop","World"],"boz scaggs|silk degrees":["Soul/Funk","World"],"carpenters|a kind of hush":["Pop","World"],"earth, wind & fire|spirit":["Soul/Funk","World"],"george benson|breezin'":["Jazz","World"],"bee gees|saturday night fever: the original movie sound track":["Soundtrack","World"],"earth, wind & fire|all 'n all":["Soul/Funk","World"],"lee ritenour|captain fingers":["Jazz","World"],"the emotions|rejoice":["Soul/Funk","World"],"cheryl lynn|got to be real (single)":["Soul/Funk","World"],"doobie brothers|best of the doobies":["Rock","World"],"earth, wind & fire|the best of earth, wind & fire, vol. 1":["Soul/Funk","World"],"dionne warwick|dionne":["Soul/Funk","World"],"earth, wind & fire|i am":["Soul/Funk","World"],"miki matsubara|stay with me (single)":["Pop","World"],"rupert holmes|partners in crime":["Pop","World"],"al jarreau|this time":["Jazz","World"],"anne murray|greatest hits":["Pop","World"],"boz scaggs|hits!":["Soul/Funk","World"],"chaka khan|naughty":["Soul/Funk","World"],"the beatles|the beatles ballads":["Rock","World"],"abba|a wie abba":["Pop","World"],"al jarreau|breakin' away":["Jazz","World"],"doobie brothers|best of the doobies vol. 2":["Rock","World"],"george benson|the george benson collection":["Jazz","World"],"journey|escape":["Rock","World"],"lee ritenour|rit, vol. 1":["Jazz","World"],"queen|greatest hits":["Rock","World"],"quincy jones (feat. james ingram)|the dude":["Soul/Funk","World"],"sheena easton|take my time / sheena easton":["Pop","World"],"various artists|endless love: original motion picture soundtrack":["Soundtrack","World"],"chaka khan|chaka khan":["Soul/Funk","World"],"dionne warwick|friends in love":["Soul/Funk","World"],"lionel richie|lionel richie":["Soul/Funk","World"],"olivia newton john|olivia newton john greatest hits vol.2":["Pop","World"],"various artists|tootsie: original motion picture soundtrack":["Soundtrack","World"],"al jarreau|jarreau":["Jazz","World"],"billy joel|an innocent man":["Pop","World"],"dionne warwick|how many times can we say goodbye":["Soul/Funk","World"],"earth, wind & fire|electric universe":["Soul/Funk","World"],"earth, wind & fire|powerlight":["Soul/Funk","World"],"george benson|in your eyes":["Jazz","World"],"lionel richie|can't slow down":["Soul/Funk","World"],"roberta flack & peabo bryson|born to love":["Soul/Funk","World"],"chaka khan|i feel for you":["Soul/Funk","World"],"lionel richie|stuck on you (single)":["Soul/Funk","World"],"peabo bryson|straight from the heart":["Soul/Funk","World"],"prince|purple rain":["Soul/Funk","World"],"stevie wonder|the woman in red (original motion picture soundtrack)":["Soundtrack","World"],"van halen|1984":["Rock","World"],"wham!|make it big":["Pop","World"],"debarge|rhythm of the night":["Soul/Funk","World"],"dionne warwick|friends":["Soul/Funk","World"],"george benson|20/20":["Jazz","World"],"katrina and the waves|walking on sunshine (single)":["Rock","World"],"maurice white|maurice white":["Soul/Funk","World"],"usa for africa|we are the world":["Pop","World"],"whitney houston|whitney houston (1집)":["Pop","World"],"commodores|the best of commodores":["Soul/Funk","World"],"lionel richie|dancing on the ceiling":["Soul/Funk","World"],"earth, wind & fire|touch the world":["Soul/Funk","World"],"glenn medeiros|glenn medeiros":["Pop","World"],"michael jackson|bad":["Soul/Funk","World"],"rick astley|whenever you need somebody":["Pop","World"],"starship|nothing's gonna stop us now (single)":["Pop","World"],"whitney houston|whitney (2집)":["Pop","World"],"유재하|사랑하기 때문에":["Pop","Korea"],"이문세|이문세 4집":["Pop","Korea"],"billy ocean|tear down these walls":["Pop","World"],"windham hill records|windham hill guitar sampler":["Jazz","World"],"변진섭|변진섭 1집":["Pop","Korea"],"이문세|이문세 5집":["Pop","Korea"],"코리아나|손에 손잡고 (hand in hand)":["Pop","Korea"],"chick corea akoustic band|chick corea akoustic band":["Jazz","World"],"michael bolton|soul provider":["Pop","World"],"richard marx|repeat offender":["Pop","World"],"windham hill records|windham hill records sampler '89":["Jazz","World"],"김현철|김현철 1집":["Pop","Korea"],"박학기|박학기 1집":["Pop","Korea"],"변진섭|변진섭 2집":["Pop","Korea"],"elvis presley|golden age big 30: best pops 1":["Pop","World"],"frank sinatra|golden age big 30: best pops 7":["Pop","World"],"the beatles|golden age big 30: best pops 2":["Pop","World"],"박학기|박학기 2집":["Pop","Korea"],"boyz ii men|cooleyhighharmony":["Soul/Funk","World"],"carpenters|carpenters greatest hits":["Pop","World"],"michael bolton|time, love & tenderness":["Pop","World"],"김광석|김광석 2집":["Folk","Korea"],"신해철|신해철 2집":["Pop","Korea"],"임기훈|임기훈 1집":["Pop","Korea"],"whitney houston|the bodyguard: original soundtrack album":["Soundtrack","World"],"015b|015b 3집 (the third wave)":["Pop","Korea"],"김건모|김건모 1집":["Pop","Korea"],"윤종신|윤종신 2집":["Pop","Korea"],"김건모|김건모 2집":["Pop","Korea"],"mariah carey|daydream":["Pop","World"],"oasis|(what's the story) morning glory?":["Rock","World"],"더 클래식|더 클래식 2집":["Pop","Korea"],"전람회|전람회 2집":["Pop","Korea"],"카니발 (이적 & 김동률)|carnival":["Pop","Korea"],"김동률|김동률 1집":["Pop","Korea"],"김장훈|김장훈 best":["Pop","Korea"],"john mayer|room for squares":["Pop","World"],"michael jackson|number ones":["Soul/Funk","World"],"페퍼톤스|페퍼톤스 2집":["Pop","Korea"],"페퍼톤스|페퍼톤스 3집":["Pop","Korea"],"자전거 탄 풍경|yestermorrow":["Folk","Korea"],"페퍼톤스|페퍼톤스 4집":["Pop","Korea"],"various artists|guardians of the galaxy: awesome mix vol. 1":["Pop","World"],"bruno mars|24k magic":["Soul/Funk","World"],"radwimps|your name. (너의 이름은. ost)":["Soundtrack","World"],"권진아|the dreamest":["Pop","Korea"],"various artists|home alone: original motion picture soundtrack":["Soundtrack","World"],"various artists (disney)|ultimate disney collection vol. 1":["Soundtrack","World"],"chuck mangione|feel so good":["Jazz","World"]};
 const BY_ARTIST={};for(const [k,v] of Object.entries(SORTED)){const a=k.split('|')[0];if(!a.startsWith('various'))BY_ARTIST[a]=v}
 const sortedAs=r=>SORTED[(r.artist+'|'+r.album).toLowerCase()]||BY_ARTIST[String(r.artist||'').toLowerCase()];
@@ -769,9 +771,21 @@ window.songParts=(r,line)=>{
   return {title:songTitle(text),artist};
 };
 const squash=t=>{const s=String(t).normalize('NFC').toLowerCase();return s.replace(/[^\p{L}\p{N}]/gu,'')||s.replace(/\s+/g,'')};
+// third row: the finer genres found among the songs of the picked genres
+let gsubFor='';
+function paintSubGenres(){
+  const box=$('gsub'),c=new Map(),main=[...gpick].filter(n=>!SUBG.has(n)),base=main.length?main:[...gpick],x=box.scrollLeft;
+  if(gpick.size)for(const r of items)for(const line of String(r.tracks||'').split('\n')){
+    if(!line.trim()||/^SIDE [A-H]$/.test(side(line)))continue;const g=trackGenre(r,line);
+    if(g&&base[gany?'some':'every'](n=>g.names.includes(n)))for(const n of g.names)if(SUBG.has(n))c.set(n,(c.get(n)||0)+1)}
+  for(const n of gpick)if(SUBG.has(n)&&!c.has(n))c.set(n,0);
+  const names=[...c.keys()].sort((a,b)=>c.get(b)-c.get(a)||abc(a,b));box.hidden=!names.length;
+  box.replaceChildren(...names.map(n=>{const b=btn(n,()=>{gpick.has(n)?gpick.delete(n):gpick.add(n);renderSongs();$('songs').scrollTop=0},'');b.append(el('span',String(c.get(n))));b.setAttribute('aria-pressed',gpick.has(n));return b}));
+  const k=base.join('|');box.scrollLeft=k===gsubFor?x:0;gsubFor=k;
+}
 function paintGenreChips(){
   const box=$('gf'),count=tgCount();
-  const names=[...TG_ORDER.filter(n=>count.has(n)),...[...count.keys()].filter(n=>!TG_ORDER.includes(n)).sort(abc)];
+  const names=[...TG_ORDER.filter(n=>count.has(n)),...[...count.keys()].filter(n=>!TG_ORDER.includes(n)&&!SUBG.has(n)).sort(abc)];
   for(const n of [...gpick])if(!count.has(n))gpick.delete(n);
   const all=btn('All',()=>{gpick.clear();renderSongs();box.scrollLeft=0;$('songs').scrollTop=0},'');all.setAttribute('aria-pressed',!gpick.size);
   const chips=[all,...names.map(n=>{const b=btn(n,()=>{gpick.has(n)?gpick.delete(n):gpick.add(n);renderSongs();$('songs').scrollTop=0},'');b.append(el('span',String(count.get(n))));b.setAttribute('aria-pressed',gpick.has(n));return b})];
@@ -807,7 +821,7 @@ function creditHit(r,line,is){
   return by.size?{by,album:true}:null;
 }
 function renderSongs(){
-  paintGenreChips();
+  paintGenreChips();paintSubGenres();
   const q=squash($('tq').value),list=$('songs'),found=[],is=named($('tq').value,q);
   if(q||gpick.size)for(const r of items){let idx=0;for(const line of String(r.tracks||'').split('\n')){
     if(!line.trim()||/^SIDE [A-H]$/.test(side(line)))continue;
@@ -2906,5 +2920,5 @@ function paint(){if(info)info.textContent='Last update '+(localStorage.getItem(K
 
 <script>addEventListener("load",()=>setTimeout(()=>{try{Android.pageOk()}catch(e){}},3000))</script>
 </body>
-<!--lpver:307-->
+<!--lpver:308-->
 </html>
