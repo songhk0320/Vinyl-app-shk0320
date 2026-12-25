@@ -261,7 +261,7 @@ input,textarea,select{font-family:Pretendard,system-ui,sans-serif}
 #upcover{display:none!important}
 .dots{display:inline-block;margin-left:2px}.dots i{font-style:normal;animation:dotp 1.5s infinite;opacity:.15}.dots i:nth-child(2){animation-delay:.25s}.dots i:nth-child(3){animation-delay:.5s}@keyframes dotp{0%,15%{opacity:.15;transform:translateY(0)}35%{opacity:1;transform:translateY(-2px)}60%,100%{opacity:.15;transform:translateY(0)}}@media (prefers-reduced-motion:reduce){.dots i{animation:none;opacity:1}}
 #last-played .lpbox{padding-bottom:0}#np{margin-top:-1px}#seek{margin-top:-1px}#np button{height:38px}#np button[data-key=toggle]{height:44px}#sbar{height:22px}
-*{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}body,button,a,li,summary,img{-webkit-user-select:none;user-select:none}input,textarea,.dg-panel pre{-webkit-user-select:text;user-select:text}:focus:not(:focus-visible){outline:none}:focus-visible{outline:2px solid var(--acc);outline-offset:1px}input,textarea{caret-color:var(--acc)}img{-webkit-user-drag:none}
+*{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}body,button,a,li,summary,img{-webkit-user-select:none;user-select:none}input,textarea,.dg-panel pre{-webkit-user-select:text;user-select:text}:focus:not(:focus-visible){outline:none}:focus-visible{outline:2px solid var(--acc);outline-offset:1px}input,textarea{caret-color:var(--acc)}#q,#tq{caret-color:transparent}img{-webkit-user-drag:none}
 #genrechips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#genrechips[hidden]{display:none}#genrechips button{min-height:34px;padding:2px 12px;font-family:Pretendard,system-ui,sans-serif!important;font-size:.85rem;font-weight:700;letter-spacing:-.045em;border-radius:999px}
 input,textarea,select,#dir,#np-hint,.dg-panel,.dg-panel *{font-family:Pretendard,system-ui,sans-serif!important;font-weight:700!important;letter-spacing:-.045em!important}input::placeholder,textarea::placeholder{font-family:Staatliches,Pretendard,sans-serif!important;font-weight:400!important;letter-spacing:normal!important}
 #pager,#pager button,#nums button{font-family:Staatliches,Pretendard,sans-serif!important;font-weight:400!important;letter-spacing:normal!important}
@@ -407,7 +407,7 @@ setTimeout(go,4000)})()</script>
 </div>
 <p id="np-hint" class="mute" hidden>To see the song: Spotify → Settings → Device Broadcast Status ON</p>
 <div id="dock"><div id="mini" hidden><button type="button" id="mx" aria-label="Close">✕</button><span id="mart"><img id="mimg" alt=""></span><div id="mmid"><span id="mname"></span><span id="msub"></span><div id="mseek"><span id="mpos">0:00</span><input type="range" id="mbar" min="0" max="1000" value="0" aria-label="Song position"><span id="mlen">0:00</span></div></div><div id="mbtn"></div></div>
-<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.25 20:32">Created by SHK</div></div></div>
+<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.25 20:35">Created by SHK</div></div></div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -2905,5 +2905,5 @@ function paint(){if(info)info.textContent='Last update '+(localStorage.getItem(K
 
 <script>addEventListener("load",()=>setTimeout(()=>{try{Android.pageOk()}catch(e){}},3000))</script>
 </body>
-<!--lpver:304-->
+<!--lpver:305-->
 </html>
