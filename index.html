@@ -396,7 +396,7 @@ setTimeout(go,4000)})()</script>
 </div>
 <p id="np-hint" class="mute" hidden>To see the song: Spotify → Settings → Device Broadcast Status ON</p>
 <div id="dock"><div id="mini" hidden><button type="button" id="mx" aria-label="Close">✕</button><span id="mart"><img id="mimg" alt=""></span><div id="mmid"><span id="mname"></span><span id="msub"></span><div id="mseek"><span id="mpos">0:00</span><input type="range" id="mbar" min="0" max="1000" value="0" aria-label="Song position"><span id="mlen">0:00</span></div></div><div id="mbtn"></div></div>
-<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.25 04:50">Created by SHK</div></div></div>
+<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.25 09:48">Created by SHK</div></div></div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -1883,6 +1883,8 @@ let hinted=false;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const FOUND='lp-found3';try{localStorage.removeItem('lp-found');localStorage.removeItem('lp-found2')}catch(e){}
 if(!localStorage.getItem('lp-found-fix2')){try{const f=JSON.parse(localStorage.getItem(FOUND))||{};for(const k in f)if(f[k]&&f[k].none)delete f[k];localStorage.setItem(FOUND,JSON.stringify(f));localStorage.setItem('lp-found-fix2','1')}catch(e){}}let found={};try{found=JSON.parse(localStorage.getItem(FOUND))||{}}catch(e){}
+// a different song of the same name (ABC, not Northern Lights) that was found before is forgotten
+for(const k in found)if(found[k]&&found[k].track==='1nnhOD9S7wG8FPDMRzAgQX'&&k.startsWith('r067|'))delete found[k];
 const keyOf=(r,title)=>[r.id,r.spotify||'',title].join('|');
 const pending={};
 function resolve(r,artist,title){
@@ -2001,7 +2003,9 @@ function queueFor(r,title,id){
   return out;
 }
 // ---- a record Spotify plays from another album (a compilation, say): the record's own order is kept ----
-const songsOfRecord=r=>String(r.tracks||'').split('\n').map(x=>x.trim()).filter(x=>x&&!/^(SIDE [A-H]|[A-H]면)$/i.test(x)).map(x=>songParts(r,x));
+const songsOfRecord=r=>String(r.tracks||'').split('\n').map(x=>x.trim()).filter(x=>x&&!/^(SIDE [A-H]|[A-H]면)$/i.test(x)).map(x=>{const p=songParts(r,x);
+  // a compilation: the song's own singer, so the search never settles on another singer's version
+  if(!p.artist&&r.tart&&r.tart[x])p.artist=r.tart[x];return p});
 function recordMode(){
   const r=typeof items!=='undefined'&&items.find(x=>x.id===lastPlayed),now=playingNow();
   if(!r||!now||!now.album||typeof lastSong==='undefined'||!lastSong)return null;
@@ -2647,5 +2651,5 @@ function paint(){if(info)info.textContent='Last update '+(localStorage.getItem(K
 
 <script>addEventListener("load",()=>setTimeout(()=>{try{Android.pageOk()}catch(e){}},3000))</script>
 </body>
-<!--lpver:289-->
+<!--lpver:290-->
 </html>
