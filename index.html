@@ -368,6 +368,7 @@ main.playlists>#plPage{display:flex;flex-direction:column;gap:12px;flex:1;min-he
 .plhead h2{display:flex;align-items:center;gap:10px;overflow-wrap:anywhere;font-family:Pretendard,Staatliches,sans-serif}.plren{min-height:0;padding:6px 12px;font-size:.9rem}
 .plname,.plname *{font-family:Pretendard,system-ui,sans-serif!important;font-weight:700;letter-spacing:-.045em}
 .track.haspl{padding-right:30px}.track.haspl .lk{right:44px}.track .plus{position:absolute;right:-8px;top:50%;transform:translateY(-50%);width:36px;height:36px;min-height:0;padding:0;border:0;background:none;display:grid;place-items:center;color:var(--mute);font-size:1.3rem;line-height:1}
+.pladdw .choices button[hidden]{display:none}
 .pladd{flex:none;min-height:48px}
 .pladdw{padding:14px!important}.pladdw>div{height:100%;max-height:680px;box-sizing:border-box;width:min(480px,100%)!important;display:flex!important;flex-direction:column;padding:16px!important;gap:12px!important}
 .pladdw input{width:100%;min-height:48px;border-radius:999px;padding:0 46px;text-align:center!important;caret-color:transparent}.pladdw .choices{flex:none}
@@ -445,7 +446,7 @@ setTimeout(go,4000)})()</script>
 </div>
 <p id="np-hint" class="mute" hidden>To see the song: Spotify → Settings → Device Broadcast Status ON</p>
 <div id="dock"><div id="mini" hidden><button type="button" id="mx" aria-label="Close">✕</button><span id="mart"><img id="mimg" alt=""></span><div id="mmid"><span id="mname"></span><span id="msub"></span><div id="mseek"><span id="mpos">0:00</span><input type="range" id="mbar" min="0" max="1000" value="0" aria-label="Song position"><span id="mlen">0:00</span></div></div><div id="mbtn"></div></div>
-<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="playlists"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h9M4 18h9"/><path d="m16.5 11.5 5 3.25-5 3.25z"/></svg>Playlists</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.26 13:55">Created by SHK</div></div></div>
+<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="playlists"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h9M4 18h9"/><path d="m16.5 11.5 5 3.25-5 3.25z"/></svg>Playlists</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.26 14:00">Created by SHK</div></div></div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -891,6 +892,9 @@ function renderSongs(){
    if(gpick.size){const w=el('span','','gnow'),was=window.__gnowL||[],last=[...gpick].at(-1),old=was.includes(last)?window.__gnowX||0:isEra(last)?0:1e5;window.__gnowL=[...gpick];for(const n of [...[...gpick].filter(isEra).sort(),...[...gpick].filter(n=>!isEra(n))]){const b=btn(n,()=>{gpick.delete(n);renderSongs();$('songs').scrollTop=0},'');b.type='button';b.append(el('span','✕'));b.setAttribute('aria-label',`Remove ${n}`);w.append(b)}
      w.onscroll=()=>{window.__gnowX=w.scrollLeft};c.append(w);queueMicrotask(()=>{w.scrollLeft=old})}
    if(gpick.size||q)c.append(el('span',`${found.length} song${found.length===1?'':'s'}`,'gn'));
+   // every song found, into a playlist at once
+   if(found.length&&window.plAdd){const a=btn('',()=>{$('tq').blur();window.plAdd(found.map(x=>({r:x.r,title:x.title,idx:x.idx})),[...[...gpick].filter(isEra).sort(),...[...gpick].filter(n=>!isEra(n)),$('tq').value.trim()].filter(Boolean).join(' · ').slice(0,60))},'gfold gall');a.type='button';a.setAttribute('aria-label','Add all to a playlist');
+     a.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h9M4 18h7M17.500 13v8M13.500 17h8"/></svg>';c.append(a)}
    // folds the rows of decades and genres away, and brings them back; what is picked stays picked. Remembered on this phone
    const main=document.querySelector('main'),f=btn('',()=>{gfold=!gfold;try{localStorage.setItem('lp-gfold',gfold?'1':'')}catch(e){}renderSongs()},'gfold');f.type='button';
    main.classList.toggle('gfolded',gfold);f.setAttribute('aria-expanded',!gfold);f.setAttribute('aria-label',gfold?'Show the filters':'Hide the filters');
@@ -3002,6 +3006,7 @@ function addSongs(p){
   i.placeholder='Search';i.setAttribute('aria-label','Search songs');
   const all=[];for(const r of items)linesOf(r).forEach((line,idx)=>{const {title,artist}=songParts(r,line),g=trackGenre(r,line),tart=(r.tart||{})[line.trim()];
     all.push({r,title,idx,artist:artist||tart||r.artist,key:[title,artist,tart,r.artist,r.album,...(g?g.names:[])].map(v=>squash(v||'')).join('|')})});
+  const every=btn('',null);
   const draw=()=>{
     const w=i.value.trim().split(/\s+/).map(squash).filter(Boolean),q=w.join(''),hits=w.length?all.filter(x=>x.key.includes(q)||w.every(k=>x.key.includes(k))):all;
     if(q)hits.sort((a,b)=>squash(b.title).startsWith(q)-squash(a.title).startsWith(q));
@@ -3012,10 +3017,13 @@ function addSongs(p){
       const mark=()=>{const on=p.songs.some(y=>same(y,e));m.textContent=on?'✓':'+';b.setAttribute('aria-pressed',on)};
       const b=btn('',()=>{const at=p.songs.findIndex(y=>same(y,e));if(at<0)p.songs.push(e);else p.songs.splice(at,1);save();reorder(p);mark();paint()});
       b.append(art,text,m);mark();li.append(b);return li}));
+    // with something typed: everything found that is not in the list yet, at once
+    const more=q?hits.map(x=>({r:x.r.id,t:x.title,i:x.idx})).filter(e=>!p.songs.some(y=>same(y,e))):[];
+    every.hidden=!more.length;ch.style.gridTemplateColumns=more.length?'1fr 1fr':'1fr';every.textContent=`+ Add all ${more.length}`;every.onclick=()=>{p.songs.push(...more);save();reorder(p);const y=ul.scrollTop;draw();ul.scrollTop=y;paint();window.__toast(`${count(more.length)} added`)};
     if(!hits.length)ul.append(el('li','No songs found.','mute none'));ul.scrollTop=0;
   };
   i.oninput=draw;i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();i.blur()}};ul.addEventListener('pointerdown',()=>i.blur());
-  ch.append(btn('Done',()=>c.remove(),'exitgo'));d.append(el('h2','Add songs'),i,ul,ch);c.append(d);document.body.append(c);draw();
+  ch.append(every,btn('Done',()=>c.remove(),'exitgo'));d.append(el('h2','Add songs'),i,ul,ch);c.append(d);document.body.append(c);draw();
 }
 function toTop(){paint();const u=page.querySelector('#plsongs');if(u)u.scrollTop=0}
 function paint(){
@@ -3237,5 +3245,5 @@ function paint(){if(info)info.textContent='Last update '+(localStorage.getItem(K
 
 <script>addEventListener("load",()=>setTimeout(()=>{try{Android.pageOk()}catch(e){}},3000))</script>
 </body>
-<!--lpver:333-->
+<!--lpver:334-->
 </html>
