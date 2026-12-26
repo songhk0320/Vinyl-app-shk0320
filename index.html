@@ -446,7 +446,7 @@ setTimeout(go,4000)})()</script>
 </div>
 <p id="np-hint" class="mute" hidden>To see the song: Spotify → Settings → Device Broadcast Status ON</p>
 <div id="dock"><div id="mini" hidden><button type="button" id="mx" aria-label="Close">✕</button><span id="mart"><img id="mimg" alt=""></span><div id="mmid"><span id="mname"></span><span id="msub"></span><div id="mseek"><span id="mpos">0:00</span><input type="range" id="mbar" min="0" max="1000" value="0" aria-label="Song position"><span id="mlen">0:00</span></div></div><div id="mbtn"></div></div>
-<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="playlists"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h9M4 18h9"/><path d="m16.5 11.5 5 3.25-5 3.25z"/></svg>Playlists</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.27 06:47">Created by SHK</div></div></div>
+<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="playlists"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h9M4 18h9"/><path d="m16.5 11.5 5 3.25-5 3.25z"/></svg>Playlists</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.27 06:52">Created by SHK</div></div></div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -1066,7 +1066,7 @@ function render(){
   {const key=JSON.stringify([tab,openId||null,mode,pick||null,page,plOpen]);
     if(window.__navKey!==undefined&&key!==window.__navKey&&!window.__navBack&&window.__navSnap){
       const sn=window.__navSnap,sc=document.querySelector('#songs'),li=document.querySelector('#list');   // the old screen is still drawn: its scroll places are read now
-      sn.y=window.scrollY;sn.s=sc?sc.scrollTop:0;sn.l=li?li.scrollTop:0;
+      sn.y=window.scrollY;sn.s=sc?sc.scrollTop:0;sn.l=li?li.scrollTop:0;const pl=document.querySelector('#plsongs');sn.p=pl?pl.scrollTop:0;
       (window.__nav=window.__nav||[]).push(sn);if(window.__nav.length>40)window.__nav.shift()}
     window.__navKey=key;window.__navSnap={tab,plOpen,openId:openId||null,mode,pick,page,y:0,s:0,l:0}}
   // soft change of tab / opened album: a page-coloured sheet over the already drawn new screen fades away (the old screen is gone, so nothing old is ever mixed in)
@@ -1489,9 +1489,10 @@ window.__back=()=>{
   if(asking){asking=null;render();return true}
   if(!form.hidden){closeForm();return true}
   if($('more').open){$('more').open=false;return true}
+  if(window.plBack&&window.plBack())return true;
   if(window.__nav&&window.__nav.length){const t=window.__nav.pop();window.__navBack=1;
     try{tab=t.tab;plOpen=t.plOpen||null;openId=t.openId;mode=t.mode;pick=t.pick;page=t.page;asking=null;render();window.scrollTo(0,t.y)}finally{window.__navBack=0}
-    const put=()=>{const sc=document.querySelector('#songs'),li=document.querySelector('#list');if(sc)sc.scrollTop=t.s;if(li)li.scrollTop=t.l};put();setTimeout(put,60);setTimeout(put,250);queueMicrotask(markPlaying);return true}
+    const put=()=>{const sc=document.querySelector('#songs'),li=document.querySelector('#list');if(sc)sc.scrollTop=t.s;if(li)li.scrollTop=t.l;const pl=document.querySelector('#plsongs');if(pl&&t.p)pl.scrollTop=t.p};put();setTimeout(put,60);setTimeout(put,250);queueMicrotask(markPlaying);return true}
   if(openId){openId=null;asking=null;render();return true}
   if(plOpen){plOpen=null;render();return true}
   if(tab==='library'&&pick){pick=null;page=0;render();return true}
@@ -2995,7 +2996,7 @@ function row(x,k,p,all){
   const g=el('span','≡','grip');g.setAttribute('aria-label',`Move ${x.title}`);g.onpointerdown=ev=>drag(ev,li,p);li.className='mv';li.append(g);hold(b,li,p);if(pic)art.draggable=false;
   if(editing){
     const del=btn('✕',()=>{p.songs.splice(p.songs.indexOf(x.e),1);save();reorder(p);const y=page.querySelector('#plsongs').scrollTop;paint();page.querySelector('#plsongs').scrollTop=y},'plx');
-    del.setAttribute('aria-label',`Remove ${x.title}`);b.append(art,text);li.append(b,del);
+    del.setAttribute('aria-label',`Remove ${x.title}`);b.append(art,text,infoIcon(x.r,linesOf(x.r)[x.idx],x.title));li.append(b,del);
   }else{
     const linked=!!tidOf(x.r,x.title),t=timeOf(x.r,x.title);if(!linked)li.classList.add('nolink');
     // ⓘ: the same song info as in an album
@@ -3068,6 +3069,8 @@ function addSongs(p){
   i.oninput=draw;i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();i.blur()}};ul.addEventListener('pointerdown',()=>i.blur());
   ch.append(every,btn('Done',()=>c.remove(),'exitgo'));d.append(el('h2','Add songs'),i,ul,ch);c.append(d);document.body.append(c);draw();
 }
+// Back while editing: only the editing ends, the list stays open where it was
+window.plBack=()=>{if(tab!=='playlists'||!plOpen||openId||!editing)return false;editing=false;paint();return true};
 function toTop(){paint();const u=page.querySelector('#plsongs');if(u)u.scrollTop=0}
 function paint(){
   if(tab!=='playlists')return;
@@ -3083,7 +3086,7 @@ function paint(){
     page.replaceChildren(el('h2','Playlists'),btn('+ New playlist',()=>askName('','New playlist',n=>{make(n);paint()}),'primary plnew'),ul);return;
   }
   const s=songsIn(p.songs),bar=el('div','','topbar'),old=page.querySelector('#plsongs'),keep=old&&old.dataset.id===p.id?old.scrollTop:0,ul=el('ul');ul.id='plsongs';ul.dataset.id=p.id;
-  bar.append(btn('← Back',()=>{plOpen=null;editing=false;render()},'back'),btn(editing?'Done':'Edit',()=>{editing=!editing;paint()},editing?'primary':''),btn('Delete',()=>{
+  bar.append(btn('← Back',()=>{if(window.plBack())return;plOpen=null;render()},'back'),btn(editing?'Done':'Edit',()=>{editing=!editing;paint()},editing?'primary':''),btn('Delete',()=>{
     const c=el('div','','confirm'),d=el('div'),ch=el('div','','choices');ch.append(btn('Cancel',()=>c.remove()),btn('Delete',()=>{c.remove();lists.splice(lists.indexOf(p),1);save();plOpen=null;render()},'danger'));
     d.append(el('h2','Delete this?'),el('p',p.name,'mute plname'),ch);c.append(d);document.body.append(c)},'danger'));
   const head=el('div','','plhead'),h=el('h2');h.append(el('span',p.name,'plname'));
@@ -3301,5 +3304,5 @@ function paint(){if(info)info.textContent='Last update '+(localStorage.getItem(K
 
 <script>addEventListener("load",()=>setTimeout(()=>{try{Android.pageOk()}catch(e){}},3000))</script>
 </body>
-<!--lpver:344-->
+<!--lpver:345-->
 </html>
