@@ -330,14 +330,14 @@ main.library>#list{margin-right:-24px;padding-right:24px}main.library{overflow-x
 .confirm button.gmore{min-height:0;padding:1px 10px;border-radius:999px;font-size:.85rem;vertical-align:baseline}
 .confirm .gq b{font-family:Staatliches,Pretendard,sans-serif!important;font-weight:400;color:var(--ink)}
 /* Search: songs by genre */
-#gf,#gsub{display:none}main.search>#gsub{display:flex;flex:none;gap:6px;overflow-x:auto;padding:12px 2px 8px;margin:2px -2px 0;border-top:1px solid var(--line);scrollbar-width:none}main.search>#gsub[hidden]{display:none}#gsub::-webkit-scrollbar{display:none}main.search>#gsub button:not([aria-pressed=true]){background:transparent;color:var(--mute)}
+#gf,#ge,#gsub{display:none}main.search>#ge{display:flex;flex:none;gap:6px;overflow-x:auto;padding:0 2px 8px;margin:-10px -2px 0;scrollbar-width:none}main.search>#ge[hidden]{display:none}#ge::-webkit-scrollbar{display:none}main.search>#gsub{display:flex;flex:none;gap:6px;overflow-x:auto;padding:12px 2px 8px;margin:2px -2px 0;border-top:1px solid var(--line);scrollbar-width:none}main.search>#gsub[hidden]{display:none}#gsub::-webkit-scrollbar{display:none}main.search>#gsub button:not([aria-pressed=true]){background:transparent;color:var(--mute)}
 main.search>#gf{display:grid;grid-template-columns:max-content;position:relative;flex:none;gap:6px;overflow-x:auto;padding:10px 2px 8px;margin:0 -2px;scrollbar-width:none}
 main.search>#gf::-webkit-scrollbar{display:none}
 .gfr{display:flex;gap:6px}.gmode{display:flex;margin-right:auto;border:1px solid var(--line);border-radius:999px;padding:2px;gap:2px}.gmode button{height:28px;min-height:0;padding:0 10px;border:0;border-radius:999px;background:transparent;color:var(--mute);font-family:Staatliches,Pretendard,sans-serif!important;font-size:.9rem;line-height:1}.gmode button[aria-pressed=true]{background:var(--acc);color:var(--on)}#gf .greset{margin-left:auto;width:44px;padding:0;justify-content:center;color:var(--ink)}
-#gf button,#gsub button{flex:none;display:inline-flex;align-items:center;gap:5px;height:32px;min-height:0;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 6%,transparent);white-space:nowrap;font-family:Pretendard,system-ui,sans-serif!important;font-weight:700;font-size:.82rem;letter-spacing:-.045em}
-#gf button span,#gsub button span{font-family:Pretendard,system-ui,sans-serif!important;font-weight:700;color:var(--mute);font-size:.75rem;letter-spacing:-.02em}
-#gf button[aria-pressed=true],#gsub button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
-#gf button[aria-pressed=true] span,#gsub button[aria-pressed=true] span{color:var(--on);opacity:.75}
+#gf button,#ge button,#gsub button{flex:none;display:inline-flex;align-items:center;gap:5px;height:32px;min-height:0;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 6%,transparent);white-space:nowrap;font-family:Pretendard,system-ui,sans-serif!important;font-weight:700;font-size:.82rem;letter-spacing:-.045em}
+#gf button span,#ge button span,#gsub button span{font-family:Pretendard,system-ui,sans-serif!important;font-weight:700;color:var(--mute);font-size:.75rem;letter-spacing:-.02em}
+#gf button[aria-pressed=true],#ge button[aria-pressed=true],#gsub button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+#gf button[aria-pressed=true] span,#ge button[aria-pressed=true] span,#gsub button[aria-pressed=true] span{color:var(--on);opacity:.75}
 #gcount{display:none}
 main.search>#gcount{display:flex;justify-content:flex-end;align-items:center;min-height:32px;flex:none;margin:-2px 4px 4px 0;font-family:Staatliches,Pretendard,sans-serif!important;font-size:.9rem;color:var(--mute)}
 main.search>#gcount[hidden]{display:none}
@@ -435,7 +435,7 @@ setTimeout(go,4000)})()</script>
 </div>
 <div id="sorter"><div id="chips"></div><select id="sort" aria-label="Sort"><option value="year">Release</option><option value="artist">Artist</option><option value="album">Album</option><option value="new">Recent</option></select><button type="button" id="dir" aria-label="Ascending">↑</button></div>
 <div id="tqw"><input id="tq" type="search" enterkeyhint="search" placeholder="Search" aria-label="Search songs"><button type="button" class="qx" id="tqx" aria-label="Clear search"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button></div>
-<div id="gf" role="toolbar" aria-label="Genre"></div><div id="gsub" role="toolbar" aria-label="Finer genre" hidden></div><div id="gcount" hidden></div><ul id="songs"></ul>
+<div id="gf" role="toolbar" aria-label="Genre"></div><div id="ge" role="toolbar" aria-label="Decade"></div><div id="gsub" role="toolbar" aria-label="Finer genre" hidden></div><div id="gcount" hidden></div><ul id="songs"></ul>
 <ul id="gl"></ul>
 <ul id="list"></ul>
 <nav id="pager" aria-label="Pages" hidden><button type="button" id="first" aria-label="First">«</button><button type="button" id="prev">Prev</button><span id="nums"></span><button type="button" id="next">Next</button><button type="button" id="last" aria-label="Last">»</button></nav>
@@ -445,7 +445,7 @@ setTimeout(go,4000)})()</script>
 </div>
 <p id="np-hint" class="mute" hidden>To see the song: Spotify → Settings → Device Broadcast Status ON</p>
 <div id="dock"><div id="mini" hidden><button type="button" id="mx" aria-label="Close">✕</button><span id="mart"><img id="mimg" alt=""></span><div id="mmid"><span id="mname"></span><span id="msub"></span><div id="mseek"><span id="mpos">0:00</span><input type="range" id="mbar" min="0" max="1000" value="0" aria-label="Song position"><span id="mlen">0:00</span></div></div><div id="mbtn"></div></div>
-<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="playlists"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h9M4 18h9"/><path d="m16.5 11.5 5 3.25-5 3.25z"/></svg>Playlists</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.26 13:21">Created by SHK</div></div></div>
+<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="playlists"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h9M4 18h9"/><path d="m16.5 11.5 5 3.25-5 3.25z"/></svg>Playlists</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.26 13:26">Created by SHK</div></div></div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -829,10 +829,13 @@ function paintSubGenres(){
 }
 function paintGenreChips(){
   const box=$('gf'),count=tgCount();
-  const names=[...TG_ORDER.filter(n=>count.has(n)&&!isEra(n)),...[...count.keys()].filter(n=>!TG_ORDER.includes(n)&&!SUBG.has(n)).sort(abc),...TG_ORDER.filter(n=>count.has(n)&&isEra(n))];
+  const names=[...TG_ORDER.filter(n=>count.has(n)&&!isEra(n)),...[...count.keys()].filter(n=>!TG_ORDER.includes(n)&&!SUBG.has(n)&&!isEra(n)).sort(abc)];
   for(const n of [...gpick])if(!count.has(n))gpick.delete(n);
   const all=btn('All',()=>{gpick.clear();renderSongs();box.scrollLeft=0;$('songs').scrollTop=0},'');all.setAttribute('aria-pressed',!gpick.size);
   const chips=[all,...names.map(n=>{const b=btn(n,()=>{gpick.has(n)?gpick.delete(n):gpick.add(n);renderSongs();$('songs').scrollTop=0},'');b.append(el('span',String(count.get(n))));b.setAttribute('aria-pressed',gpick.has(n));return b})];
+  // the decades have the third row to themselves, always there
+  {const ge=$('ge'),x=ge.scrollLeft,eras=TG_ORDER.filter(n=>isEra(n)&&count.has(n));ge.hidden=!eras.length;
+    ge.replaceChildren(...eras.map(n=>{const b=btn(n,()=>{gpick.has(n)?gpick.delete(n):gpick.add(n);renderSongs();$('songs').scrollTop=0},'');b.append(el('span',String(count.get(n))));b.setAttribute('aria-pressed',gpick.has(n));return b}));ge.scrollLeft=x}
   // two rows that scroll sideways together
   const half=Math.ceil(chips.length/2),x=box.scrollLeft;
   box.replaceChildren(...[chips.slice(0,half),chips.slice(half)].map(part=>{const row=el('div','','gfr');row.append(...part);return row}));
@@ -941,7 +944,7 @@ function trackItem(r,t,i){
 function genreInfo(r,line,title){
   const g=trackGenre(r,line),shade=el('div','','confirm'),box=el('div'),close=()=>shade.remove(),count=tgCount();
   const go=name=>{close();gpick=new Set([name]);$('tq').value='';window.__qxSync&&window.__qxSync();if(tab==='search')render();else show('search');$('songs').scrollTop=0;
-    const on=$('gf').querySelector('[aria-pressed=true]');if(on)$('gf').scrollLeft=on.offsetLeft-12};
+    for(const row of [$('gf'),$('ge')]){const on=row.querySelector('[aria-pressed=true]');if(on)row.scrollLeft=on.offsetLeft-row.offsetLeft-12}};
   const goWho=n=>{close();gpick.clear();$('tq').value=n;window.__qxSync&&window.__qxSync();if(tab==='search')render();else show('search');$('songs').scrollTop=0};
   // who really sings, who wrote it, who plays and who made it: only what is known, never the album's artist repeated
   const k=String(line||'').trim(),tart=(r.tart||{})[k],comp=(r.comp||{})[k],wr=(r.writ||{})[k],{own,alb,auto}=creditsOf(r,k);
@@ -3221,5 +3224,5 @@ function paint(){if(info)info.textContent='Last update '+(localStorage.getItem(K
 
 <script>addEventListener("load",()=>setTimeout(()=>{try{Android.pageOk()}catch(e){}},3000))</script>
 </body>
-<!--lpver:321-->
+<!--lpver:322-->
 </html>
