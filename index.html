@@ -367,9 +367,10 @@ main.playlists>#plPage{display:flex;flex-direction:column;gap:12px;flex:1;min-he
 @media (prefers-reduced-motion:reduce){#plsongs button.on .go{animation:none}}
 .plhead h2{display:flex;align-items:center;gap:10px;overflow-wrap:anywhere;font-family:Pretendard,Staatliches,sans-serif}.plren{min-height:0;padding:6px 12px;font-size:.9rem}
 .placts{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:none}.placts button{min-height:48px}
-#plsongs>li.ed{display:flex;align-items:center;border-bottom:1px solid var(--line)}#plsongs>li.ed .pr{flex:1;min-width:0;width:auto;border:0}
-#plsongs .grip{flex:none;width:40px;height:56px;display:grid;place-items:center;font-size:1.3rem;color:var(--acc);touch-action:none}#plsongs .plx{flex:none;width:44px;height:44px;min-height:0;padding:0;background:none;border:0;color:var(--mute);font-size:1.1rem}
-#plsongs li.dragging{background:var(--card);box-shadow:0 4px 14px rgba(0,0,0,.45)}
+#plsongs>li.mv{display:flex;align-items:center;border-bottom:1px solid var(--line)}#plsongs>li.mv .pr{flex:1;min-width:0;width:auto;border:0}
+#plsongs .grip{flex:none;width:32px;cursor:grab;height:56px;display:grid;place-items:center;font-size:1.3rem;color:var(--acc);touch-action:none}#plsongs .plx{flex:none;width:44px;height:44px;min-height:0;padding:0;background:none;border:0;color:var(--mute);font-size:1.1rem}
+#plsongs{overflow-anchor:none}.placts.three{grid-template-columns:1fr 1fr 48px}.placts .plback{padding:0;display:grid;place-items:center;color:var(--ink)}
+#plsongs li.dragging{position:relative;z-index:2;border-radius:10px;background:var(--card);box-shadow:0 4px 14px rgba(0,0,0,.45)}
 #songs>li:has(.plus){position:relative}#songs li>button:not(.plus){padding-right:52px}#songs li>button.plus{position:absolute;right:0;top:50%;transform:translateY(-50%);width:44px;height:44px;min-height:0;padding:0;display:grid;place-items:center;border:0;background:none;color:var(--mute);font-size:1.5rem;line-height:1}
 .plpick{display:grid;gap:8px;max-height:38vh;overflow-y:auto}.plpick button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left}.plpick button>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gact{display:flex;gap:6px;margin-left:10px;flex:none}.gact button{height:32px;min-height:0;padding:0 11px;border-radius:999px;font-family:Staatliches,Pretendard,sans-serif!important;font-size:.9rem;line-height:1;white-space:nowrap}main.search>#gcount{white-space:nowrap}
@@ -434,7 +435,7 @@ setTimeout(go,4000)})()</script>
 </div>
 <p id="np-hint" class="mute" hidden>To see the song: Spotify → Settings → Device Broadcast Status ON</p>
 <div id="dock"><div id="mini" hidden><button type="button" id="mx" aria-label="Close">✕</button><span id="mart"><img id="mimg" alt=""></span><div id="mmid"><span id="mname"></span><span id="msub"></span><div id="mseek"><span id="mpos">0:00</span><input type="range" id="mbar" min="0" max="1000" value="0" aria-label="Song position"><span id="mlen">0:00</span></div></div><div id="mbtn"></div></div>
-<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="playlists"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h9M4 18h9"/><path d="m16.5 11.5 5 3.25-5 3.25z"/></svg>Playlists</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.26 12:49">Created by SHK</div></div></div>
+<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="playlists"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h9M4 18h9"/><path d="m16.5 11.5 5 3.25-5 3.25z"/></svg>Playlists</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.26 12:54">Created by SHK</div></div></div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -2796,7 +2797,7 @@ function gifts(){
 }
 
 // ---- playing ----
-const remember=()=>{try{const P=window.__pl;P?localStorage.setItem(NOW,JSON.stringify({id:P.id,name:P.name,list:P.list,at:P.at,ts:Date.now()})):localStorage.removeItem(NOW)}catch(e){}};
+const remember=()=>{try{const P=window.__pl;P?localStorage.setItem(NOW,JSON.stringify({id:P.id,name:P.name,list:P.list,at:P.at,sent:P.sent,dirty:P.dirty,ts:Date.now()})):localStorage.removeItem(NOW)}catch(e){}};
 window.plKeep=remember;
 const recOf=e=>items.find(x=>x.id===e.r);
 const idOf=e=>{const r=recOf(e);return r?tidOf(r,e.t):''};
@@ -2805,11 +2806,10 @@ function playAt(P,j){
   P.at=j;P.moved=Date.now();window.playTrack(r,e.a,e.t,e.i,P);return true;
 }
 // from this song on; songs without a Spotify link are passed over unless that very song was tapped
-function play(name,id,songs,at,mix,tapped){
+function play(name,id,songs,at,tapped){
   if(!songs.length)return;
   if(!window.playTrack){window.__toast('Playing works in the installed app');return}
   let list=songs.map(x=>({r:x.r.id,t:x.title,a:x.artist,i:x.idx}));
-  if(mix)for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]]}
   if(!tapped)while(at<list.length&&!idOf(list[at]))at++;
   if(at>=list.length){window.__toast('No Spotify links on these songs yet');return}
   playAt({id,name,list},at);
@@ -2818,8 +2818,19 @@ function play(name,id,songs,at,mix,tapped){
 window.plQueue=(P,track)=>{
   const seen=new Set(),out=[];
   P.list.slice(Math.max(0,P.at-10),P.at+190).forEach((e,k)=>{const t=k===Math.min(10,P.at)?track:idOf(e);if(t&&!seen.has(t)){seen.add(t);out.push({title:e.t,id:t})}});
-  return out;
+  P.sent=out.map(x=>x.id);P.dirty=false;remember();return out;
 };
+// the list on the screen was put in another order (or changed) while it plays: the song going on is left alone,
+// and from its end on the new order counts. Spotify still holds the old order until then (dirty)
+function reorder(p){
+  const P=window.__pl;if(!P||P.id!==p.id)return;
+  const now=P.list[P.at],list=songsIn(p.songs).map(x=>({r:x.r.id,t:x.title,a:x.artist,i:x.idx}));
+  let at=list.findIndex(e=>same(e,now));if(at<0){at=Math.min(P.at,list.length);list.splice(at,0,now)}
+  P.list=list;P.at=at;P.dirty=true;remember();
+}
+// just before the song runs out, the next one of the new order is started (else Spotify would begin its old next one first)
+setInterval(()=>{const P=window.__pl;if(!P||!P.dirty||!np||!np.playing||!ours||!(np.length>0)||String(np.id||'').split(':').pop()!==(window.__wantId||''))return;
+  const left=np.length-((np.pos||0)+(np.posAge||0)+Date.now()-(np.got||Date.now()));if(left<450&&left>-1500&&!(Date.now()-P.moved<3000))window.plStep(1,true)},200);
 window.plStep=(dir,auto)=>{
   const P=window.__pl;if(!P)return false;const n=P.list.length;
   for(let k=1;k<=n;k++){let j=P.at+dir*k;if(j<0)return true;if(j>=n){if(auto)return true;j%=n}
@@ -2845,6 +2856,10 @@ function follow(info){
   }
   const first=!npName;if(!ours&&!first)return;
   if(Date.now()-tap.at<4000)return;
+  // Spotify went on by its old order: the next song of the new order instead
+  if(P.dirty&&P.sent){const k=P.sent.indexOf(window.__wantId||idOf(here));
+    if(k>=0&&P.sent[k+1]===nid){const n=P.list.findIndex((e,i)=>i>P.at&&idOf(e));if(n<0||idOf(P.list[n])!==nid){P.moved=Date.now();setTimeout(()=>window.plStep(1),0);return}}   // moved: the song-end rule of the player does not step a second time
+  }
   let j=P.list.findIndex((e,i)=>i>P.at&&idOf(e)===nid);if(j<0)j=P.list.findIndex(e=>idOf(e)===nid);
   if(j<0&&!first){const n=P.list.findIndex((e,i)=>i>P.at&&idOf(e));if(n>0&&near(bare(P.list[n].t),bare(info.track))>.85)j=n}
   if(j<0)return;
@@ -2872,13 +2887,13 @@ window.plAdd=(songs,suggest)=>{
   for(const p of lists){const b=btn('',()=>{
       const more=add.filter(a=>!p.songs.some(s=>same(s,a)));c.remove();
       if(!more.length){window.__toast(`Already in ${p.name}`);return}
-      p.songs.push(...more);save();window.__toast(`${count(more.length)} added to ${p.name}`);if(tab==='playlists')paint()});
+      p.songs.push(...more);save();reorder(p);window.__toast(`${count(more.length)} added to ${p.name}`);if(tab==='playlists')paint()});
     b.append(el('span',p.name),el('span',String(songsIn(p.songs).length),'mute'));box.append(b)}
   ch.append(btn('+ New playlist',()=>{c.remove();fresh()},'exitgo'),btn('Cancel',()=>c.remove()));
   d.append(el('h2','Add to playlist'),el('p',add.length===1?add[0].t:count(add.length),'mute plwhat'),box,ch);c.append(d);document.body.append(c);
 };
 // a song renamed on its record keeps its place in the lists
-window.plRename=(id,from,to)=>{let n=0;for(const p of lists)for(const s of p.songs)if(s.r===id&&s.t===from){s.t=to;n++}if(n)save()};
+window.plRename=(id,from,to)=>{let n=0;for(const p of lists)for(const s of [...p.songs,...(p.base||[])])if(s.r===id&&s.t===from){s.t=to;n++}if(n)save()};
 // the songs found on the Search tab
 window.plFound=(found,name)=>{
   const w=el('span','','gact'),songs=found.map(x=>({r:x.r,title:x.title,idx:x.idx,artist:x.artist||x.r.artist}));
@@ -2888,28 +2903,47 @@ window.plFound=(found,name)=>{
 // ---- the Playlists tab ----
 const page=$('plPage');
 function row(x,k,p,all){
-  const li=el('li'),b=btn('',()=>{if(editing)return;play(p.name,p.id,all,k,false,true)},'pr'),pic=picOf(x.r),art=el(pic?'img':'span','',pic?'':'nocover'),text=el('span','','text');
+  const li=el('li'),b=btn('',()=>{if(editing)return;play(p.name,p.id,all,k,true)},'pr'),pic=picOf(x.r),art=el(pic?'img':'span','',pic?'':'nocover'),text=el('span','','text');
   if(pic){art.src=pic;art.alt=''}
   text.append(el('span',x.title),el('span',[x.artist,x.r.album].filter(Boolean).join(' · '),'mute'));
   b.dataset.record=x.r.id;b.dataset.idx=x.idx;li._e=x.e;
+  // ≡ moves a song up or down, at any time
+  const g=el('span','≡','grip');g.setAttribute('aria-label',`Move ${x.title}`);g.onpointerdown=ev=>drag(ev,li,p);li.className='mv';li.append(g);
   if(editing){
-    const g=el('span','≡','grip'),del=btn('✕',()=>{p.songs.splice(p.songs.indexOf(x.e),1);save();const y=page.querySelector('#plsongs').scrollTop;paint();page.querySelector('#plsongs').scrollTop=y},'plx');
-    del.setAttribute('aria-label',`Remove ${x.title}`);g.onpointerdown=ev=>drag(ev,li,p);b.append(art,text);li.className='ed';li.append(g,b,del);
+    const del=btn('✕',()=>{p.songs.splice(p.songs.indexOf(x.e),1);save();reorder(p);const y=page.querySelector('#plsongs').scrollTop;paint();page.querySelector('#plsongs').scrollTop=y},'plx');
+    del.setAttribute('aria-label',`Remove ${x.title}`);b.append(art,text);li.append(b,del);
   }else{
     const linked=!!tidOf(x.r,x.title),t=timeOf(x.r,x.title);if(!linked)li.classList.add('nolink');
     b.append(art,text,el('span',linked?(t?fmtTime(t):''):'No link','dur'),el('span','▶','go'));li.append(b)}
   return li;
 }
 function drag(ev,li,p){
-  ev.preventDefault();const box=li.parentNode;let y=ev.clientY,f=0;li.classList.add('dragging');
+  if(ev.button>0)return;ev.preventDefault();const box=li.parentNode,grab=ev.clientY-li.getBoundingClientRect().top;let y=ev.clientY,f=0;li.classList.add('dragging');
   const tick=()=>{const r=box.getBoundingClientRect();if(y<r.top+50)box.scrollTop-=9;else if(y>r.bottom-50)box.scrollTop+=9;
-    const next=[...box.children].find(c=>{if(c===li)return false;const q=c.getBoundingClientRect();return y<q.top+q.height/2})||null;
-    if(li.nextElementSibling!==next)box.insertBefore(li,next);f=requestAnimationFrame(tick)};
+    const mid=y-grab+li.offsetHeight/2,next=[...box.children].find(c=>{if(c===li)return false;const q=c.getBoundingClientRect();return mid<q.top+q.height/2})||null;
+    // the others step past the held row; the row itself stays in the page, so the finger never loses it
+    const down=!next||!!(li.compareDocumentPosition(next)&Node.DOCUMENT_POSITION_FOLLOWING);
+    for(let n=0;n<999&&li.nextElementSibling!==next;n++){if(down)box.insertBefore(li.nextElementSibling,li);else box.insertBefore(li.previousElementSibling,li.nextElementSibling)}
+    li.style.transform=`translateY(${Math.round(y-grab-(r.top-box.scrollTop+li.offsetTop-box.firstElementChild.offsetTop))}px)`;
+    f=requestAnimationFrame(tick)};
   const move=e=>{if(e.pointerId===ev.pointerId)y=e.clientY};
-  const end=e=>{if(e.pointerId!==ev.pointerId)return;cancelAnimationFrame(f);removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);li.classList.remove('dragging');
-    const shown=[...box.children].map(c=>c._e).filter(Boolean),gone=p.songs.filter(s=>!shown.includes(s));p.songs=[...shown,...gone];save()};
+  const end=e=>{if(e.pointerId!==ev.pointerId)return;cancelAnimationFrame(f);removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);
+    const shown=[...box.children].map(c=>c._e).filter(Boolean),gone=p.songs.filter(s=>!shown.includes(s));p.songs=[...shown,...gone];save();reorder(p);paint()};
   addEventListener('pointermove',move);addEventListener('pointerup',end);addEventListener('pointercancel',end);f=requestAnimationFrame(tick);
 }
+// mixes the list itself; nothing starts or stops. The song playing from this list goes to the top, so all the others come after it
+function shuffle(p){
+  if(!p.base)p.base=p.songs.map(e=>({...e}));
+  const P=window.__pl,now=P&&P.id===p.id&&np&&ours?P.list[P.at]:null,top=now?p.songs.filter(e=>same(e,now)):[],l=p.songs.filter(e=>!top.includes(e));
+  for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]]}
+  p.songs=[...top,...l];save();reorder(p);toTop();
+}
+// back to the order from before the first shuffle (songs added since then come last)
+function unshuffle(p){
+  const at=e=>{const i=p.base.findIndex(b=>same(b,e));return i<0?1e9:i};
+  p.songs=p.songs.map((e,i)=>[at(e),i,e]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2]);delete p.base;save();reorder(p);toTop();
+}
+function toTop(){paint();const u=page.querySelector('#plsongs');if(u)u.scrollTop=0}
 function paint(){
   if(tab!=='playlists')return;
   gifts();
@@ -2930,7 +2964,8 @@ function paint(){
   const head=el('div','','plhead'),h=el('h2',p.name);
   if(editing)h.append(' ',btn('Rename',()=>askName(p.name,'Rename',n=>{p.name=n;save();paint()}),'plren'));
   head.append(h,el('div',count(s.length)+lengthOf(s),'mute'));
-  const acts=el('div','','placts');acts.append(btn('▶ Play all',()=>play(p.name,p.id,s,0),'primary'),btn('Shuffle',()=>play(p.name,p.id,s,0,true)));for(const b of acts.children)b.disabled=!s.length;
+  const acts=el('div','','placts');acts.append(btn('▶ Play all',()=>play(p.name,p.id,s,0),'primary'),btn('Shuffle',()=>shuffle(p)));for(const b of acts.children)b.disabled=!s.length;
+  if(p.base){const b=btn('',()=>unshuffle(p),'plback');b.setAttribute('aria-label','Original order');b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5v5h5"/><path d="M4.6 9.5A8 8 0 1 1 4 13.5"/></svg>';acts.append(b);acts.classList.add('three')}
   ul.append(...s.map((x,k)=>row(x,k,p,s)));if(!s.length)ul.append(el('li','No songs yet. Use the + next to a song on Search.','mute none'));
   page.replaceChildren(bar,head,...(editing?[]:[acts]),ul);ul.scrollTop=keep;queueMicrotask(markPlaying);
 }
@@ -3128,5 +3163,5 @@ function paint(){if(info)info.textContent='Last update '+(localStorage.getItem(K
 
 <script>addEventListener("load",()=>setTimeout(()=>{try{Android.pageOk()}catch(e){}},3000))</script>
 </body>
-<!--lpver:313-->
+<!--lpver:314-->
 </html>
