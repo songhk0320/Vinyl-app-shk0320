@@ -193,7 +193,7 @@ main.search>#songs{display:block;flex:1;min-height:0;overflow:auto;list-style:no
 #songs li>button{display:flex;align-items:center;gap:12px;width:100%;padding:8px 4px;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left}
 #songs img,#songs .nocover{flex:none;width:48px;height:48px;border-radius:6px;object-fit:cover;background:#2c2a26}
 #songs .text{flex:1;min-width:0}#songs .text>*{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35;font-family:Pretendard,system-ui,sans-serif!important;font-weight:700;letter-spacing:-.045em}
-#songs .mute{font-size:.8rem}#songs .go{flex:none;color:var(--acc);font-size:.75rem}
+#songs .mute{font-size:.8rem}#songs .go{flex:none;box-sizing:border-box;width:14px;text-align:right;color:var(--acc);font-size:.75rem}
 #songs>li.none{text-align:center;margin-top:12vh;background:none;border:0}
 #last-played{flex:1 1 0;min-height:76px;container-type:size;display:block;width:100%;margin-top:0;padding:0;background:none;border:0;border-radius:0;overflow:hidden}
 #last-played[hidden]{display:none}
@@ -361,7 +361,7 @@ main.playlists>#plPage{display:flex;flex-direction:column;gap:12px;flex:1;min-he
 #plsongs :is(img,.nocover){flex:none;width:48px;height:48px;border-radius:6px;object-fit:cover;background:#2c2a26}
 :is(.plall,#plsongs) .text{flex:1;min-width:0}:is(.plall,#plsongs) .text>*{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35;font-family:Pretendard,system-ui,sans-serif!important;font-weight:700;letter-spacing:-.045em}
 :is(.plall,#plsongs) .mute{font-size:.8rem}.plall strong{font-size:1.1rem}
-#plsongs .gi{flex:none;margin:0 -8px 0 0;width:32px;height:40px;display:grid;place-items:center;color:var(--mute)}#plsongs .gi svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}#plsongs .gi.none{opacity:.35}#plsongs .go{flex:none;box-sizing:border-box;width:14px;text-align:right;color:var(--acc);font-size:.75rem}#plsongs .dur{flex:none;min-width:30px;text-align:right;font-family:Pretendard,system-ui,sans-serif!important;font-weight:700;letter-spacing:-.045em;color:var(--mute);font-size:.82rem;font-variant-numeric:tabular-nums}#plsongs .nolink .pr{opacity:.55}
+:is(#plsongs,#songs) .gi{flex:none;margin:0 -8px 0 0;width:32px;height:40px;display:grid;place-items:center;color:var(--mute)}:is(#plsongs,#songs) .gi svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}:is(#plsongs,#songs) .gi.none{opacity:.35}#plsongs .go{flex:none;box-sizing:border-box;width:14px;text-align:right;color:var(--acc);font-size:.75rem}#plsongs .dur{flex:none;min-width:30px;text-align:right;font-family:Pretendard,system-ui,sans-serif!important;font-weight:700;letter-spacing:-.045em;color:var(--mute);font-size:.82rem;font-variant-numeric:tabular-nums}#plsongs .nolink .pr{opacity:.55}
 #plsongs button.on .go{content:"";width:14px;height:13px;font-size:0;background:linear-gradient(var(--acc),var(--acc)) 0 100%/3px 40% no-repeat,linear-gradient(var(--acc),var(--acc)) 50% 100%/3px 100% no-repeat,linear-gradient(var(--acc),var(--acc)) 100% 100%/3px 65% no-repeat;animation:bars .9s ease-in-out infinite}
 #plsongs button.on .text>span:first-child{color:var(--acc)!important}#plsongs button.wait .text>span:first-child{animation:wait .8s ease-in-out infinite alternate}
 @media (prefers-reduced-motion:reduce){#plsongs button.on .go{animation:none}}
@@ -381,7 +381,7 @@ main.playlists>#plPage{display:flex;flex-direction:column;gap:12px;flex:1;min-he
 #plsongs .grip{flex:none;width:32px;cursor:grab;height:56px;display:grid;place-items:center;font-size:1.3rem;color:var(--acc);touch-action:none}#plsongs .plx{flex:none;width:44px;height:44px;min-height:0;padding:0;background:none;border:0;color:var(--mute);font-size:1.1rem}
 #plsongs{overflow-anchor:none}.placts.three{grid-template-columns:1fr 56px 56px}.plic{padding:0!important;display:grid;place-items:center;color:var(--ink)}#plPage .plren{width:40px;height:40px;min-height:0;border:0;background:none;color:var(--mute)}
 #plsongs li.dragging{position:relative;z-index:2;border-radius:10px;background:var(--card);box-shadow:0 4px 14px rgba(0,0,0,.45)}
-#songs>li:has(.plus){position:relative}#songs li>button:not(.plus){padding-right:52px}#songs li>button.plus{position:absolute;right:0;top:50%;transform:translateY(-50%);width:44px;height:44px;min-height:0;padding:0;display:grid;place-items:center;border:0;background:none;color:var(--mute);font-size:1.5rem;line-height:1}
+#songs>li:has(.plus){position:relative}#songs li>button:not(.plus){padding-right:34px}#songs li>button.plus{position:absolute;right:0;top:50%;transform:translateY(-50%);width:44px;height:44px;min-height:0;padding:0;display:grid;place-items:center;border:0;background:none;color:var(--mute);font-size:1.5rem;line-height:1}
 .plpick{display:grid;gap:8px;max-height:38vh;overflow-y:auto}.plpick button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left}.plpick button>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gact{display:flex;gap:6px;margin-left:10px;flex:none}.gact button{height:32px;min-height:0;padding:0 11px;border-radius:999px;font-family:Staatliches,Pretendard,sans-serif!important;font-size:.9rem;line-height:1;white-space:nowrap}main.search>#gcount{white-space:nowrap}
 .plren{white-space:nowrap;flex:none}
@@ -445,7 +445,7 @@ setTimeout(go,4000)})()</script>
 </div>
 <p id="np-hint" class="mute" hidden>To see the song: Spotify → Settings → Device Broadcast Status ON</p>
 <div id="dock"><div id="mini" hidden><button type="button" id="mx" aria-label="Close">✕</button><span id="mart"><img id="mimg" alt=""></span><div id="mmid"><span id="mname"></span><span id="msub"></span><div id="mseek"><span id="mpos">0:00</span><input type="range" id="mbar" min="0" max="1000" value="0" aria-label="Song position"><span id="mlen">0:00</span></div></div><div id="mbtn"></div></div>
-<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="playlists"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h9M4 18h9"/><path d="m16.5 11.5 5 3.25-5 3.25z"/></svg>Playlists</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.26 13:42">Created by SHK</div></div></div>
+<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="playlists"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h9M4 18h9"/><path d="m16.5 11.5 5 3.25-5 3.25z"/></svg>Playlists</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.26 13:45">Created by SHK</div></div></div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -877,7 +877,7 @@ function renderSongs(){
     const {title,artist}=songParts(r,line),g=trackGenre(r,line);
     if(!gpick.size||(g&&meets(g.names,[...gpick]))){
       const plain=!q||[title,artist,r.artist,r.album,(r.tart||{})[line.trim()],genreOf(r),...(g?g.names:[])].some(v=>squash(v||'').includes(q)),hit=plain?null:creditHit(r,line,is);
-      if(plain||hit)found.push({r,title,artist,idx,g,hit,rank:hit?(hit.album?3:2):squash(title).startsWith(q)?0:1})}
+      if(plain||hit)found.push({r,line,title,artist,idx,g,hit,rank:hit?(hit.album?3:2):squash(title).startsWith(q)?0:1})}
     idx++;
   }}
   // titles that begin with what was typed come first
@@ -887,7 +887,7 @@ function renderSongs(){
   if([...gpick].filter(n=>!isEra(n)).length>1){const w=el('span','','gmode');for(const any of [false,true]){const b=btn(any?'OR':'AND',()=>{gany=any;renderSongs();$('songs').scrollTop=0},'');b.type='button';b.setAttribute('aria-pressed',gany===any);w.append(b)}$('gcount').prepend(w)}
   if(found.length&&window.plFound)$('gcount').append(window.plFound(found,[...gpick].join(' · ')||$('tq').value.trim()));
   queueMicrotask(markPlaying);
-  list.replaceChildren(...found.slice(0,300).map(({r,title,artist,idx,g,hit})=>{
+  list.replaceChildren(...found.slice(0,300).map(({r,line,title,artist,idx,g,hit})=>{
     const pic=String(r.cover||'').startsWith('data:image/')?r.cover:'';
     const b=btn('',()=>{$('tq').blur();
       if(window.playTrack){window.playTrack(r,artist,title,idx);return}sent(r,title,artist,idx);
@@ -897,7 +897,7 @@ function renderSongs(){
     text.append(el('span',title),el('span',[artist||r.artist,r.album].filter(Boolean).join(' · '),'mute'));
     if(hit){const l=[...hit.by].slice(0,2).map(([n,x])=>n+' · '+x.join(', ')).join(' / ');text.append(el('span',(hit.album?'Album credits: ':'')+l,'who'))}
     if(g&&!g.sure&&gpick.has(g.name))text.children[1].prepend(el('span','(?) ','tg'));
-    b.dataset.song=title;b.dataset.record=r.id||'';b.dataset.idx=idx;b.append(art,text,el('span','▶','go'));li.append(b);
+    b.dataset.song=title;b.dataset.record=r.id||'';b.dataset.idx=idx;b.append(art,text,infoIcon(r,line,title),el('span','▶','go'));li.append(b);
     if(window.plAdd){const pb=btn('+',()=>{$('tq').blur();window.plAdd([{r,title,idx}])},'plus');pb.setAttribute('aria-label',`Add ${title} to a playlist`);li.append(pb)}return li;
   }));
   if((q||gpick.size)&&!found.length)list.append(el('li','No songs found.','mute none'));
@@ -941,6 +941,12 @@ function trackItem(r,t,i){
   li.append(a,lk);
   if(window.plAdd&&r.id){const pb=btn('+',e=>{e.stopPropagation();window.plAdd([{r,title,idx:i}])},'plus');pb.setAttribute('aria-label',`Add ${title} to a playlist`);li.classList.add('haspl');li.append(pb)}
   return li;
+}
+// ⓘ inside a row that is itself a button (search results, playlists)
+function infoIcon(r,line,title){
+  const gi=el('span','','gi'+(trackGenre(r,line)?'':' none')),info=e=>{e.preventDefault();e.stopPropagation();$('tq').blur();genreInfo(r,line,title)};
+  gi.setAttribute('role','button');gi.tabIndex=0;gi.setAttribute('aria-label',`About ${title}`);gi.onclick=info;gi.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')info(e)};
+  gi.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 11v5.6"/><path d="M12 7.6v.1" stroke-width="2.6"/></svg>';return gi;
 }
 // the song's genre in a small box; from there all songs of that genre can be listed on the Search tab
 function genreInfo(r,line,title){
@@ -2939,9 +2945,7 @@ function row(x,k,p,all){
   }else{
     const linked=!!tidOf(x.r,x.title),t=timeOf(x.r,x.title);if(!linked)li.classList.add('nolink');
     // ⓘ: the same song info as in an album
-    const line=linesOf(x.r)[x.idx],gi=el('span','','gi'+(trackGenre(x.r,line)?'':' none')),info=e=>{e.preventDefault();e.stopPropagation();genreInfo(x.r,line,x.title)};
-    gi.setAttribute('role','button');gi.tabIndex=0;gi.setAttribute('aria-label',`About ${x.title}`);gi.onclick=info;gi.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')info(e)};
-    gi.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 11v5.6"/><path d="M12 7.6v.1" stroke-width="2.6"/></svg>';
+    const gi=infoIcon(x.r,linesOf(x.r)[x.idx],x.title);
     b.append(art,text,gi,el('span',linked?(t?fmtTime(t):''):'No link','dur'),el('span','▶','go'));li.append(b)}
   return li;
 }
@@ -3226,5 +3230,5 @@ function paint(){if(info)info.textContent='Last update '+(localStorage.getItem(K
 
 <script>addEventListener("load",()=>setTimeout(()=>{try{Android.pageOk()}catch(e){}},3000))</script>
 </body>
-<!--lpver:327-->
+<!--lpver:328-->
 </html>
