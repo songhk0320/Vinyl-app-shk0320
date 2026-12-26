@@ -383,7 +383,7 @@ main.playlists>#plPage{display:flex;flex-direction:column;gap:12px;flex:1;min-he
 #plsongs li.dragging{position:relative;z-index:2;border-radius:10px;background:var(--card);box-shadow:0 4px 14px rgba(0,0,0,.45)}
 #songs>li:has(.plus){position:relative}#songs li>button:not(.plus){padding-right:34px}#songs li>button.plus{position:absolute;right:0;top:50%;transform:translateY(-50%);width:44px;height:44px;min-height:0;padding:0;display:grid;place-items:center;border:0;background:none;color:var(--mute);font-size:1.5rem;line-height:1}
 .plpick{display:grid;gap:8px;max-height:38vh;overflow-y:auto}.plpick button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left}.plpick button>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gnow{display:flex;gap:6px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}.gnow::-webkit-scrollbar{display:none}.gnow button{flex:none;display:inline-flex;align-items:center;gap:7px;height:32px;min-height:0;padding:0 11px;border-radius:999px;border:1px solid var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc-ink);white-space:nowrap;font-family:Pretendard,system-ui,sans-serif!important;font-weight:700;font-size:.82rem;letter-spacing:-.045em}.gnow button span{font-size:.7rem;opacity:.8}.gn{flex:none;margin-left:auto}main.search>#gcount{gap:10px;margin-right:0}main.search>#gcount.two{flex-wrap:wrap;row-gap:10px}#gcount.two .gnow{order:-1;flex:0 0 100%;flex-wrap:wrap}.gmode{flex:none;margin-right:0!important}main.search>#gcount{white-space:nowrap}
+.gnow{display:flex;gap:6px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}.gnow::-webkit-scrollbar{display:none}.gnow button{flex:none;display:inline-flex;align-items:center;gap:7px;height:32px;min-height:0;padding:0 11px;border-radius:999px;border:1px solid var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc-ink);white-space:nowrap;font-family:Pretendard,system-ui,sans-serif!important;font-weight:700;font-size:.82rem;letter-spacing:-.045em}.gnow button span{font-size:.7rem;opacity:.8}.gn{flex:none;margin-left:auto}.gfold{flex:none;display:inline-flex;align-items:center;gap:6px;height:32px;min-height:0;padding:0 4px;border:0;background:none;color:var(--ink);font-family:Staatliches,Pretendard,sans-serif!important;font-size:.95rem}.gfold:first-child,.gmode+.gfold{margin-left:auto}main.search.gfolded>:is(#ge,#gf,#gsub){display:none}main.search.gfolded>#gcount{margin-top:4px}main.search>#gcount{gap:8px;margin-right:0}main.search>#gcount.two{flex-wrap:wrap;row-gap:10px}#gcount.two .gnow{order:-1;flex:0 0 100%;flex-wrap:wrap}.gmode{flex:none;margin-right:0!important}main.search>#gcount{white-space:nowrap}
 .plren{white-space:nowrap;flex:none}
 .plwhat{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
@@ -445,7 +445,7 @@ setTimeout(go,4000)})()</script>
 </div>
 <p id="np-hint" class="mute" hidden>To see the song: Spotify → Settings → Device Broadcast Status ON</p>
 <div id="dock"><div id="mini" hidden><button type="button" id="mx" aria-label="Close">✕</button><span id="mart"><img id="mimg" alt=""></span><div id="mmid"><span id="mname"></span><span id="msub"></span><div id="mseek"><span id="mpos">0:00</span><input type="range" id="mbar" min="0" max="1000" value="0" aria-label="Song position"><span id="mlen">0:00</span></div></div><div id="mbtn"></div></div>
-<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="playlists"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h9M4 18h9"/><path d="m16.5 11.5 5 3.25-5 3.25z"/></svg>Playlists</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.26 13:50">Created by SHK</div></div></div>
+<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="playlists"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h9M4 18h9"/><path d="m16.5 11.5 5 3.25-5 3.25z"/></svg>Playlists</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.26 13:53">Created by SHK</div></div></div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -529,6 +529,7 @@ const eraOf=(r,line)=>{const e=(r.era||{})[String(line||'').trim()];return e?Str
 const meets=(names,picks)=>{const e=picks.filter(isEra),g=picks.filter(n=>!isEra(n)),has=n=>names.includes(n);return (!e.length||e.some(has))&&(!g.length||(gany?g.some(has):g.every(has)))};
 const trackGenre=(r,line)=>{const era=eraOf(r,line);const v=String((r.tgenre||{})[String(line||'').trim()]||'').trim();if(!v){const n=[...(isKorean(r)?['Korean']:[]),...(era?[era]:[])];return n.length?{name:n[0],names:n,sure:true}:null}const sure=!/\(\?\)\s*$/.test(v);const names=[...new Set(v.replace(/\s*\(\?\)\s*$/,'').split(',').map(x=>x.trim()).filter(Boolean))];if(!names.length)return null;if(isKorean(r)&&!names.includes('Korean'))names.push('Korean');if(era)names.push(era);return {name:names[0],names,sure}};   // a song can hold several genres: the first is its main one, "(?)" is about the main one
 const tgCount=()=>{const c=new Map();for(const r of items)for(const line of String(r.tracks||'').split('\n')){if(!line.trim()||/^SIDE [A-H]$/.test(side(line)))continue;const g=trackGenre(r,line);if(g)for(const n of g.names)c.set(n,(c.get(n)||0)+1)}return c};   // a song counts under each of its genres   // songs of each genre
+let gfold=false;try{gfold=!!localStorage.getItem('lp-gfold')}catch(e){}
 let gpick=new Set(),gany=false;   // gany: OR instead of AND   // the genres picked on the Search tab (empty: all songs); only songs that have all of them are listed
 const splitGenres=g=>{const seen=new Set();return String(g||'').split(',').map(x=>x.trim()).filter(x=>x&&!seen.has(x.toLowerCase())&&seen.add(x.toLowerCase()))};
 const genresOf=r=>{const gs=splitGenres(genreOf(r));if(!gs.length)gs.push('Unsorted');return isKorean(r)&&!gs.some(g=>/^korean$/i.test(g))?[...gs,'Korean']:gs};   // an album can hold several genres ("Soul, Funk, R&B") and is listed under each; a Korean album is also listed under Korean
@@ -884,12 +885,17 @@ function renderSongs(){
   // titles that begin with what was typed come first
   // then other titles, singers and albums, then the songs a person took part in, last the albums that only list the person as a whole
   if(q)found.sort((a,b)=>a.rank-b.rank);
-  {const c=$('gcount');c.hidden=!(gpick.size||(q&&found.length));c.replaceChildren();
+  {const c=$('gcount');c.hidden=false;c.replaceChildren();
    // what is picked now, decades first: a tap takes that one off again
    if(!gpick.size)window.__gnowL=[];
    if(gpick.size){const w=el('span','','gnow'),was=window.__gnowL||[],last=[...gpick].at(-1),old=was.includes(last)?window.__gnowX||0:isEra(last)?0:1e5;window.__gnowL=[...gpick];for(const n of [...[...gpick].filter(isEra).sort(),...[...gpick].filter(n=>!isEra(n))]){const b=btn(n,()=>{gpick.delete(n);renderSongs();$('songs').scrollTop=0},'');b.type='button';b.append(el('span','✕'));b.setAttribute('aria-label',`Remove ${n}`);w.append(b)}
      w.onscroll=()=>{window.__gnowX=w.scrollLeft};c.append(w);queueMicrotask(()=>{w.scrollLeft=old})}
-   if(gpick.size||q)c.append(el('span',`${found.length} song${found.length===1?'':'s'}`,'gn'))}
+   if(gpick.size||q)c.append(el('span',`${found.length} song${found.length===1?'':'s'}`,'gn'));
+   // folds the rows of decades and genres away, and brings them back; what is picked stays picked. Remembered on this phone
+   const main=document.querySelector('main'),f=btn('',()=>{gfold=!gfold;try{localStorage.setItem('lp-gfold',gfold?'1':'')}catch(e){}renderSongs()},'gfold');f.type='button';
+   main.classList.toggle('gfolded',gfold);f.setAttribute('aria-expanded',!gfold);f.setAttribute('aria-label',gfold?'Show the filters':'Hide the filters');
+   if(gfold&&!gpick.size&&!q)f.append(el('span','Filters'));
+   f.insertAdjacentHTML('beforeend','<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(gfold?'m6 9.5 6 6 6-6':'m6 14.500 6-6 6 6')+'"/></svg>');c.append(f)}
   if([...gpick].filter(n=>!isEra(n)).length>1){const w=el('span','','gmode');for(const any of [false,true]){const b=btn(any?'OR':'AND',()=>{gany=any;renderSongs();$('songs').scrollTop=0},'');b.type='button';b.setAttribute('aria-pressed',gany===any);w.append(b)}$('gcount').prepend(w)}
   // the picked filters get a line of their own as soon as they do not all fit beside AND / OR and the number of songs
   {const c=$('gcount'),w=c.querySelector('.gnow');c.classList.remove('two');if(w&&w.scrollWidth>w.clientWidth+1)c.classList.add('two')}
@@ -1464,7 +1470,7 @@ document.addEventListener('invalid',e=>{e.preventDefault();const f=e.target;
     d.append(el('h2','SORT BY'),ch);c.append(d);c.onclick=ev=>{if(ev.target===c)c.remove()};document.body.appendChild(c)})})();
 {let kbOpen=false;   // keyboard open: a tap elsewhere only closes the keyboard, nothing else is touched
   const isIn=n=>n&&(n.tagName==='INPUT'||n.tagName==='TEXTAREA');
-  document.addEventListener('pointerdown',e=>{kbOpen=isIn(document.activeElement)&&!e.target.closest('input,textarea,select,label,.confirm,.dg,.qx,.greset,.gmode,.gnow,.plus')},true);
+  document.addEventListener('pointerdown',e=>{kbOpen=isIn(document.activeElement)&&!e.target.closest('input,textarea,select,label,.confirm,.dg,.qx,.greset,.gmode,.gnow,.gfold,.plus')},true);
   document.addEventListener('click',e=>{if(!kbOpen)return;kbOpen=false;e.preventDefault();e.stopPropagation();const a=document.activeElement;if(isIn(a))a.blur()},true)}
 window.__back=()=>{
   if(closeTop())return true;
@@ -3231,5 +3237,5 @@ function paint(){if(info)info.textContent='Last update '+(localStorage.getItem(K
 
 <script>addEventListener("load",()=>setTimeout(()=>{try{Android.pageOk()}catch(e){}},3000))</script>
 </body>
-<!--lpver:331-->
+<!--lpver:332-->
 </html>
