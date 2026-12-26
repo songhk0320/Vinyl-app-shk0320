@@ -445,7 +445,7 @@ setTimeout(go,4000)})()</script>
 </div>
 <p id="np-hint" class="mute" hidden>To see the song: Spotify → Settings → Device Broadcast Status ON</p>
 <div id="dock"><div id="mini" hidden><button type="button" id="mx" aria-label="Close">✕</button><span id="mart"><img id="mimg" alt=""></span><div id="mmid"><span id="mname"></span><span id="msub"></span><div id="mseek"><span id="mpos">0:00</span><input type="range" id="mbar" min="0" max="1000" value="0" aria-label="Song position"><span id="mlen">0:00</span></div></div><div id="mbtn"></div></div>
-<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="playlists"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h9M4 18h9"/><path d="m16.5 11.5 5 3.25-5 3.25z"/></svg>Playlists</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.26 13:53">Created by SHK</div></div></div>
+<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="playlists"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h9M4 18h9"/><path d="m16.5 11.5 5 3.25-5 3.25z"/></svg>Playlists</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.26 13:55">Created by SHK</div></div></div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -818,8 +818,8 @@ window.songParts=(r,line)=>{
 const squash=t=>{const s=String(t).normalize('NFC').toLowerCase();return s.replace(/[^\p{L}\p{N}]/gu,'')||s.replace(/\s+/g,'')};
 // third row: the finer genres found among the songs of the picked genres
 let gsubFor='';
-// clears every decade, every genre and the typed words
-function resetIcon(){const c=btn('',()=>{gpick.clear();gany=false;$('tq').value='';$('tq').blur();window.__qxSync&&window.__qxSync();renderSongs();$('gf').scrollLeft=0;$('ge').scrollLeft=0;$('songs').scrollTop=0},'greset');c.type='button';c.setAttribute('aria-label','Reset all filters');c.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5v5h5"/><path d="M4.6 9.5A8 8 0 1 1 4 13.5"/></svg>';return c}
+// takes off what is picked in its own section only (mine: which names belong to it); the other sections and the typed words stay
+function resetIcon(row,mine,name){const c=btn('',()=>{for(const n of [...gpick])if(mine(n))gpick.delete(n);if(![...gpick].some(n=>!isEra(n)))gany=false;$('tq').blur();renderSongs();$(row).scrollLeft=0;$('songs').scrollTop=0},'greset');c.type='button';c.setAttribute('aria-label',`Reset ${name}`);c.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5v5h5"/><path d="M4.6 9.5A8 8 0 1 1 4 13.5"/></svg>';return c}
 function paintSubGenres(){
   const box=$('gsub'),c=new Map(),main=[...gpick].filter(n=>!SUBG.has(n)),base=main.length?main:[...gpick],x=box.scrollLeft;
   if(gpick.size)for(const r of items)for(const line of String(r.tracks||'').split('\n')){
@@ -827,7 +827,7 @@ function paintSubGenres(){
     if(g&&meets(g.names,base))for(const n of g.names)if(SUBG.has(n))c.set(n,(c.get(n)||0)+1)}
   for(const n of gpick)if(SUBG.has(n)&&!c.has(n))c.set(n,0);
   const names=[...c.keys()].sort((a,b)=>c.get(b)-c.get(a)||abc(a,b));box.hidden=!names.length;
-  box.replaceChildren(...names.map(n=>{const b=btn(n,()=>{gpick.has(n)?gpick.delete(n):gpick.add(n);renderSongs();$('songs').scrollTop=0},'');b.append(el('span',String(c.get(n))));b.setAttribute('aria-pressed',gpick.has(n));return b}),resetIcon());
+  box.replaceChildren(...names.map(n=>{const b=btn(n,()=>{gpick.has(n)?gpick.delete(n):gpick.add(n);renderSongs();$('songs').scrollTop=0},'');b.append(el('span',String(c.get(n))));b.setAttribute('aria-pressed',gpick.has(n));return b}),resetIcon('gsub',n=>SUBG.has(n),'finer genres'));
   const k=base.join('|');box.scrollLeft=k===gsubFor?x:0;gsubFor=k;
 }
 function paintGenreChips(){
@@ -844,7 +844,7 @@ function paintGenreChips(){
   // two rows that scroll sideways together
   const half=Math.ceil(chips.length/2),x=box.scrollLeft;
   box.replaceChildren(...[chips.slice(0,half),chips.slice(half)].map(part=>{const row=el('div','','gfr');row.append(...part);return row}));
-  $('ge').append(resetIcon());box.append(resetIcon());   // one for each section, at its right end (the two genre rows are one section)
+  $('ge').append(resetIcon('ge',isEra,'decades'));box.append(resetIcon('gf',n=>!isEra(n)&&!SUBG.has(n),'genres'));   // one for each section, at its right end (the two genre rows are one section)
   box.scrollLeft=x;$('ge').scrollLeft=$('ge')._x||0;box.hidden=!names.length;
 }
 // people in the credits (players, writers, singers, producers): who matches what was typed, and what they did on a song
@@ -3237,5 +3237,5 @@ function paint(){if(info)info.textContent='Last update '+(localStorage.getItem(K
 
 <script>addEventListener("load",()=>setTimeout(()=>{try{Android.pageOk()}catch(e){}},3000))</script>
 </body>
-<!--lpver:332-->
+<!--lpver:333-->
 </html>
