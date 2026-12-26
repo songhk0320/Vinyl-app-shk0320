@@ -445,7 +445,7 @@ setTimeout(go,4000)})()</script>
 </div>
 <p id="np-hint" class="mute" hidden>To see the song: Spotify → Settings → Device Broadcast Status ON</p>
 <div id="dock"><div id="mini" hidden><button type="button" id="mx" aria-label="Close">✕</button><span id="mart"><img id="mimg" alt=""></span><div id="mmid"><span id="mname"></span><span id="msub"></span><div id="mseek"><span id="mpos">0:00</span><input type="range" id="mbar" min="0" max="1000" value="0" aria-label="Song position"><span id="mlen">0:00</span></div></div><div id="mbtn"></div></div>
-<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="playlists"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h9M4 18h9"/><path d="m16.5 11.5 5 3.25-5 3.25z"/></svg>Playlists</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.26 13:32">Created by SHK</div></div></div>
+<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="playlists"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h9M4 18h9"/><path d="m16.5 11.5 5 3.25-5 3.25z"/></svg>Playlists</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.26 13:37">Created by SHK</div></div></div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -525,8 +525,8 @@ const TG_ORDER=GENRES;
 // when a song first came out: its own decade where the record is a later collection of older songs (era), else the record's year
 const isEra=n=>/^(19|20)\d0s$/.test(n);
 const eraOf=(r,line)=>{const e=(r.era||{})[String(line||'').trim()];return e?String(e).replace(/^'(?=\d0s)/,m=>/^'[0-3]/.test(e)?'20':'19'):/^\d{4}$/.test(r.year)?String(r.year).slice(0,3)+'0s':''};   // records.json writes '70s for 1970s
-// whether a song's genres meet the picked ones; a song has one decade, so of several decades picked one is enough
-const meets=(names,picks)=>{if(gany)return picks.some(n=>names.includes(n));const e=picks.filter(isEra);return picks.every(n=>isEra(n)||names.includes(n))&&(!e.length||e.some(n=>names.includes(n)))};
+// whether a song meets what is picked: always one of the picked decades, and the picked genres (AND: all of them, OR: any of them)
+const meets=(names,picks)=>{const e=picks.filter(isEra),g=picks.filter(n=>!isEra(n)),has=n=>names.includes(n);return (!e.length||e.some(has))&&(!g.length||(gany?g.some(has):g.every(has)))};
 const trackGenre=(r,line)=>{const era=eraOf(r,line);const v=String((r.tgenre||{})[String(line||'').trim()]||'').trim();if(!v){const n=[...(isKorean(r)?['Korean']:[]),...(era?[era]:[])];return n.length?{name:n[0],names:n,sure:true}:null}const sure=!/\(\?\)\s*$/.test(v);const names=[...new Set(v.replace(/\s*\(\?\)\s*$/,'').split(',').map(x=>x.trim()).filter(Boolean))];if(!names.length)return null;if(isKorean(r)&&!names.includes('Korean'))names.push('Korean');if(era)names.push(era);return {name:names[0],names,sure}};   // a song can hold several genres: the first is its main one, "(?)" is about the main one
 const tgCount=()=>{const c=new Map();for(const r of items)for(const line of String(r.tracks||'').split('\n')){if(!line.trim()||/^SIDE [A-H]$/.test(side(line)))continue;const g=trackGenre(r,line);if(g)for(const n of g.names)c.set(n,(c.get(n)||0)+1)}return c};   // a song counts under each of its genres   // songs of each genre
 let gpick=new Set(),gany=false;   // gany: OR instead of AND   // the genres picked on the Search tab (empty: all songs); only songs that have all of them are listed
@@ -884,7 +884,7 @@ function renderSongs(){
   // then other titles, singers and albums, then the songs a person took part in, last the albums that only list the person as a whole
   if(q)found.sort((a,b)=>a.rank-b.rank);
   {const c=$('gcount');c.hidden=!(gpick.size||(q&&found.length));c.textContent=gpick.size||q?`${found.length} song${found.length===1?'':'s'}`:''}
-  if(gpick.size>1){const w=el('span','','gmode');for(const any of [false,true]){const b=btn(any?'OR':'AND',()=>{gany=any;renderSongs();$('songs').scrollTop=0},'');b.type='button';b.setAttribute('aria-pressed',gany===any);w.append(b)}$('gcount').prepend(w)}
+  if([...gpick].filter(n=>!isEra(n)).length>1){const w=el('span','','gmode');for(const any of [false,true]){const b=btn(any?'OR':'AND',()=>{gany=any;renderSongs();$('songs').scrollTop=0},'');b.type='button';b.setAttribute('aria-pressed',gany===any);w.append(b)}$('gcount').prepend(w)}
   if(found.length&&window.plFound)$('gcount').append(window.plFound(found,[...gpick].join(' · ')||$('tq').value.trim()));
   queueMicrotask(markPlaying);
   list.replaceChildren(...found.slice(0,300).map(({r,title,artist,idx,g,hit})=>{
@@ -3226,5 +3226,5 @@ function paint(){if(info)info.textContent='Last update '+(localStorage.getItem(K
 
 <script>addEventListener("load",()=>setTimeout(()=>{try{Android.pageOk()}catch(e){}},3000))</script>
 </body>
-<!--lpver:325-->
+<!--lpver:326-->
 </html>
