@@ -361,7 +361,7 @@ main.playlists>#plPage{display:flex;flex-direction:column;gap:12px;flex:1;min-he
 #plsongs :is(img,.nocover){flex:none;width:48px;height:48px;border-radius:6px;object-fit:cover;background:#2c2a26}
 :is(.plall,#plsongs) .text{flex:1;min-width:0}:is(.plall,#plsongs) .text>*{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35;font-family:Pretendard,system-ui,sans-serif!important;font-weight:700;letter-spacing:-.045em}
 :is(.plall,#plsongs) .mute{font-size:.8rem}.plall strong{font-size:1.1rem}
-#plsongs .go{flex:none;color:var(--acc);font-size:.75rem}#plsongs .dur{flex:none;color:var(--mute);font-size:.82rem;font-variant-numeric:tabular-nums}#plsongs .nolink .pr{opacity:.55}
+#plsongs .gi{flex:none;margin:0 -8px 0 0;width:32px;height:40px;display:grid;place-items:center;color:var(--mute)}#plsongs .gi svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}#plsongs .gi.none{opacity:.35}#plsongs .go{flex:none;box-sizing:border-box;width:14px;text-align:right;color:var(--acc);font-size:.75rem}#plsongs .dur{flex:none;min-width:30px;text-align:right;font-family:Pretendard,system-ui,sans-serif!important;font-weight:700;letter-spacing:-.045em;color:var(--mute);font-size:.82rem;font-variant-numeric:tabular-nums}#plsongs .nolink .pr{opacity:.55}
 #plsongs button.on .go{content:"";width:14px;height:13px;font-size:0;background:linear-gradient(var(--acc),var(--acc)) 0 100%/3px 40% no-repeat,linear-gradient(var(--acc),var(--acc)) 50% 100%/3px 100% no-repeat,linear-gradient(var(--acc),var(--acc)) 100% 100%/3px 65% no-repeat;animation:bars .9s ease-in-out infinite}
 #plsongs button.on .text>span:first-child{color:var(--acc)!important}#plsongs button.wait .text>span:first-child{animation:wait .8s ease-in-out infinite alternate}
 @media (prefers-reduced-motion:reduce){#plsongs button.on .go{animation:none}}
@@ -445,7 +445,7 @@ setTimeout(go,4000)})()</script>
 </div>
 <p id="np-hint" class="mute" hidden>To see the song: Spotify → Settings → Device Broadcast Status ON</p>
 <div id="dock"><div id="mini" hidden><button type="button" id="mx" aria-label="Close">✕</button><span id="mart"><img id="mimg" alt=""></span><div id="mmid"><span id="mname"></span><span id="msub"></span><div id="mseek"><span id="mpos">0:00</span><input type="range" id="mbar" min="0" max="1000" value="0" aria-label="Song position"><span id="mlen">0:00</span></div></div><div id="mbtn"></div></div>
-<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="playlists"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h9M4 18h9"/><path d="m16.5 11.5 5 3.25-5 3.25z"/></svg>Playlists</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.26 13:11">Created by SHK</div></div></div>
+<nav id="tabs" aria-label="Menu"><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>Search</button><button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l6 15"/></svg>Library</button><button type="button" data-tab="playlists"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h9M4 18h9"/><path d="m16.5 11.5 5 3.25-5 3.25z"/></svg>Playlists</button><button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav><div class="foot"><div class="sig" data-b="2026.12.26 13:14">Created by SHK</div></div></div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -2922,17 +2922,35 @@ function row(x,k,p,all){
   text.append(el('span',x.title),el('span',[x.artist,x.r.album].filter(Boolean).join(' · '),'mute'));
   b.dataset.record=x.r.id;b.dataset.idx=x.idx;li._e=x.e;
   // ≡ moves a song up or down, at any time
-  const g=el('span','≡','grip');g.setAttribute('aria-label',`Move ${x.title}`);g.onpointerdown=ev=>drag(ev,li,p);li.className='mv';li.append(g);
+  const g=el('span','≡','grip');g.setAttribute('aria-label',`Move ${x.title}`);g.onpointerdown=ev=>drag(ev,li,p);li.className='mv';li.append(g);hold(b,li,p);if(pic)art.draggable=false;
   if(editing){
     const del=btn('✕',()=>{p.songs.splice(p.songs.indexOf(x.e),1);save();reorder(p);const y=page.querySelector('#plsongs').scrollTop;paint();page.querySelector('#plsongs').scrollTop=y},'plx');
     del.setAttribute('aria-label',`Remove ${x.title}`);b.append(art,text);li.append(b,del);
   }else{
     const linked=!!tidOf(x.r,x.title),t=timeOf(x.r,x.title);if(!linked)li.classList.add('nolink');
-    b.append(art,text,el('span',linked?(t?fmtTime(t):''):'No link','dur'),el('span','▶','go'));li.append(b)}
+    // ⓘ: the same song info as in an album
+    const line=linesOf(x.r)[x.idx],gi=el('span','','gi'+(trackGenre(x.r,line)?'':' none')),info=e=>{e.preventDefault();e.stopPropagation();genreInfo(x.r,line,x.title)};
+    gi.setAttribute('role','button');gi.tabIndex=0;gi.setAttribute('aria-label',`About ${x.title}`);gi.onclick=info;gi.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')info(e)};
+    gi.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 11v5.6"/><path d="M12 7.6v.1" stroke-width="2.6"/></svg>';
+    b.append(art,text,gi,el('span',linked?(t?fmtTime(t):''):'No link','dur'),el('span','▶','go'));li.append(b)}
   return li;
 }
+// a finger held still on a song for a moment picks it up too; moving before that scrolls the list as usual
+let moving=false,dropAt=0;
+function hold(b,li,p){
+  b.addEventListener('pointerdown',ev=>{
+    if(ev.button>0||moving)return;const x0=ev.clientX,y0=ev.clientY;let y=y0;
+    const off=()=>{clearTimeout(t);removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up)};
+    const mv=e=>{if(e.pointerId!==ev.pointerId)return;y=e.clientY;if(Math.hypot(e.clientX-x0,e.clientY-y0)>10)off()},up=e=>{if(e.pointerId===ev.pointerId)off()};
+    const t=setTimeout(()=>{off();if(li.isConnected)drag({button:0,clientY:y,pointerId:ev.pointerId,preventDefault(){}},li,p)},350);
+    addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);
+  });
+}
+page.addEventListener('touchmove',e=>{if(moving&&e.cancelable)e.preventDefault()},{passive:false});   // a held song moves, the list does not scroll with it
+page.addEventListener('contextmenu',e=>{if(e.target.closest('#plsongs'))e.preventDefault()});
+page.addEventListener('click',e=>{if(moving||Date.now()-dropAt<350){e.preventDefault();e.stopPropagation()}},true);   // letting go is not a tap
 function drag(ev,li,p){
-  if(ev.button>0)return;ev.preventDefault();const box=li.parentNode,grab=ev.clientY-li.getBoundingClientRect().top;let y=ev.clientY,f=0;li.classList.add('dragging');
+  if(ev.button>0)return;ev.preventDefault();const box=li.parentNode,grab=ev.clientY-li.getBoundingClientRect().top;let y=ev.clientY,f=0;moving=true;li.classList.add('dragging');
   const tick=()=>{const r=box.getBoundingClientRect();if(y<r.top+50)box.scrollTop-=9;else if(y>r.bottom-50)box.scrollTop+=9;
     const mid=y-grab+li.offsetHeight/2,next=[...box.children].find(c=>{if(c===li)return false;const q=c.getBoundingClientRect();return mid<q.top+q.height/2})||null;
     // the others step past the held row; the row itself stays in the page, so the finger never loses it
@@ -2941,7 +2959,7 @@ function drag(ev,li,p){
     li.style.transform=`translateY(${Math.round(y-grab-(r.top-box.scrollTop+li.offsetTop-box.firstElementChild.offsetTop))}px)`;
     f=requestAnimationFrame(tick)};
   const move=e=>{if(e.pointerId===ev.pointerId)y=e.clientY};
-  const end=e=>{if(e.pointerId!==ev.pointerId)return;cancelAnimationFrame(f);removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);
+  const end=e=>{if(e.pointerId!==ev.pointerId)return;moving=false;dropAt=Date.now();cancelAnimationFrame(f);removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);
     const shown=[...box.children].map(c=>c._e).filter(Boolean),gone=p.songs.filter(s=>!shown.includes(s));p.songs=[...shown,...gone];save();reorder(p);paint()};
   addEventListener('pointermove',move);addEventListener('pointerup',end);addEventListener('pointercancel',end);f=requestAnimationFrame(tick);
 }
@@ -3198,5 +3216,5 @@ function paint(){if(info)info.textContent='Last update '+(localStorage.getItem(K
 
 <script>addEventListener("load",()=>setTimeout(()=>{try{Android.pageOk()}catch(e){}},3000))</script>
 </body>
-<!--lpver:318-->
+<!--lpver:319-->
 </html>
