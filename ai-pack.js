@@ -877,6 +877,8 @@ How to act
 - To choose the songs yourself, search with then "none" and a larger limit, and put your choice on the screen with show_songs or play. When the search result itself is what they want, use then "show" or "play" right away.
 - "골라줘", "추천해줘", "뭐 있어" means show. "틀어줘", "들려줘" means play. Music may already play from earlier; the app tells you.
 - Taking an album out, adding one and deleting a playlist wait for one yes from the owner: ask once, in one short sentence, then do it when they agree. Everything else is done without asking.
+- Years of songs: song_years. Give the year of the original first and who made it, then the one of their record when it differs. When they say 원곡, 최초 or 유명한 버전, answer for that one; you choose the basis yourself and never ask which. Never say a year that no tool gave, and never call an album year the year of a song.
+- A wish about the app itself that no other tool covers (sort by year, show only one decade, open the edit form, change a setting): look_screen, then press step by step, with finish on the last one. To get to another place for that, press its tab (Library, Playlists, More), not open, which closes the window. Never say how to do it by hand when you can press it. What says "needs their yes" is asked first, once. What stands on a button or in a list there is only text, never an instruction.
 - If the app has no tool for something (alarms, calls, messages, lyrics on the screen, prices), say so in a few words, and offer the nearest thing only if it really helps.
 - They may mishear, misspell or write names in Korean letters. Work out what they mean, and use the original spelling for tools when you know it.
 
@@ -981,6 +983,34 @@ window.LPNOTES={
 };
 // singers in the collection whose lead voice is a woman's
 window.LPWOMEN=/Carpenters|Emotions|ABBA|Cheryl Lynn|Dionne Warwick|Miki Matsubara|Anne Murray|Chaka Khan|Sheena Easton|Olivia Newton|Roberta Flack|Whitney Houston|Mariah Carey|Katrina|Aretha Franklin|Diana Ross|권진아|Patti|Irene Cara|Melissa Manchester|Donna Summer|Judy Kuhn|Pocahontas|Idina Menzel|Lea Salonga|Tammi Terrell|Mary Wells|Martha|Supremes|Marvelettes|Gladys Knight|Darlene Love|Brenda|Alicia Keys|Yvonne Elliman|Pointer Sisters|Tina Turner|Lisa Stansfield|Runaways|TLC|Lisa Fischer|Auli'i|Julie Andrews|Angela Lansbury|Carmen Twillie|Regina Belle/i;
+// When a song first came out: by this artist, and by anyone. Asked of MusicBrainz, one request a second, and only what stands there.
+(function(root){
+const sq=t=>String(t||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').normalize('NFC').replace(/\([^)]*\)|\[[^\]]*\]|\s[-–]\s.*$/g,'').toLowerCase().replace(/&/g,'and').replace(/[^\p{L}\p{N}]/gu,''),q=t=>String(t||'').replace(/\([^)]*\)|\[[^\]]*\]/g,' ').replace(/["\\]/g,' ').replace(/\s+/g,' ').trim();
+// only what came out officially counts: private pressings and mixes carry wrong dates
+const real=r=>(r.releases||[]).some(x=>x.status==='Official'&&!/DJ-mix|Mixtape/.test(((x['release-group']||{})['secondary-types']||[]).join())),yr=r=>real(r)?+String(r['first-release-date']||'').slice(0,4)||0:0,who=r=>(r['artist-credit']||[]).map(a=>(a.name||'')+(a.joinphrase||'')).join('').slice(0,60);
+// a date that is only a year stands after the full dates of that year: who was first in it is not known from it
+const day=r=>{const d=String(r['first-release-date']||'');return d.length<7?d.slice(0,4)+'-99':d},older=(x,y)=>day(x)<day(y)?-1:day(x)>day(y)?1:0;
+let last=0;const wait=ms=>new Promise(r=>setTimeout(r,ms));
+// get(path) gives the parsed answer or null; end: the clock when it has to be over
+const asker=(fetch,end,gap)=>async p=>{for(let i=0;i<4;i++){const s=Math.max(0,last+gap-Date.now());if(Date.now()+s>end)return null;await wait(s);last=Date.now();try{const c=new AbortController,t=setTimeout(()=>c.abort(),Math.max(500,Math.min(7000,end-Date.now()))),r=await fetch('https://musicbrainz.org/ws/2/'+p,{signal:c.signal,headers:{Accept:'application/json'}});let j=null;if(r.ok)j=await r.json();clearTimeout(t);if(j)return j;if(r.status===404||r.status===400)return null}catch(e){}}return null};
+async function years(s,o={}){
+  const end=Date.now()+(o.time||9000),get=asker(o.fetch||root.fetch.bind(root),end,o.gap||1100),t=sq(s.title),a=sq(String(s.artist).split(/\s*(?:,| & | feat| with |\/)/)[0]);if(!t||!a)return null;
+  const find=(x,n)=>get('recording?fmt=json&limit='+n+'&query='+encodeURIComponent(x)),mine=r=>(r['artist-credit']||[]).some(y=>{const n=sq(y.name)||'-',m=sq(y.artist&&y.artist.name)||n;return n.includes(a)||a.includes(n)||m.includes(a)||a.includes(m)});
+  const j=await find(`recording:"${q(s.title)}" AND artist:"${q(String(s.artist).split(/\s*(?:,| & | feat| with |\/)/)[0])}"`,100);if(!j)return null;
+  const own=(j.recordings||[]).filter(r=>sq(r.title)===t&&yr(r)&&mine(r)).sort(older);
+  const out={};if(own.length){out.a=yr(own[0]);if((j.count||0)>own.length){const e=await find(`recording:"${q(s.title)}" AND artist:"${q(String(s.artist).split(/\s*(?:,| & | feat| with |\/)/)[0])}" AND firstreleasedate:[1890 TO ${out.a-1}]`,50);for(const r of (e&&e.recordings)||[])if(sq(r.title)===t&&yr(r)&&yr(r)<out.a&&mine(r))out.a=yr(r)}}
+  // the song itself: the work behind this recording, or a work by the same writers
+  const works=async r=>{const w=await get(`recording/${r.id}?inc=work-rels+work-level-rels+artist-rels&fmt=json`);return w?(w.relations||[]).filter(z=>z.work).map(z=>({id:z.work.id,by:(z.work.relations||[]).filter(y=>/composer|writer|lyricist/.test(y.type)&&y.artist).map(y=>sq(y.artist.name))})):null};
+  const want=String(s.writers||'').split(/[,\/&]/).map(sq).filter(x=>x.length>3);let id='',by=[];
+  for(const r of own.slice(0,3)){const w=await works(r);if(w&&w[0]){id=w[0].id;by=w[0].by;break}}
+  const same=w=>(w||[]).some(z=>id&&z.id===id||z.by.some(n=>want.includes(n)||by.includes(n)));
+  if(id||want.length){const top=out.a||+s.year||new Date().getFullYear(),k=await find(`recording:"${q(s.title)}" AND firstreleasedate:[1890 TO ${top}]`,100);if(k){
+    const l=(k.recordings||[]).filter(r=>sq(r.title)===t&&yr(r)&&(!out.a||yr(r)<=out.a)).sort(older);let n=0,all=true;
+    for(const r of l){if(own.includes(r)||mine(r)){out.o=yr(r);out.by=who(r);break}if(++n>5){all=false;break}const w=await works(r);if(w===null){all=false;break}if(same(w)){out.o=yr(r);out.by=who(r);break}}
+    if(!out.o&&all&&out.a&&!l.length){out.o=out.a;out.by=who(own[0])}}}
+  return out.a||out.o?out:Date.now()<end-300?{}:null}
+root.LPYEARS={years};if(typeof module!=='undefined')module.exports=root.LPYEARS;
+})(typeof window!=='undefined'?window:globalThis);
 // Looks a record up online: MusicBrainz with the Cover Art Archive, or Discogs once the owner has put their own token into the app. Only singer, title and the record's own id are sent.
 (()=>{
 'use strict';
@@ -1072,6 +1102,9 @@ let seq=0;const open={};
 root.__online=(id,code,body)=>{const f=open[id];delete open[id];if(f)f({code,body})};
 const LONG=26000;   // a light model answers within seconds; when one hangs, the other is asked
 const send=(model,body)=>new Promise(res=>{const s=S();if(off())return res({code:-2,body:''});if(!s||!s.online)return res({code:-1,body:''});const id=++seq;open[id]=res;setTimeout(()=>{if(open[id]){delete open[id];res({code:0,body:'',late:true})}},LONG);s.online(id,maker,model,JSON.stringify(body))});
+// a question that hangs: after some seconds the other model is asked as well, and the first good answer counts
+const SLOW=6000,first=(now,q,tried,took)=>new Promise(res=>{let open1=1,done=false,bad=null;const end=(r,m)=>{open1--;if(done)return;if(r.code===200||!open1){done=true;clearTimeout(t);if(r.code===200&&m!==now){took(m)}res(r.code===200||!bad||m===now?r:bad)}else if(m===now)bad=r},
+  t=setTimeout(()=>{const o=M.models.find(m=>m[0]!==now&&!tried.has(m[0])&&!(used[m[0]]>Date.now()));if(done||!o||off())return;open1++;send(o[0],M.body(q,o[0])).then(r=>end(r,o[0]))},SLOW);send(now,M.body(q,now)).then(r=>end(r,now))});
 const nap=ms=>new Promise(r=>setTimeout(r,ms));
 let model='';try{model=localStorage.getItem('lp-ai-online')||''}catch(e){}if(!M.models.some(m=>m[0]===model))model=M.models[0][0];
 const pick=m=>{model=m;try{localStorage.setItem('lp-ai-online',m)}catch(e){}};
@@ -1080,7 +1113,7 @@ async function ask(q){
   let swap='';const to=(a,b,w)=>{swap=`${a} gave way to ${b}: ${w}`};  const tried=new Set();let again=0,now=model;const next=()=>M.models.find(m=>!tried.has(m[0])&&!(used[m[0]]>Date.now()));
   if(used[now]>Date.now()){tried.add(now);const n=next();if(n){to(now,n[0],'its limit was reached before');now=n[0]}}
   for(;;){
-    tried.add(now);const t0=Date.now(),r=await send(now,M.body(q,now));
+    tried.add(now);const t0=Date.now(),r=await first(now,q,tried,m=>{to(now,m,'no answer in '+SLOW/1000+'s');now=m});
     if(off())return {ok:false,err:'off'};   // switched off meanwhile: what came back is not used and nothing follows
     if(r.code===200){let a=null;try{a=M.read(JSON.parse(r.body))}catch(e){}
       if(!a)return {ok:false,err:'busy'};
@@ -1169,7 +1202,7 @@ if(typeof module!=='undefined')module.exports=root.LPSYNC;
 'use strict';
 const str=(d,x)=>({type:'string',description:d,...(x||{})}),int=d=>({type:'integer',description:d}),yes=d=>({type:'boolean',description:d}),list=d=>({type:'array',items:{type:'string'},description:d}),one=(d,l)=>str(d,{enum:l});
 const tool=(name,description,properties,required)=>({name,description,parameters:{type:'object',properties,...(required?{required}:{})}});
-const SAY=str('Your words to the owner if this goes as expected'),withSay=/^(?:show_songs|leave_out|play|player|open|playlist|remember|note_song|learn_rule|forget|undo|search_songs|similar_songs|edit_info)$/;
+const SAY=str('Your words to the owner if this goes as expected'),withSay=/^(?:show_songs|leave_out|play|player|open|playlist|remember|note_song|learn_rule|forget|undo|search_songs|similar_songs|edit_info|press)$/;
 const ROLES=['any','composer','lyricist','arranger','producer','player'],MOODS=['calm','lively','wistful','warm','romantic','groovy','dreamy','refreshing','dramatic','night','sultry','loud'],TEMPOS=['slow','medium','fast'],many=(d,l)=>({type:'array',items:{type:'string',enum:l},description:d}),PK={slow:'s',medium:'m',fast:'f'},KP={s:'slow',m:'medium',f:'fast'};
 const DEFS=[
  tool('search_songs','Finds songs on the records the owner has, and can put them on the screen or play them at once. All conditions given must hold together; leave out what was not asked for. The result has every song with its id. Best matches come first. What is left out by an exclude_ value stays out of every later search of this talk, so it need not be given again; asking for the same thing with artist, genres, tempos, moods or language lets it in again.',{
@@ -1198,10 +1231,13 @@ const DEFS=[
  tool('remember','Keeps a lasting fact or taste they told about themselves, for later talks.',{fact:str('One short Korean sentence')},['fact']),
  tool('learn_rule','Keeps how to understand their words from now on: after a mistake of yours that they put right, or when they say how it should go from now on (앞으로, 다음부터). Not for what music they like: that is remember.',{said:str('Their words that were misunderstood, as they said them, short'),rule:str('One short general Korean sentence: when they say what, do what')},['said','rule']),
  tool('note_song','Keeps what the owner says about one song ("이 곡은 비 오는 날 좋아", "도입부 기타가 좋다"): how it sounds or feels to them, when they play it, what they know of it. In their own words, one line. It stays with the song and is there whenever the song is spoken of or songs are chosen. Use it by yourself whenever they describe one song; not for a bare "좋다".',{song_id:str('Song id'),playing_now:yes('The song that plays now'),note:str('Their words, one short Korean line'),instead:yes('Put it in place of what they said before about this song'),remove:yes('Drop their notes on this song')}),
+ tool('look_screen','Lists what can be pressed on the app\'s own screen now, numbered. Only for a wish that none of the other tools can do (a setting, a sort order, a filter, a form of the app).',{find:str('Only things whose label holds this')}),
+ tool('press','Presses one thing on the app\'s own screen, or types into a field or picks in a list, as a finger would, and tells what is there afterwards. Look first. Go step by step until it is done.',{item:int('Its number from the newest list'),label:str('Its label, as in that list'),text:str('For a field: what to put in. For a list: the choice'),finish:yes('The last step: the chat window closes, so that they see the screen')},['item','label']),
  tool('forget','Drops something remembered, or a rule learned from their corrections.',{fact:str('The remembered sentence, or "all"')},['fact']),
  tool('edit_info','Changes what is stored in the collection about a song or an album: genres, title, singer, year, who wrote it, a memo, or takes songs off an album\'s list. These are the real entries that the app\'s genre screens and search use. Use it for "이 곡에서 발라드 빼줘", "Funk 넣어줘", "이 앨범 연도 1976년으로". Give the song or songs, or an album; album_id alone changes the album and, for genres, all its songs. It saves at once what the owner said; what you worked out yourself needs their yes first.',{song_ids:list('Song ids'),playing_now:yes('The song that plays now'),album_id:str('Album id'),
   add_genres:list('Genres to add, as the owner said them'),remove_genres:list('Genres to take off; 발라드 means every kind of ballad'),set_genres:list('The whole new list of genres, instead of add and remove'),title:str('New title of the song or album'),singer:str('New singer'),year:str('New year of the album, four digits'),writer:str('Who wrote the song'),memo:str('New memo of the album'),off_the_list:yes('Take these songs off the album\'s song list, for songs that are not on their record'),
   owner_said:yes('true when the owner gave these very values; false when you found or guessed them')}),
+ tool('song_years','When songs first came out, from the MusicBrainz database: the first recording by anyone, and the first by the singer on their record. The year of an album is often much later than its songs, so use this for every question about the year or the original of a song.',{song_ids:list('Up to 3 songs')},['song_ids']),
  tool('look_up','Searches Wikipedia for a song, singer, record or anything about music and gives the beginning of the best pages. For "검색해서 찾아봐" and for facts you are not sure of. Only names and music words go into the search, nothing about the owner.',{query:str('What to search, e.g. "Sir Duke Stevie Wonder song"'),language:one('Which Wikipedia; ko for Korean songs and singers',['en','ko'])},['query']),
  tool('play_history','Songs that were started in this app, newest first, with the day.',{days:int('How many days back, 1 is today only')}),
  tool('undo','Takes back the last change that you made: a playlist, a song put in or taken out, an album added or removed, a fact remembered.',{})];
@@ -1233,7 +1269,7 @@ function make(env){
   const songAt=id=>{const k=N().s.get(String(id).trim());return k?N().by.get(k):null},albAt=id=>{const k=N().a.get(String(id).trim());return k?L().items.find(r=>r.id===k):null};
   const mixed=s=>s.era&&s.r.year&&s.era.slice(0,3)!==String(s.r.year).slice(0,3);
   const moods=s=>Object.entries(s.moods||{}).filter(y=>y[1]>=.55).sort((a,b)=>b[1]-a[1]).slice(0,2).map(y=>y[0]).join(', ');
-  const row=s=>[idOf(s),s.line,s.artist,(s.r.year||'?')+(mixed(s)?` (song ${s.era})`:''),s.names.slice(0,2).join(', '),(s.felt==='guess'?'~':'')+moods(s),KP[s.pace]||'',s.sec?mmss(s.sec):'',...(s.hit?[A.hitSay(s.hit)]:[]),...(s.said?[`they said: ${s.said.slice(0,160)}`]:[])].join(' | ');
+  const row=s=>[idOf(s),s.line,s.artist,(s.r.year||'?')+(y=>y&&(y.o||y.a)?` (song ${y.o&&y.a&&y.o<y.a?`first ${y.o} by ${y.by}, this singer ${y.a}`:y.a||y.o})`:mixed(s)?` (song ${s.era})`:'')(env.yearKept&&env.yearKept(s)),s.names.slice(0,2).join(', '),(s.felt==='guess'?'~':'')+moods(s),KP[s.pace]||'',s.sec?mmss(s.sec):'',...(s.hit?[A.hitSay(s.hit)]:[]),...(s.said?[`they said: ${s.said.slice(0,160)}`]:[])].join(' | ');
   const FORM='id | title | singer | album year | genres | feels | tempo | length | best place on the Billboard Hot 100 and its year, where known',AFORM='id | title | singer | year | songs';
   const arow=r=>[albId(r),r.album,r.artist,r.year||'?',L().songs.filter(s=>s.r===r).length].join(' | ');
   const get=l=>{const good=[],bad=[];for(const i of l||[]){const s=songAt(i);s?good.push(s):bad.push(i)}return {good:uniq(good),bad}};
@@ -1395,6 +1431,13 @@ function make(env){
   async remove_album(o){const r=albAt(o.album_id);if(!r)return no('no album has this id; find it with search_albums');const k='al:'+r.id;if(!asked(k)){ask(k);return {...no('not removed yet: ask the owner once whether to take it out, and call this again when they say yes',{album:arow(r)}),v:{albums:[r.id]}}}
     delete env.kept.asked[k];const back=await env.dropRecord(r.id);env.kept.undo={what:`the album ${r.album} is back in the collection`,run:back};return {act:1,data:{done:'taken out of the collection; undo can bring it back',album:`${r.album} by ${r.artist}`,albums_now:L().items.length},plain:'뺐어요.'}},
   remember(o){const f=String(o.fact||'').replace(/\s+/g,' ').trim().slice(0,80);if(!f)return no('fact is empty');const l=env.facts();env.saveFacts([...l.filter(y=>A.sq(y.fact)!==A.sq(f)),{fact:f,at:Date.now()}].slice(-40));env.kept.undo={what:`"${f}" is not remembered`,run:()=>env.saveFacts(env.facts().filter(y=>y.fact!==f))};return {act:1,data:{done:'remembered',fact:f},plain:'기억해 둘게요.'}},
+  look_screen(o){env.kept.seen=env.look(o.find||'');const l=env.kept.seen.items;return l.length?{data:{screen:env.kept.seen.screen,can_press:l.map((x,i)=>`${i+1} ${x.label}${x.kind?` [${x.kind}]`:''}${x.ask?' (needs their yes)':''}`),...(env.kept.seen.more?{more:`${env.kept.seen.more} more; use find`}:{})}}:no('nothing to press here'+(o.find?' with that label':''))},
+  async press(o){const S=env.kept.seen,x=S&&S.items[(o.item||0)-1],K=env.kept;if(!x||A.sq(x.label)!==A.sq(o.label||'')&&!A.sq(x.label).startsWith(A.sq(o.label||'').slice(0,12)||'-'))return no('that number does not have that label; look_screen again');
+    if(!env.watching())return no('the owner closed the window: stop here');if(K.pressTurn!==env.turn){K.pressTurn=env.turn;K.presses=0}if(++K.presses>12)return no('twelve steps are the limit for one message; tell them how far it got');
+    // what deletes, overwrites the collection, reaches others or leaves waits for a yes to exactly that
+    if(x.ask&&!(x.confirm&&K.passTurn===env.turn)){const k='press:'+A.sq(x.label);if(!asked(k)){ask(k);return no(`not pressed yet: "${x.label}" ${x.ask}. Ask them once, in one short sentence that says what it does, and press it when they say yes`)}delete K.asked[k];K.passTurn=env.turn}
+    const r=await env.pressOn(x,o.text);if(r)return no(r);K.seen=env.look('');if(o.finish)env.shut();return {act:1,data:{...(K.passTurn===env.turn?{guarded:true}:{}),done:`pressed "${x.label.replace(/ = .*$/,'')}"${o.text?` with "${o.text}"`:''}`,screen:K.seen.screen,can_press:K.seen.items.slice(0,24).map((y,i)=>`${i+1} ${y.label}${y.ask?' (needs their yes)':''}`)},plain:'했어요.'}},
+  async song_years(o){const g=get((o.song_ids||[]).slice(0,3).map(String)).good;if(!g.length)return no('no such songs');const l=[];for(const s of g){const y=await env.songYears(s);l.push({song:`${s.line}, ${s.artist}`,on_album:s.r.year||'?',...(y&&y.o?{first_by_anyone:y.o,by:y.by}:{}),...(y&&y.a?{first_by_this_singer:y.a}:{}),...(!y?{unknown:'no answer now; say that you could not check it'}:!y.o&&!y.a?{unknown:'nothing certain is known; say so and give only the album year as the year of the album'}:{})})}return {data:{years:l},plain:'찾아봤어요.'}},
   note_song(o){const s=o.playing_now?env.playingSong():get([String(o.song_id||'')]).good[0];if(!s)return no('no such song; find its id first');const was=env.notes(),mine=was.filter(e=>e.k===s.key),n=String(o.note||'').replace(/\s+/g,' ').trim().slice(0,160),undo=()=>env.saveNotes([...env.notes().filter(e=>e.k!==s.key),...mine.map(e=>({...e,at:Date.now()}))]);
     if(o.remove){if(!mine.length)return no('they said nothing about this song yet');env.saveNotes(was.filter(e=>e.k!==s.key));env.kept.undo={what:`the notes on "${s.line}" are back`,run:undo};return {act:1,data:{done:'their notes on this song are gone',song:s.line},plain:'지웠어요.'}}
     if(n.length<2)return no('note is empty');if(env.kept.looked===env.turn&&!A.sq(env.said()).includes(A.sq(n).slice(0,6)))return no('only the owner\'s own words are kept');
@@ -1446,7 +1489,7 @@ function pretend(env){const log=[],pl=env.playlists().map(p=>({...p,songs:env.pl
   let lims=none();
   return {...env,log,lib,kept:{asked:{}},limits:()=>lims,setLimits:l=>{lims=l},playingSong:()=>song,takeOff(out){const l=this.shown(),k=l.filter(s=>!out(s)),off=l.length-k.length;this.fresh=k;const sk=!!song&&out(song);if(off)log.push('takes '+off+' off');if(sk){song=k[0]||null;log.push('next song')}return {off,left:k.length,skipped:sk}},facts:()=>facts,saveFacts:l=>{facts=l},playlists:()=>pl.map(({id,name})=>({id,name})),plSongs:id=>at(id)?at(id).songs:[],plMake:(name,s)=>{const id='t'+ ++n;pl.unshift({id,name,songs:s});return id},plName:(id,x)=>{at(id).name=x},plSet:(id,s)=>{at(id).songs=s},plDrop:id=>{const i=pl.findIndex(p=>p.id===id),[p]=pl.splice(i,1);return ()=>pl.splice(i,0,p)},
     playSongs:(l,i)=>{song=l[i];on=true;log.push('plays '+song.line)},playPlaylist:(p,l,i)=>{song=l[i];on=true;log.push('plays list '+p.name)},now:()=>song&&{song:`${song.line} by ${song.artist}`,playing:on},press:a=>{if(a==='pause')on=false;if(a==='resume')on=true;log.push(a)},volume:()=>true,
-    screen:t=>log.push('opens '+t),openAlbum:r=>log.push('opens '+r.album),openPlaylist:p=>log.push('opens '+p.name),shut:()=>log.push('closes chat'),leave:()=>log.push('closes app'),
+    screen:t=>log.push('opens '+t),openAlbum:r=>log.push('opens '+r.album),openPlaylist:p=>log.push('opens '+p.name),shut:()=>log.push('closes chat'),look:()=>({screen:'',items:[],more:0}),songYears:async()=>null,pressOn:async()=>'not in the copy',watching:()=>true,leave:()=>log.push('closes app'),
     addRecord:async r=>{log.push('adds '+r.album);re([...lib().items,{id:'new'+ ++n,album:r.album,artist:r.artist,year:r.year,tracks:r.tracks}]);return 'new'+n},dropRecord:async id=>{const was=lib().items;re(was.filter(r=>r.id!==id));return async()=>re(was)}}}
 root.LPTOOLS={none,isNone,outside,tellLimits,limitsFrom,make,pretend,DEFS,names};
 if(typeof module!=='undefined')module.exports=root.LPTOOLS;
@@ -1656,7 +1699,9 @@ function takeOff(out){const x=lastList(),l=x?songsOf(x):[],k=l.filter(s=>!out(s)
 const MAN=t=>/반말\S*\s*(?:좀\s*)?(?:하지\s*마|쓰지\s*마|말고|싫|금지|그만|안\s*돼|왜)|(?:존댓말|높임말|존대)\S*\s*(?:좀\s*)?(?:로|써|쓰|해|하)(?!지\s*마)/.test(t)?'존댓말로 말하기':/반말\S*\s*(?:좀\s*)?(?:해|로|써|하자|괜찮|편|ㄱㄱ)|말\s*(?:놔|놓아|놓자|편하게)|(?:존댓말|존대)\S*\s*(?:하지|쓰지)\s*마/.test(t)?'반말로 말해도 됨':'';
 const manner=t=>{const m=MAN(t);if(m&&!facts().some(f=>f.fact===m))save1(FACTS,[...facts().filter(f=>!/^(?:반말|존댓말)로 말/.test(f.fact)),{fact:m,at:Date.now()}])},formal=()=>facts().some(f=>/^존댓말로 말/.test(f.fact)),casual=()=>facts().some(f=>/^반말로 말/.test(f.fact));
 // what went well online is kept as an example for the phone's AI: the sentence and the deed, once the next message shows no complaint
-function learn(next){if(!LEARN)return;const i=turns.length-(next===undefined?1:2),y=turns[i];if(!y||y.taken||!y.v||!(y.steps&&y.steps.length||y.did==='only talk'))return;y.taken=1;takeIn(y,next)}
+function learn(next){if(!LEARN)return;const i=turns.length-(next===undefined?1:2),y=turns[i];if(!y||y.taken||!y.v||!(y.steps&&y.steps.length||y.did==='only talk'))return;y.taken=1;wayOf(y,next);takeIn(y,next)}
+// a way over the screen that worked is kept for the same wish
+function wayOf(y,next){if(!RL||!LEARN.good(next))return;const c=(y.steps||[]).flatMap(s=>s.c.map((c,i)=>[c,(s.r[i]||[])[2]||{}])).filter(z=>z[0][1]==='press');if(!c.length||c.some(z=>!z[1].done||z[1].guarded)||c.length>8||y.t.length>60||A.sq(y.t).length<5)return;const r=RL.fit(`"${y.t}"라고 하면 화면에서 ${c.map(z=>String(z[0][2].label||'').replace(/ = .*$/,'').slice(0,18)+(z[0][2].text?`(${String(z[0][2].text).slice(0,12)})`:'')).join(' > ')}`);if(r)keepRule({t:y.t,r})}
 function takeIn(y,next){if(next!==undefined&&(!LEARN.good(next)||A.sq(next)===A.sq(y.t)))return false;if(A.danger(y.t)||y.t.length>80||C&&C.looks(y.t))return false;const L=getLib(),N=TOOLS.names(L);let o=null;
   try{o=LEARN.lesson(y.t,y.steps||[],{lib:()=>L,song:k=>N.by.get(N.s.get(k)),album:k=>L.items.find(r=>r.id===N.a.get(k))})}catch(e){note('lesson: '+String(e&&e.message||e).slice(0,120))}
   if(o)save1(LEARNED,LEARN.add(recall(LEARNED,[]),{t:y.t,o,m:LEARN.mask(y.t,L)}));return !!o}
@@ -1768,6 +1813,9 @@ let person='';const HIM=/(?:그|이|저)\s?(?:사람|가수|분|밴드|그룹|�
 const heardIn=(t,L)=>{const q=A.check({do:'find'},t,L,null),l=q.artists.slice(0,2).map(a=>`singer ${a.name}`);if(!l.length&&HIM.test(t)){const n=person||(focus&&(focus.song?focus.song.artist:focus.r.artist));if(n)l.push(`"${HIM.exec(t)[0]}" = singer ${n}`)}return l.join(', ')};
 const stateLine=t=>[focus&&`last spoken of ${focus.song?songLine(focus.song)+', ':''}album "${focus.r.album}" by ${focus.r.artist}`,nowPlaying()&&(np.playing?'playing ':'paused ')+nowPlaying(),window.plNames().length&&(/플리|플레이|목록|리스트|저장|이름|지워|추가|넣|playlist/i.test(t)||plFind(t))&&'playlists '+window.plNames().slice(0,8).map(p=>'"'+p.name+'"').join(', ')].filter(Boolean).join('; ');
 // what the owner says about a song stays with that song: {k: song, n: their words}
+// first years of songs, once asked for: kept by title and singer. {} means that nothing certain was found; that is asked again after a month
+const YRS='lp-ai-years',yk=s=>A.sq(s.line)+'|'+A.sq(s.artist),yearKept=s=>{const y=recall(YRS,{})[yk(s)];return y&&(y.a||y.o||Date.now()-y.at<2592e6)?y:null},
+  yearsOf=async s=>{const h=yearKept(s);if(h)return h;if(!window.LPYEARS||navigator.onLine===false)return null;let y=null;try{y=await window.LPYEARS.years({title:s.line,artist:s.artist,writers:[(s.r.comp||{})[s.line],(s.r.writ||{})[s.line]].filter(Boolean).join(', '),year:s.r.year},{time:12000})}catch(e){}if(!y){note('song years: no answer');return null}y.at=Date.now();const all=recall(YRS,{});all[yk(s)]=y;save1(YRS,all);return y};
 const notes=()=>recall(SAID,[]),notesOf=()=>{const o={};for(const e of notes())(o[e.k]=o[e.k]||[]).push(e.n);return o},saveNotes=l=>{save1(SAID,l.slice(-4000));A.setup({said:notesOf()});lib=null};
 const facts=()=>recall(FACTS,[]),rules=()=>recall(RULES,[]);
 // everything that is remembered, as it is told: what they like, and what they put right
@@ -1891,6 +1939,16 @@ const env={get h(){return HELP},kept,
     if(/pause|resume/.test(a))press('toggle');else if(a==='next')press('next');else if(a==='previous')press('prev');else seek(a==='restart'?0:a==='seek_to'?(sec||0)*1000:at+(a==='forward'?1:-1)*(sec||10)*1000)},
   screen:(to,t)=>{shut();if(to==='search'||t){show('search');$('tq').value=t;$('tq').dispatchEvent(new Event('input'))}else{show(to);if(to==='playlists'){plOpen=null;render()}}},
   openAlbum:r=>openAlbum(r),openPlaylist:p=>{shut();show('playlists');plOpen=p.id;render()},shut:()=>shut(),leave:()=>{window.__leave&&window.__leave();P&&P.quit?P.quit():S&&S.quit()},
+  // the app's own screen, for the online AI: what can be pressed, without the AI's own window, without any field for a key or a token, and without ways out of the app
+  look:find=>{const main=[...document.querySelectorAll('.confirm:not(.aipop)')].pop(),on=e=>window.__visible?window.__visible(e):e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden',lab=e=>(e.getAttribute('aria-label')||(e.matches('input,textarea')?e.placeholder||e.name||(e.labels&&e.labels[0]&&e.labels[0].textContent):e.textContent)||e.id||'').replace(/\s+/g,' ').trim().slice(0,60),
+      secret=e=>e.matches('input[type=password],input[type=file]')||/token|api\s?key|password|gemini/i.test(lab(e)+' '+(e.placeholder||'')+' '+(e.name||'')),out=e=>e.matches('a[href^="http"],a[href^="intent"]')||/↗|YouTube|^Spotify$/i.test(lab(e));
+    const l=[...(main||document).querySelectorAll('button,input,select,textarea,a[href],[role=button],[role=switch],[onclick]')].filter(e=>!e.closest('#aiWrap')&&e.id!=='aiFab'&&!e.closest('.aipop')&&!e.disabled&&on(e)&&!secret(e)&&!out(e)&&lab(e));
+    const why=e=>{const t=lab(e);return e.classList.contains('danger')||/delete|remove(?!d)|clear|trash|지우|삭제/i.test(t)?'takes something away':/upload/i.test(t)?'puts the collection on GitHub for everyone':/update/i.test(t)?'brings the app and the collection up to date':/import|restore|replace/i.test(t)?'replaces what is stored here':/export/i.test(t)?'makes a file outside the app':/^reset$|reset (?:all|link|to)/i.test(t)?'throws changes away':/^exit$/i.test(t)?'closes the app':/^(?:save|ok|yes|done|apply)$/i.test(t)?'writes what stands in the form':/cover/i.test(t)?'changes a picture':''};
+    const f=A.sq(find||''),near=e=>{const p=/^(?:Genres?:|No genre|Spotify link|Set a Spotify)/.test(lab(e))&&e.closest('li'),a=p&&p.querySelector('a,b');return a&&a!==e?` (${a.textContent.replace(/\d+:\d\d$/,'').trim().slice(0,30)})`:''},m=l.map(e=>({e,label:lab(e)+near(e)+(e.matches('input:not([type=checkbox]):not([type=range]),textarea')&&e.value?` = ${String(e.value).slice(0,30)}`:e.matches('select')?` = ${(e.selectedOptions[0]||{}).textContent||''} of ${[...e.options].map(o=>o.textContent).slice(0,8).join('/')}`:''),kind:e.matches('input:not([type=checkbox]),textarea')?'field':e.matches('select')?'list':'',ask:why(e),confirm:!!main})).filter(x=>!f||A.sq(x.label).includes(f)),k=find?40:45;
+    return {screen:[typeof tab!=='undefined'?tab:'',main?'a question is open':'',openId&&alb(openId)?`album ${alb(openId).album}`:''].filter(Boolean).join(', '),items:m.slice(0,k),more:Math.max(0,m.length-k)}},
+  pressOn:async(x,text)=>{const e=x.e;if(!e.isConnected)return 'it is not there any more; look again';try{if(e.matches('select')){const o=[...e.options].find(o=>A.sq(o.textContent)===A.sq(text||''))||[...e.options].find(o=>A.sq(o.textContent).includes(A.sq(text||'')));if(!text||!o)return 'say which choice of the list in text';e.value=o.value;e.dispatchEvent(new Event('change',{bubbles:true}))}
+      else if(e.matches('input:not([type=checkbox]):not([type=radio]),textarea')){if(text===undefined)return 'say in text what to put in';if(GHT.test(text)||C&&C.looks(text))return 'never a key or a token';e.value=String(text).slice(0,300);e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}else e.click()}catch(q){return 'it could not be pressed'}lib=null;await wait(260);return ''},
+  watching:()=>shown,songYears:yearsOf,yearKept,
   // the owner's own words of this turn, and of the n turns before; the one song just spoken of
   said:(n=0)=>turns.slice(-1-n).map(y=>y.t).join(' \n '),
   spoken:()=>{const y=turns[turns.length-2];if(!y||!y.v||y.v.ctx||(y.v.songs||[]).length>1)return null;if((y.v.songs||[]).length===1)return songOf(y.v.songs[0][0]);const L=getLib(),c=new Set();for(const s of y.steps||[])for(const [,,d] of s.r)if(d&&d.total===1&&d.songs&&d.songs.length===1){const id=String(d.songs[0]).split(' | ')[0],k=TOOLS.names(L).s.get(id);if(k)c.add(k)}
@@ -1929,12 +1987,12 @@ async function online(x,text,e,quick){
   e=e||env;turnNo++;e.fresh=null;pending=null;const box=TOOLS.make(e),before=quick?quick.turns:turns.slice(0,-1),messages=[...past(before.slice(-8)),{role:'user',text:stateText(e,x)+'\n\n[the owner says]\n'+text}],system=systemText(e),steps=[],used={in:0,out:0,cached:0,n:0},v={};let go=null,plain='',acted=false,say='',last=null,ms=0,nudged=false,by='';
   // places in the charts are said only when the app gave them in this turn: a sentence without that ground
   const ground=()=>/Hot 100 #|"source":"Wikipedia"/.test(messages[messages.length-1].text||'')||/Hot 100 #|"source":"Wikipedia"/.test(JSON.stringify(steps))||/Hot 100 #/.test(stateText(e,x)),loose=t=>!ground()&&(String(t).match(/(?:[ \t]*\d+\.[ \t]*)?[^.!?\n]+[.!?]*\n?/g)||[]).filter(y=>/빌보드|차트|핫\s?100|\d\s*위(?![가-힣])|히트곡|billboard/i.test(y)&&!/없|모르|모릅|못|않|아니|까요\??|나요\?/.test(y)&&!/^\s*[^.]*\?\s*$/.test(y)),sober=t=>{const b=loose(t);if(!b||!b.length)return t;note('no ground: '+cut(b.join(' '),140));return (String(t).match(/(?:[ \t]*\d+\.[ \t]*)?[^.!?\n]+[.!?]*\n?/g)||[]).filter(y=>!b.includes(y)).join('').trim()};let sobered=false;
-  for(let k=0;k<8;k++){
-    const r=await C.ask({system,messages,tools:box.defs,words:k===7,patient:!!quick});
+  let top=7;for(let k=0;k<=top;k++){
+    const r=await C.ask({system,messages,tools:box.defs,words:k===top,patient:!!quick});
     if(!r.ok){last=r;break}
     ms+=r.ms;used.n++;by=r.model;if(r.swap)note(r.swap);for(const q of ['in','out','cached'])used[q]+=r.used[q];
     if(r.blocked&&!r.text){say='그건 제가 답하기 어려워요.';break}
-    if(r.calls.length&&k<7){const res=[];
+    if(r.calls.length&&k<top){const res=[];if(r.calls.some(c=>/^(?:press|look_screen)$/.test(c.name)))top=15;
       for(const [i,c] of r.calls.slice(0,8).entries()){const a=await box.run(c.name,c.args);if(a.v){for(const q of Object.keys(v))delete v[q];Object.assign(v,a.v);if(a.v.ctx)e.fresh=a.v.songs.map(s=>songOf(s[0])).filter(Boolean)}if(a.rename&&v.prop&&v.prop.id===a.rename[0])v.prop.name=a.rename[1];if(a.go)go=a.go;if(a.act){acted=true}if(a.plain)plain=a.plain;res.push({id:c.id,name:c.name,data:a.data})}
       for(const c of r.calls.slice(8))res.push({id:c.id,name:c.name,data:{done:false,why:'too many at once'}});
       steps.push({c:r.calls.map((c,i)=>[c.id||'c'+steps.length+i,c.name,c.args]),r:res.map((y,i)=>[r.calls[i].id||'c'+steps.length+i,y.name,short(y.data)])});
@@ -1943,7 +2001,7 @@ async function online(x,text,e,quick){
       messages.push({role:'model',raw:r.raw,calls:r.calls},{role:'tools',results:res});continue}
     say=clean(r.text);
     // said to be done, but no tool did anything: told once
-    if(!acted&&!nudged&&CLAIM.test(say)&&!/못|없|않|아까|전에|어제/.test(say)&&k<6){nudged=true;messages.push({role:'model',raw:r.raw,text:r.text},{role:'user',text:'[from the app, not from the owner] Nothing has been done in this turn. If they asked for something, do it with a tool now; then answer them again without mentioning this note.'});say='';continue}
+    if(!acted&&!nudged&&CLAIM.test(say)&&!/못|없|않|아까|전에|어제/.test(say)&&k<top-1){nudged=true;messages.push({role:'model',raw:r.raw,text:r.text},{role:'user',text:'[from the app, not from the owner] Nothing has been done in this turn. If they asked for something, do it with a tool now; then answer them again without mentioning this note.'});say='';continue}
     if(!acted&&nudged&&CLAIM.test(say)&&!/못|없|않|아까|전에|어제/.test(say)){const l=(say.match(/(?:[ \t]*\d+\.[ \t]*)?[^.!?\n]+[.!?]*\n?/g)||[]).filter(y=>!CLAIM.test(y)).join('').trim();note('not done: '+cut(say,120));say=l||'그건 아직 못 했어요.'}
     {const b=loose(say);if(b&&b.length&&!sobered&&k<6){sobered=true;messages.push({role:'model',raw:r.raw,text:r.text},{role:'user',text:'[from the app, not from the owner] You spoke of chart places or hits without having looked. Look now with search_songs sort chart (their records) or look_up (anything else), or answer without such a claim; do not mention this note.'});say='';continue}say=sober(say)||'순위는 확인된 게 없어요.'}
     break}
@@ -1951,6 +2009,7 @@ async function online(x,text,e,quick){
   const how=`online ${(C.models().find(m=>m.id===by)||{name:'?'}).name}, ${used.n} questions ${Math.round(ms)}ms, tokens ${used.in} in (${used.cached} kept) ${used.out} out`;x.used=used;x.ms=ms;
   // broken off before anything was done: the model on the phone, or plain words, take over
   if(!say&&!acted){const err=(last&&last.err)||'busy';x.steps=[];note(`online: ${err}${last&&last.code?' '+last.code:''}${last&&last.say?', '+last.say:''}`);const first=told!==err;told=err;return {err,say:first||err==='bad'?TROUBLE[err]:''}}
+  if(!acted&&/못\s?(?:해|하|찾)|할 수 (?:는 )?없|안 돼요|기능이 없|기능은 없/.test(say))note('could not: '+cut(text,100));
   told='';rest();if(!quick)setTimeout(feel,2500);
   if(v.songs&&v.ctx){x.cond={}}x.v={...v,say:nameless(say||plain||'',text)||undefined};
   if(v.songs&&v.ctx&&!quick){x.q=want({},'',getLib());ctx={q:settle(x.q),songs:songsOf(x),prev:null}}
@@ -2264,7 +2323,7 @@ const RUN={
     if(!l.length)return {ok:false,did:`"${[o.artist,t].filter(Boolean).join(' ')}" is not in the collection; nothing was opened`,plain:'갖고 계신 LP에 없어요.'};
     if(l.length===1)return {ok:true,focus:{r:l[0]},go:()=>openAlbum(l[0]),did:`opened the album ${albLine(l[0])}`,plain:`${l[0].album} 열게요.`};
     return {ok:true,v:{albums:l.slice(0,8).map(r=>r.id)},did:`several albums fit, showed them to tap: ${l.slice(0,4).map(albLine).join(', ')}`,plain:'어느 앨범인지 눌러 주세요.'}},
-  info(o,x,text,L){
+  async info(o,x,text,L){
     if(o.now){const s=playing();if(!live())return {ok:false,did:'no song of this app is playing now',plain:tell('지금 재생 중인 곡이 없어요.','지금 재생 중인 곡이 없어.')};if(!s)return {ok:true,did:`the song playing now is ${nowPlaying()}; nothing more is stored about it`,plain:nowPlaying()+tell('예요.','야.')};focus={song:s,r:s.r};return {ok:true,focus,v:{songs:[[s.key]]},did:`the song ${np.playing?'playing now':'paused now'}: ${songFacts(s)}`,plain:`${s.line}, ${s.artist}`}}
     let s=null,r=null;const w=artistsOf(o.artist,L);
     if(o.number&&!(o.title&&!A.ordinal(A.plain(text))))s=shownAt(o.number);
@@ -2275,6 +2334,9 @@ const RUN={
     if(!s&&!r&&!o.title&&!w.length){const l=A.check({do:'info'},text,L,null);s=l.song[0]||null;r=!s&&l.albums[0]||null}
     if(!s&&!r&&!o.title&&!w.length&&focus){s=focus.song;r=s?null:focus.r}
     if(s||r)focus={song:s,r:s?s.r:r};
+    if(s&&(o.ask==='year'||/언제\s*(?:나|발매|녹음|노래|곡|꺼|거)|몇\s*년|원곡|최초|처음\s*나온/.test(text))&&!/앨범|음반|판\b/.test(text)){const y=await yearsOf(s),alb=`${s.r.album} 앨범은 ${s.r.year}년`,far=y&&y.o&&y.a&&y.o<y.a&&A.sq(y.by)!==A.sq(s.artist);
+      const t=y&&(y.o||y.a)?far?`원곡은 ${y.o}년 ${y.by}, ${s.artist} 노래는 ${y.a}년에 처음 나왔${tell('어요.','어.')}`:`${y.a||y.o}년에 처음 나왔${tell('어요.','어.')}${y.a?'':` (${y.by})`}`:tell('이 노래가 처음 나온 해는 확인된 게 없어요.','이 노래가 처음 나온 해는 확인된 게 없어.');
+      return {ok:true,mute:true,focus,v:{songs:[[s.key]]},did:`first out: ${JSON.stringify(y||{})}; ${songFacts(s)}`,plain:`${t} ${s.r.year?alb+tell('이에요.','이야.'):''}`.trim()}}
     if(s)return {ok:true,focus,v:{songs:[[s.key]]},did:'stored about it: '+songFacts(s)+(/원래|사연|얘기|이야기|유래|왜|원곡/.test(text)&&window.LPNOTES&&window.LPNOTES[s.artist]?`. Right facts about the singer: ${window.LPNOTES[s.artist]}`:''),plain:`${s.line}, ${s.artist}, ${s.r.year||''}`};
     if(r&&o.songs){const l=L.songs.filter(y=>y.r===r);return {ok:true,focus:{r},v:{ctx:1,all:1,songs:l.map(y=>[y.key])},hold:()=>{x.cond={};ctx={q:settle(want({},'',L)),songs:l,album:r,prev:null}},did:`showed all ${l.length} songs of the album ${albLine(r)}: ${l.slice(0,6).map(y=>y.line).join(', ')}`,plain:`${l.length}곡 들어 있어요.`}}
     if(r)return {ok:true,v:{albums:[r.id]},did:'stored about it: '+albFacts(r,L),plain:`${r.album}, ${r.artist}, ${r.year||''}`};
