@@ -500,7 +500,7 @@ if(typeof module!=='undefined')module.exports=root.LPAI;
 'use strict';
 const MOST=400,sq=t=>root.LPAI.sq(t),str=v=>typeof v==='string'?v.trim():'';
 // the sentence said next tells whether the last one went well
-const WRONG=/^(?:아니|아냐|아닌데|그게\s*아니|ㄴㄴ|틀렸|땡|야\s*아니|뭐래|뭔\s*소리|엥|에\?|장난|답답|바보|멍청)|말고|아니라|라니까|라고\s*(?:했|말)|못\s*알아|이상하|잘못|왜\s*(?:그|이|저|안|자꾸)|빼\s?(?:줘야|야지|라)|취소|되돌|원래대로|별로|다시\s*(?:해|골|찾)/;
+const WRONG=/^(?:아니|아냐|아닌데|그게\s*아니|ㄴㄴ|틀렸|땡|야\s*아니|뭐래|뭔\s*소리|엥|에\?|장난|답답|바보|멍청)|말고|아니라|라니까|라고\s*(?:했|말)|달라고|못\s*알아|이상하|잘못|왜\s*(?:그|이|저|안|자꾸)|빼\s?(?:줘야|야지|라)|취소|되돌|원래대로|별로|다시\s*(?:해|골|찾)/;
 const good=next=>!WRONG.test(String(next||'').trim());
 // names count only when the sentence itself says them: "이 사람 노래" with a singer from before is no lesson
 const decade=(a,b)=>{if(!a&&!b)return '';if(!a||!b||a%10||b%10!==9||b-a>49)return null;const l=[];for(let y=a;y<=b;y+=10)l.push(y+'s');return l.join(' ')};
@@ -554,7 +554,7 @@ const like=(a,b)=>a===b?1:alike(parts(a),parts(b),()=>1);
 // the kept lessons for a sentence: the best few, not all of one kind of deed
 function near(list,text,L,n){const m=mask(text,L),me=parts(m),all=list.map(e=>({...e,p:parts(e.m2===2?e.m:mask(e.t,L))})),df={};for(const e of all)for(const k of e.p.keys())df[k]=(df[k]||0)+1;const rare=k=>1+Math.log(1+all.length/(1+(df[k]||0)))/2;
   const l=all.map(e=>({t:e.t,o:e.o,v:sq(e.t)===sq(text)?1:alike(me,e.p,rare)})).filter(e=>e.v>=.4).sort((a,b)=>b.v-a.v),out=[],c={};for(const e of l){const k=e.o.do+(e.o.act||e.o.what||'');if((c[k]||0)<2){c[k]=(c[k]||0)+1;out.push(e)}if(out.length>=(n||4))break}return out}
-const add=(list,e)=>[...list.filter(y=>sq(y.t)!==sq(e.t)),{...e,m2:2}].slice(-MOST);
+const add=(list,e)=>[...list.filter(y=>sq(y.t)!==sq(e.t)),{...e,m2:2,at:e.at||Date.now()}].slice(-MOST);
 // written the way the phone AI is taught: sentence => deed
 const show=l=>l.length?`What was right for sentences like this one:\n${[...l].reverse().map(e=>`${e.t} => ${JSON.stringify(e.o)}`).join('\n')}\n`:'';
 // a sentence built just like a kept one, only with other names: the deed is the same, the names are those said now
@@ -564,6 +564,45 @@ function lean(o,e){if(!e||e.v<.85||!o)return o;const k=e.o;if(k.do==='talk'||o.d
   const n={...o};if(o.do!==k.do)n.do=k.do;for(const f of ['role','act','what','ask','shuffle','play'])if(k[f]!==undefined&&n[f]===undefined)n[f]=k[f];return n}
 root.LPLEARN={SAME,lean,lesson,good,near,add,mask,like,show};
 if(typeof module!=='undefined')module.exports=root.LPLEARN;
+})(typeof window!=='undefined'?window:globalThis);
+// What the AI learns from being put right: the owner's first sentence with the deed that was right in the end, and a rule in words.
+// Only how to understand them stands here; what they like is remembered elsewhere. When it is not clear what was right, nothing is kept.
+(root=>{
+'use strict';
+const A=()=>root.LPAI,LN=()=>root.LPLEARN,sq=t=>A().sq(t),MOST=200;
+// the sentence that puts the last deed right
+const FIX=/^(?:아니|아냐|아닌데|아 아니|그게\s*아니|ㄴㄴ|틀렸|땡|야\s*아니|뭐래|뭔\s*소리|엥|에\?|장난|바보|멍청|아이\s?씨?|하\s|하\.)|아니라|아니잖|아니고|라니까|다니까|달라고|(?:라|다|자|냐)고\s*(?:했|말|\S{0,3}$)|못\s*알아|이상하|잘못|왜\s*(?:그|이|저|안|자꾸|딴|다른)|말귀|제대로|똑바로/;
+const plus=/말고|빼고|빼\s?줘|(?:^|\s)(?:더|덜|너무|좀\s?더)\s/,bare=/^(?:아니+|아냐|ㄴㄴ|틀렸\S*|땡|엥|에\?|뭐래|뭔\s*소리\S*|왜\s?그래|이상해|잘못\S*|취소|됐어)[\s.!?~ㅋㅎ]*$/;
+const key=o=>{if(!o)return '';const {like,mood,...x}=o,m=(Array.isArray(mood)?mood:mood?[mood]:[]).slice().sort();return JSON.stringify(Object.entries({...x,...(m.length?{mood:m}:{})}).filter(y=>y[1]!==''&&y[1]!==undefined&&y[1]!==false&&!/^(?:say|on|change)$/.test(y[0])).sort())};
+const alike=(a,b)=>{const L=LN(),x=L.mask(a),y=L.mask(b);return x&&y?L.like(x,y):0};
+const fixes=(a,b)=>FIX.test(b.trim())||sq(a)!==sq(b)&&alike(a,b)>=.72&&!/또|한\s?번\s?더|더\s/.test(b);
+// l: the talk's turns as {t, deed (or null), ok}; the last one is what stood. Gives {t, o, last, said} or null
+function find(l){let i=l.length-1;if(i<1||!l[i]||!fixes(l[i-1].t,l[i].t))return null;const end=l[i];while(i>0&&fixes(l[i-1].t,l[i].t))i--;
+  const first=l[i];if(first===end||bare.test(first.t))return null;return {t:first.t,did:first.did||'',wrong:first.deed||null,said:l.slice(l.indexOf(first)+1).map(y=>y.t),last:end,o:deed(first,end)}}
+// the deed that was right, in what the first sentence itself says: names that only came later make no rule for it
+function deed(first,end){const a=A(),L=root.LPRULES.lib();let o=end.deed&&end.ok!==false&&!end.deed.like&&!/비슷|이런\s|그런\s|지금\s*(?:이|나오)/.test(end.t)?JSON.parse(JSON.stringify(end.deed,(k,v)=>k==='like'?undefined:v)):null;if(!o||/^(?:talk|cannot|choose|yes|no|remember|forget|memory|lesson|rules|edit)$/.test(o.do))return null;
+  if(first.deed&&key(first.deed)===key(o))return null;
+  const t=first.t,p=a.plain(t),q=a.check({do:'find'},t,L,null),has=v=>{const k=sq(v);return !!k&&(sq(t).includes(k)||q.artists.some(x=>sq(x.name)===k||x.says.some(z=>sq(z)===k))||[...L.albums.map(x=>x.says),...L.songs.map(s=>s.says)].some(s=>s.some(z=>sq(z)===k)&&s.some(z=>sq(z).length>1&&sq(t).includes(sq(z)))))};
+  if(o.title&&!has(o.title))return null;if(o.name&&!has(o.name))return null;if(o.number&&!a.ordinal(p))return null;if(o.artist&&!has(o.artist))delete o.artist;if(o.person&&!has(o.person))return null;
+  if(o.do==='play'&&o.what==='shown'&&!o.number&&/노래|곡|음악/.test(p)&&!/그|이|저|위/.test(p))return null;
+  if(o.do==='find'){const m=[].concat(o.mood||[]);
+    // more was asked for than at first: a wish of the moment, not a slip
+    if(end.t&&plus.test(end.t)&&first.ok!==false&&first.deed&&/^(?:find|play)$/.test(first.deed.do))return null;
+    const word=LN().mask(t,L).replace(/[♪▶☆#◯?\s]/g,'');if(!word)return null;
+    if(o.genre&&!q.genres.length&&(q.moods.length||a.feel(t).length))delete o.genre;if(o.decade&&!q.decades.length)delete o.decade;if(!o.genre&&!o.decade&&!m.length&&!o.artist&&!o.person&&!o.without&&!o.lang&&!o.tempo)return null}
+  return o}
+const add=(l,e)=>[...l.filter(y=>sq(y.t)!==sq(e.t)),{...e,at:e.at||Date.now()}].slice(-MOST);
+// may this sentence be kept as a rule?
+const fit=r=>{r=String(r||'').replace(/\s+/g,' ').trim();return r.length>=8&&r.length<=110&&!/https?:|www\.|\d{7,}|AIza|AQ\.|gh[pousr]_|github_pat|비밀번호|토큰|API/i.test(r)?r:''};
+const ACT={pause:'멈추기',resume:'이어서 틀기',next:'다음 곡으로',previous:'전 곡으로',restart:'처음부터 다시',louder:'소리 키우기',quieter:'소리 줄이기'};
+function told(o){if(!o)return '';const n=o.title?`"${o.title}"`:'';switch(o.do){case 'play':return o.what==='random'?'아무 곡이나 새로 틀기':o.what==='shown'?o.number?`화면의 ${o.number}번 틀기`:'화면에 있는 곡 틀기':o.what==='album'?`${n} 앨범 틀기`:o.what==='playlist'?`"${o.name}" 플레이리스트 틀기`:`${n} 틀기`;
+  case 'find':{const m=[].concat(o.mood||[]).map(x=>A().MOODS[x]).filter(Boolean);return [o.artist||o.person,o.decade,o.genre,...m,o.tempo&&{slow:'느린',medium:'미디엄 템포',fast:'빠른'}[o.tempo],o.without&&o.without+' 빼고'].filter(Boolean).join(', ')+(o.play?' 노래 틀기':' 노래 고르기')}
+  case 'player':return ACT[o.act]||'재생 바꾸기';case 'open':return `${n||'"'+(o.name||'')+'"'} 열기`;case 'screen':return '화면 옮기기';case 'undo':return '방금 한 일 되돌리기';case 'lp':return 'LP 한 장 고르기';case 'info':return '곡 정보 말하기';case 'albums':return '앨범 찾기';case 'playlist':return '플레이리스트 다루기';default:return ''}}
+const line=e=>e.r||`"${e.t}"${/[가-힣]$/.test(e.t)?'':' '}는 ${told(e.o)}`;
+// for the online model: every rule, the newest last
+const text=l=>l.slice(-60).map(e=>e.r?`- ${e.r}${e.t&&!e.r.includes(e.t)?` (said then: "${e.t}")`:''}`:`- "${e.t}" means ${JSON.stringify(e.o)}`).join('\n');
+root.LPRULES={FIX,fixes,find,deed,add,fit,told,line,text,key,lib:()=>({artists:[],albums:[],songs:[],genres:[],people:[]})};
+if(typeof module!=='undefined')module.exports=root.LPRULES;
 })(typeof window!=='undefined'?window:globalThis);
 // Changes to what is stored about a record or a song, by word: genres, names, years, the song list. The rules stand here; the app's own edit path does the saving.
 (root=>{
@@ -742,6 +781,7 @@ How to act
 - Speed is its own condition: 느린, 미디엄 템포, 빠른 go into tempos or exclude_tempos, never only into moods. 청량한, 시원한 is refreshing: light, bright and moving, so no slow songs with it. 끈적한 is sultry.
 - What they rule out ("느린 곡 빼고", "한국 가요 말고", "너무 시끄러운 건 말고") goes into the exclude_ values and holds for the whole talk. A song or kind that should not have been there: take it out with leave_out, not with next.
 - When they say again what they said before ("빼라니까", "말고라니까", "그럼 빼줘야지"), your last choice was wrong: look at what on the screen breaks it, set it right in this turn, and admit it in a few words.
+- When they put you right, do the right thing first. When they also say to do it so from now on ("앞으로는", "다음부터", "실수 안 하게 기억해"), call learn_rule with one general sentence; say that you will remember only when it says learned. "뭐 배웠어?": tell the rules that stand under What they put right before, plainly.
 - When they show by an example what a word means to them ("이런 느낌이 청량한 느낌이지"), choose by that from then on, and remember it.
 - "이건 발라드가 아니야", "이 곡은 포크야" about one song: leave out that one song by its id, and never a whole genre with it; good songs carry the same genres. A whole genre goes out only when they name the genre to go. "신해철 2집엔 발라드 없어", "이런 곡이 발라드지" tell how they see it: remember it in one sentence.
 - "장르에서 빼줘", "이 곡에 Funk 넣어줘", "이 앨범 연도 고쳐줘" change what is stored: edit_info, and say it is done only when it says saved. Not remember.
@@ -978,13 +1018,71 @@ root.LPCLOUD={ask,MAKERS,maker,
   test:()=>ask({system:'Answer with the one word OK.',messages:[{role:'user',text:'Are you there?'}],most:256})};
 if(typeof module!=='undefined')module.exports=root.LPCLOUD;
 })(typeof window!=='undefined'?window:globalThis);
+// The owner's own devices side by side: what was learned, their taste, and the Log go into their own private repository, each device into files of its own, and what the others learned is taken in.
+// Only with the token that the owner saved for Upload collection, only after they switched it on, and only while that repository is private.
+(root=>{
+'use strict';
+const REPO='https://api.github.com/repos/songhk0320/vinyl-private',KT='lp-gh-token',KS='lp-ai-sync',DAY=864e5;
+const token=()=>{try{return localStorage.getItem(KT)||''}catch(e){return ''}};
+// the last look before anything leaves: a line that holds a key or a token does not go
+const KEYS=/AIza[\w-]{16,}|AQ\.[\w.-]{16,}|\bsk-[\w-]{16,}|\bgh[pousr]_\w{10,}|github_pat_\w{6,}|\bBearer\s+\S{8,}|-----BEGIN|\bya29\.|xox[abp]-/;
+const bad=t=>{const k=token();return KEYS.test(t)||!!k&&t.includes(k)},lines=t=>String(t).split('\n').filter(l=>!bad(l)).join('\n'),rows=l=>l.filter(e=>!bad(JSON.stringify(e)));
+const b64=t=>{const b=new TextEncoder().encode(t);let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode.apply(null,b.subarray(i,i+32768));return btoa(s)};
+const hash=t=>{let a=5381,b=52711;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=a*33^c;b=b*31^c}return (a>>>0).toString(36)+(b>>>0).toString(36)+t.length.toString(36)};
+// ---- what is alike on all devices: entries with a key and a time; the newest word wins, and what was dropped stays dropped everywhere ----
+const KIND={rules:e=>root.LPAI.sq(e.t),facts:e=>root.LPAI.sq(e.fact),lessons:e=>root.LPAI.sq(e.t)},CAP={rules:200,facts:40,lessons:400};
+function dropped(s,mine,now){s.gone=s.gone||{};s.snap=s.snap||{};for(const k in KIND){const g=s.gone[k]=s.gone[k]||{},have=new Map(mine[k].map(e=>[KIND[k](e),e]));
+    if(s.snap[k]&&mine[k].length<CAP[k]-1)for(const x of s.snap[k])if(!have.has(x)&&!g[x])g[x]=now;
+    for(const [x,e] of have)if(g[x]&&!(e.at>g[x])){if(s.snap[k]&&!s.snap[k].includes(x)){e.at=now;delete g[x]}}else if(g[x])delete g[x];
+    for(const x in g)if(now-g[x]>400*DAY)delete g[x]}}
+function merge(mine,s,other){let n=0;for(const k in KIND){const g=s.gone[k]=s.gone[k]||{},m=new Map(mine[k].map(e=>[KIND[k](e),e]));
+    for(const [x,at] of Object.entries((other.gone||{})[k]||{}))if(typeof at==='number'&&!(g[x]>=at))g[x]=at;
+    for(const e of (Array.isArray(other[k])?other[k]:[])){if(!e||typeof (k==='facts'?e.fact:e.t)!=='string')continue;const x=KIND[k](e),w=m.get(x),at=+e.at||1;if(!x||bad(JSON.stringify(e)))continue;if(!w||at>(w.at||1)){m.set(x,{...e,at});n++}}
+    for(const [x,e] of m)if(g[x]>=(e.at||1)){m.delete(x);n++}else if(g[x])delete g[x];
+    mine[k]=[...m.values()].sort((a,b)=>(a.at||1)-(b.at||1)).slice(-CAP[k])}return n}
+// ---- GitHub, by its contents interface ----
+async function api(path,o){const c=new AbortController(),end=setTimeout(()=>c.abort(),25000);try{return await fetch(REPO+path,{...o,cache:'no-store',signal:c.signal,headers:{Authorization:'Bearer '+token(),Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(o&&o.headers||{})}})}finally{clearTimeout(end)}}
+const fail=r=>{throw Object.assign(Error('sync'),{why:r.status===401?'token':r.status===403||r.status===404?'access':'busy',code:r.status})};
+function make(env){
+  let run=null,again=false,wait=0,due=0,sure=0;const st=()=>env.recall(KS,{})||{},put=s=>env.save(KS,s);
+  const id=s=>{if(!s.dev){const m=/;\s*(SM-\w+|[A-Za-z][\w -]{2,20}?)(?:\s+Build|\))/.exec(navigator.userAgent||'');s.dev=(m?m[1]:'device').replace(/[^\w-]+/g,'-')+'-'+Math.random().toString(36).slice(2,6)}return s.dev};
+  async function safe(){if(Date.now()-sure<6e5)return;const r=await api('');if(!r.ok)fail(r);if((await r.json()).private!==true)throw Object.assign(Error('sync'),{why:'open'});sure=Date.now()}
+  async function write(s,path,text,what){text=lines(text);if(bad(text))return;for(let i=0;i<4;i++){
+      if(!s.sha[path]||i){const g=await api('/contents/'+path+'?ref=main');if(g.ok)s.sha[path]=(await g.json()).sha;else if(g.status===404)delete s.sha[path];else fail(g)}
+      const r=await api('/contents/'+path,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:what,content:b64(text),branch:'main',...(s.sha[path]?{sha:s.sha[path]}:{})})});
+      if(r.ok){s.sha[path]=((await r.json()).content||{}).sha;return true}if(r.status!==409&&r.status!==422)fail(r);await new Promise(q=>setTimeout(q,400+Math.random()*900))}throw Object.assign(Error('sync'),{why:'busy'})}
+  async function remove(s,path){for(let i=0;i<3;i++){const g=await api('/contents/'+path+'?ref=main');if(g.status===404)return;if(!g.ok)fail(g);const r=await api('/contents/'+path,{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'log: taken out',sha:(await g.json()).sha,branch:'main'})});if(r.ok||r.status===404){delete s.sha[path];return}if(r.status!==409&&r.status!==422)fail(r)}}
+  async function learned(s){const me='learned/'+id(s)+'.json',come=[];s.seen=s.seen||{};s.others=s.others||{};
+    const d=await api('/contents/learned?ref=main');let n=0;if(!d.ok&&d.status!==404)fail(d);
+    if(d.ok){const l=await d.json();if(Array.isArray(l))for(const f of l){if(f.path===me||!/^learned\/[\w-]+\.json$/.test(f.path)||f.size>3e6||s.seen[f.path]===f.sha)continue;const r=await api('/contents/'+f.path+'?ref=main',{headers:{Accept:'application/vnd.github.raw+json'}});if(!r.ok)continue;let j=null;try{j=JSON.parse(await r.text())}catch(e){}if(j&&j.v===1)come.push([f,j])}}
+    // from here to the end nothing is waited for, so that nothing learned meanwhile is lost
+    const now=Date.now(),mine=env.mine();dropped(s,mine,now);for(const [f,j] of come){n+=merge(mine,s,j);if(j.plays&&typeof j.plays==='object')s.others[f.path]=j.plays;s.seen[f.path]=f.sha}
+    env.take(mine,n,Object.values(s.others));s.snap={};for(const k in KIND)s.snap[k]=mine[k].map(KIND[k]);
+    const body={v:1,rules:rows(mine.rules),facts:rows(mine.facts),lessons:rows(mine.lessons),plays:env.plays(),gone:s.gone},t='{\n'+Object.entries(body).map(([k,v])=>JSON.stringify(k)+':'+(Array.isArray(v)?'[\n'+v.map(e=>JSON.stringify(e)).join(',\n')+'\n]':JSON.stringify(v))).join(',\n')+'\n}',h=hash(t);
+    if(s.last!==h&&(mine.rules.length+mine.facts.length+mine.lessons.length||s.last)){let ok=true;try{JSON.parse(lines(t))}catch(e){ok=false}if(ok&&await write(s,me,t,'learned'))s.last=h}return n}
+  async function logs(s){s.up=s.up||{};const base='log/'+id(s)+'/';
+    while((s.del||[]).length){const x=s.del[0];if(s.up[x]){await remove(s,s.up[x].p);delete s.up[x]}s.del.shift();put(s)}
+    for(const t of env.talks()){const o=s.up[t.id];if(o&&o.n===t.n)continue;const text=env.text(t.id);if(!text)continue;const d=new Date(t.at),z=n=>String(n).padStart(2,'0'),p=o?o.p:`${base}${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}_${String(t.id).slice(-4)}.txt`;if(await write(s,p,text,'log')){s.up[t.id]={p,n:t.n};put(s)}}
+    const keep=new Set(env.talks().map(t=>String(t.id)));for(const x in s.up)if(!keep.has(x)&&Object.keys(s.up).length>400)delete s.up[x]}
+  async function go(){const s=st();if(!token()||!s.on&&!s.log||navigator.onLine===false)return;s.sha=s.sha||{};try{await safe();let n=0;if(s.on)n=await learned(s);if(s.log)await logs(s);s.at=Date.now();s.err='';if(n)env.note(`sync: ${n} taken in`)}catch(e){s.err=e.why||(navigator.onLine===false?'':'net');if(s.err)env.note(`sync: ${s.err}${e.code?' '+e.code:''}${e.why?'':' '+String(e&&e.name||'')}`);if(e.why==='open'){s.on=s.log=false}sure=0}
+    // a switch turned meanwhile stands
+    const w=st();if(!w.on)s.on=false;if(!w.log)s.log=false;if(w.del)s.del=[...new Set([...(s.del||[]),...w.del.filter(x=>(s.up||{})[x])])];put(s)}
+  const now=()=>{clearTimeout(wait);wait=due=0;if(run){again=true;return run}return run=go().finally(()=>{run=null;env.paint();if(again){again=false;soon(3000)}})};
+  const soon=ms=>{const s=st();if(!s.on&&!s.log||!token())return;const t=Date.now()+ms;if(wait&&due<=t)return;clearTimeout(wait);due=t;wait=setTimeout(now,ms)};
+  return {now,soon,has:()=>!!token(),state:()=>{const s=st();return {on:!!s.on,log:!!s.log,err:s.err||'',at:s.at||0,busy:!!run}},
+    turn:(k,v)=>{const s=st();s[k]=v;s.err='';put(s);sure=0;env.note(`${k==='on'?'sync':'log upload'} ${v?'on':'off'}`);if(v)now()},
+    gone:ids=>{const s=st();const l=ids.filter(x=>(s.up||{})[x]);if(l.length){s.del=[...new Set([...(s.del||[]),...l])];put(s);soon(1500)}},
+    others:()=>Object.values(st().others||{})}}
+root.LPSYNC={make,merge,dropped,lines,bad,rows};
+if(typeof module!=='undefined')module.exports=root.LPSYNC;
+})(typeof window!=='undefined'?window:globalThis);
 // What the online model can do in the app: each tool reads the collection or does one thing, and tells exactly what came of it.
 // env is the app itself, or a copy of it that only pretends (for trying whole talks without touching anything).
 (root=>{
 'use strict';
 const str=(d,x)=>({type:'string',description:d,...(x||{})}),int=d=>({type:'integer',description:d}),yes=d=>({type:'boolean',description:d}),list=d=>({type:'array',items:{type:'string'},description:d}),one=(d,l)=>str(d,{enum:l});
 const tool=(name,description,properties,required)=>({name,description,parameters:{type:'object',properties,...(required?{required}:{})}});
-const SAY=str('Your words to the owner if this goes as expected'),withSay=/^(?:show_songs|leave_out|play|player|open|playlist|remember|forget|undo|search_songs|similar_songs|edit_info)$/;
+const SAY=str('Your words to the owner if this goes as expected'),withSay=/^(?:show_songs|leave_out|play|player|open|playlist|remember|learn_rule|forget|undo|search_songs|similar_songs|edit_info)$/;
 const ROLES=['any','composer','lyricist','arranger','producer','player'],MOODS=['calm','lively','wistful','warm','romantic','groovy','dreamy','refreshing','dramatic','night','sultry','loud'],TEMPOS=['slow','medium','fast'],many=(d,l)=>({type:'array',items:{type:'string',enum:l},description:d}),PK={slow:'s',medium:'m',fast:'f'},KP={s:'slow',m:'medium',f:'fast'};
 const DEFS=[
  tool('search_songs','Finds songs on the records the owner has, and can put them on the screen or play them at once. All conditions given must hold together; leave out what was not asked for. The result has every song with its id. Best matches come first. What is left out by an exclude_ value stays out of every later search of this talk, so it need not be given again; asking for the same thing with artist, genres, tempos, moods or language lets it in again.',{
@@ -1011,7 +1109,8 @@ const DEFS=[
  tool('add_record','Adds a record found by find_record to the collection. Only after the owner, in a later message, picked it or said yes.',{record_id:str('Id from find_record')},['record_id']),
  tool('remove_album','Takes an album out of the collection. The first call only asks: then ask the owner once, and call it again when they say yes.',{album_id:str('Album id')},['album_id']),
  tool('remember','Keeps a lasting fact or taste they told about themselves, for later talks.',{fact:str('One short Korean sentence')},['fact']),
- tool('forget','Drops something remembered.',{fact:str('The remembered sentence, or "all"')},['fact']),
+ tool('learn_rule','Keeps how to understand their words from now on: after a mistake of yours that they put right, or when they say how it should go from now on (앞으로, 다음부터). Not for what music they like: that is remember.',{said:str('Their words that were misunderstood, as they said them, short'),rule:str('One short general Korean sentence: when they say what, do what')},['said','rule']),
+ tool('forget','Drops something remembered, or a rule learned from their corrections.',{fact:str('The remembered sentence, or "all"')},['fact']),
  tool('edit_info','Changes what is stored in the collection about a song or an album: genres, title, singer, year, who wrote it, a memo, or takes songs off an album\'s list. These are the real entries that the app\'s genre screens and search use. Use it for "이 곡에서 발라드 빼줘", "Funk 넣어줘", "이 앨범 연도 1976년으로". Give the song or songs, or an album; album_id alone changes the album and, for genres, all its songs. It saves at once what the owner said; what you worked out yourself needs their yes first.',{song_ids:list('Song ids'),playing_now:yes('The song that plays now'),album_id:str('Album id'),
   add_genres:list('Genres to add, as the owner said them'),remove_genres:list('Genres to take off; 발라드 means every kind of ballad'),set_genres:list('The whole new list of genres, instead of add and remove'),title:str('New title of the song or album'),singer:str('New singer'),year:str('New year of the album, four digits'),writer:str('Who wrote the song'),memo:str('New memo of the album'),off_the_list:yes('Take these songs off the album\'s song list, for songs that are not on their record'),
   owner_said:yes('true when the owner gave these very values; false when you found or guessed them')}),
@@ -1207,7 +1306,9 @@ function make(env){
   async remove_album(o){const r=albAt(o.album_id);if(!r)return no('no album has this id; find it with search_albums');const k='al:'+r.id;if(!asked(k)){ask(k);return {...no('not removed yet: ask the owner once whether to take it out, and call this again when they say yes',{album:arow(r)}),v:{albums:[r.id]}}}
     delete env.kept.asked[k];const back=await env.dropRecord(r.id);env.kept.undo={what:`the album ${r.album} is back in the collection`,run:back};return {act:1,data:{done:'taken out of the collection; undo can bring it back',album:`${r.album} by ${r.artist}`,albums_now:L().items.length},plain:'뺐어요.'}},
   remember(o){const f=String(o.fact||'').replace(/\s+/g,' ').trim().slice(0,80);if(!f)return no('fact is empty');const l=env.facts();env.saveFacts([...l.filter(y=>A.sq(y.fact)!==A.sq(f)),{fact:f,at:Date.now()}].slice(-40));env.kept.undo={what:`"${f}" is not remembered`,run:()=>env.saveFacts(env.facts().filter(y=>y.fact!==f))};return {act:1,data:{done:'remembered',fact:f},plain:'기억해 둘게요.'}},
-  forget(o){const l=env.facts(),w=A.sq(o.fact||''),g=/^(?:all|전부|모두|다)$/i.test(String(o.fact).trim())?l:l.filter(y=>w&&(A.sq(y.fact).includes(w)||w.includes(A.sq(y.fact))));if(!g.length)return no('nothing like this is remembered',{remembered:l.map(y=>y.fact)});env.saveFacts(l.filter(y=>!g.includes(y)));env.kept.undo={what:'it is remembered again',run:()=>env.saveFacts(l)};return {act:1,data:{done:'forgotten',facts:g.map(y=>y.fact)},plain:'잊을게요.'}},
+  learn_rule(o){const R=root.LPRULES,t=String(o.said||'').replace(/\s+/g,' ').trim().slice(0,80),r=R&&R.fit(o.rule);if(!r||!t)return no('the rule has to be one short sentence about how to understand their words');if(env.kept.looked===env.turn)return no('not in a turn that read something from outside');
+    const l=env.rules();env.saveRules(R.add(l,{t,r}));env.kept.undo={what:'that rule is not kept',run:()=>env.saveRules(env.rules().filter(y=>A.sq(y.t)!==A.sq(t)))};return {act:1,data:{done:'learned, and followed from now on',rule:r},plain:'앞으로 그렇게 알아들을게요.'}},
+  forget(o){const l=env.known?env.known():env.facts(),w=A.sq(o.fact||''),g=/^(?:all|전부|모두|다)$/i.test(String(o.fact).trim())?l:l.filter(y=>w&&(A.sq(y.fact).includes(w)||w.includes(A.sq(y.fact))));if(!g.length)return no('nothing like this is remembered',{remembered:l.map(y=>y.fact)});{const back=env.dropKnown?env.dropKnown(g.map(y=>y.fact)):(env.saveFacts(l.filter(y=>!g.includes(y))),()=>env.saveFacts(l));env.kept.undo={what:'it is remembered again',run:back}}return {act:1,data:{done:'forgotten',facts:g.map(y=>y.fact)},plain:'잊을게요.'}},
   async edit_info(o){const E=root.LPEDIT;if(!env.editRecord||!E)return no('nothing can be changed here');
     const gl=k=>(Array.isArray(o[k])?o[k]:o[k]?[o[k]]:[]).map(String).filter(x=>x.trim()),add=gl('add_genres'),remove=gl('remove_genres'),set=gl('set_genres'),genre=add.length||remove.length||set.length,lib=L();
     let songs=get(o.ids||o.song_ids).good;const r0=o.album_id?albAt(o.album_id):null;if(o.album_id&&!r0)return no('no album has this id; find it with search_albums');if((o.song_ids||[]).length&&!songs.length)return no('none of these ids exists; take ids from a search result');
@@ -1239,7 +1340,7 @@ function make(env){
     const now=done.slice(0,8).map(([s,p])=>`${s.line}: ${p.l.join(', ')}`),one=done.length===1&&done[0];
     return {act:1,data:{done:'saved in the collection on this device',changed:what,...(now.length?{genres_now:now}:{}),...(gaps.length?{not_changed:gaps.slice(0,8).map(g=>`${g[0].line}: would have no ${g[1]} genre left; ask what to put in its place`)}:{}),...(one&&one[1].on.length&&!add.length&&!set.length?{put_in_its_place:one[1].on.join(', ')}:{}),note:'other devices get it after Upload collection here and Update now there'},
       plain:genre?one?`"${one[0].line}" 장르를 고쳤어요. 이제 ${one[1].l.join(', ')}예요.`:`${done.length}곡 장르를 고쳤어요.${gaps.length?` ${gaps.length}곡은 남는 장르가 없어서 그대로 뒀어요.`:''}`:o.off_the_list?`${songs.length}곡을 곡 목록에서 뺐어요.`:'고쳤어요.'}},
-  async look_up(o){const t=String(o.query||'').replace(/\s+/g,' ').trim().slice(0,120);if(!t||!env.lookUp)return no('nothing to search for');let l;try{l=await env.lookUp(t,o.language==='ko'?'ko':'en')}catch(e){return no(e&&e.message==='offline'?'the phone is not online':'Wikipedia did not answer; say so')}
+  async look_up(o){env.kept.looked=env.turn;const t=String(o.query||'').replace(/\s+/g,' ').trim().slice(0,120);if(!t||!env.lookUp)return no('nothing to search for');let l;try{l=await env.lookUp(t,o.language==='ko'?'ko':'en')}catch(e){return no(e&&e.message==='offline'?'the phone is not online':'Wikipedia did not answer; say so')}
     return l.length?{data:{source:'Wikipedia',pages:l}}:no('Wikipedia has no page for this; try other words once, then say that nothing was found')},
   play_history(o){const d=t=>new Date(t).setHours(0,0,0,0),lim=d(Date.now())-(Math.max(1,o.days||7)-1)*864e5,l=env.heard().filter(y=>y[1]>=lim).slice(-60).reverse();return {data:{note:'only songs started in this app are known',songs:l.map(([s,t])=>`${new Date(t).toLocaleDateString('sv')} | ${row(s)}`)},plain:l.length?`${l.length}곡 들으셨어요.`:'앱에서 튼 기록이 없어요.'}},
   async undo(){const u=env.kept.undo;if(!u)return no('there is nothing to take back');env.kept.undo=null;await u.run();return {act:1,data:{done:'taken back',now:u.what},plain:'되돌렸어요.'}}};
@@ -1263,23 +1364,24 @@ if(typeof module!=='undefined')module.exports=root.LPTOOLS;
 // an installed app whose own part lacks what the AI needs shows nothing of it
 if(!(window.LPShell&&window.LPShell.hasKey)&&!window.__aiDemo){for(const i of ['aiFab','aiWrap']){const e=document.getElementById(i);if(e)e.remove()}return}
 const NAME='My AI Assistant';   // the popup's name, only here
-const C=window.LPCLOUD||null,TOOLS=window.LPTOOLS||null,FIND=window.LPFIND,A=window.LPAI,B=window.LPBRAIN,S=window.LPShell||null,P=window.Android||null,V=P&&P.volume?P:S&&S.volume?S:null,sheet=$('aiPage'),wrap=$('aiWrap'),fab=$('aiFab'),PLAYS='lp-ai-plays',CHAT='lp-ai-chat',FACTS='lp-ai-facts',HEARD='lp-ai-heard',SCREEN='lp-ai-screen',LIMITS='lp-ai-limits',LEARNED='lp-ai-learned',MANNER='lp-ai-manner',LEARN=window.LPLEARN;
+const C=window.LPCLOUD||null,TOOLS=window.LPTOOLS||null,FIND=window.LPFIND,A=window.LPAI,B=window.LPBRAIN,S=window.LPShell||null,P=window.Android||null,V=P&&P.volume?P:S&&S.volume?S:null,sheet=$('aiPage'),wrap=$('aiWrap'),fab=$('aiFab'),PLAYS='lp-ai-plays',CHAT='lp-ai-chat',FACTS='lp-ai-facts',HEARD='lp-ai-heard',SCREEN='lp-ai-screen',LIMITS='lp-ai-limits',LEARNED='lp-ai-learned',RULES='lp-ai-rules',RL=window.LPRULES||null,MANNER='lp-ai-manner',LEARN=window.LPLEARN;
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 // the conversation and the open screen go to the app itself: the page's own storage reaches the disk only seconds later, too late when Android closes the app
-const recall=(k,d)=>{if(S&&S.kept)try{return JSON.parse(S.kept(k))||d}catch(e){return d}return read(k,d)},save1=(k,v)=>{if(S&&S.keep)S.keep(k,v===null?'':JSON.stringify(v));else if(v===null)localStorage.removeItem(k);else write(k,v)};
+const recall=(k,d)=>{if(S&&S.kept)try{return JSON.parse(S.kept(k))||d}catch(e){return d}return read(k,d)},save1=(k,v)=>{if(SY&&(k===FACTS||k===RULES||k===LEARNED))SY.soon(20000);if(S&&S.keep)S.keep(k,v===null?'':JSON.stringify(v));else if(v===null)localStorage.removeItem(k);else write(k,v)};
+let SY=null;   // the owner's devices side by side, when they switched it on
 const note=t=>{try{S&&S.log&&S.log(t)}catch(e){}try{/^(?:they|AI): /.test(t)||jot('x',t)}catch(e){}};
 // ---- every talk is kept on this phone, whole, with what the app did in it; a reset closes one and begins the next. Only the Log window reads them: no answer is ever fed with them ----
 const TALK='lp-ai-talk',TALKS='lp-ai-talks',ROOM=600000,LONG=120000,PART=30000;let rec=null;
-const keyless=t=>String(t).replace(/AIza[\w-]{20,}|AQ\.[\w.-]{20,}/g,'[key]').replace(/\S{30,}/g,w=>C&&C.looks&&C.looks(w)?'[key]':w);
+const GHT=/gh[pousr]_\w{16,}|github_pat_\w{16,}/,keyless=t=>String(t).replace(/AIza[\w-]{20,}|AQ\.[\w.-]{20,}|gh[pousr]_\w{16,}|github_pat_\w{16,}/g,'[key]').replace(/\S{30,}/g,w=>C&&C.looks&&C.looks(w)?'[key]':w);
 const talkNow=()=>rec||(rec=recall(TALK,null)||{id:Date.now(),l:[]});
 // k: me, ai, or x for what only the copy shows
 function jot(k,t){t=keyless(t||'').trim();if(!t)return;const r=talkNow();r.l.push([k,Date.now(),t]);if(k!=='x'||r.l.some(y=>y[0]==='me'))keepTalk()}
-let talkWait=0;function keepTalk(now){if(now){clearTimeout(talkWait);talkWait=0;save1(TALK,talkNow())}else if(!talkWait)talkWait=setTimeout(()=>keepTalk(true),400)}
+let talkWait=0;function keepTalk(now){if(SY)SY.soon(30000);if(now){clearTimeout(talkWait);talkWait=0;save1(TALK,talkNow())}else if(!talkWait)talkWait=setTimeout(()=>keepTalk(true),400)}
 const said=r=>r.l.some(y=>y[0]!=='x'),sizeOf=r=>r.l.reduce((n,y)=>n+y[2].length+20,0);
 function closeTalk(){const r=talkNow();clearTimeout(talkWait);talkWait=0;if(said(r)){save1(TALK+'-'+r.id,r);const me=r.l.find(y=>y[0]==='me');let l=[...recall(TALKS,[]),{id:r.id,at:(me||r.l[0])[1],t:cut(me?me[2]:'',60),n:sizeOf(r),...(r.c>=r.l.length?{c:1}:{})}],all=l.reduce((n,y)=>n+y.n,0);
     while(all>ROOM&&l.length>1){const o=l.shift();all-=o.n;save1(TALK+'-'+o.id,null)}save1(TALKS,l)}
   rec={id:Math.max(Date.now(),r.id+1),l:[]};save1(TALK,rec)}
-const dropTalks=ids=>{const l=recall(TALKS,[]);for(const y of l)if(ids.includes(y.id))save1(TALK+'-'+y.id,null);save1(TALKS,l.filter(y=>!ids.includes(y.id)))};
+const dropTalks=ids=>{const l=recall(TALKS,[]);for(const y of l)if(ids.includes(y.id))save1(TALK+'-'+y.id,null);save1(TALKS,l.filter(y=>!ids.includes(y.id)));if(SY)SY.gone(ids)};
 const p2=n=>String(n).padStart(2,'0'),clock=t=>{const d=new Date(t);return `${p2(d.getHours())}:${p2(d.getMinutes())}`},dayOf=t=>{const d=new Date(t);return `${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]} ${d.getDate()}`};
 // as text to paste: what was said, and beneath it what the app did
 const written=r=>`== ${dayOf(r.l[0][1])} ${clock(r.l[0][1])} ==\n`+r.l.map(([k,at,t])=>k==='me'?`\n${clock(at)} me: ${t}`:k==='ai'?`${clock(at)} AI: ${t}`:`  ${clock(at)}:${p2(new Date(at).getSeconds())} ${t}`).join('\n');
@@ -1317,7 +1419,7 @@ const again=icon('Reset chat',()=>{if(busy||!turns.length)return;clear();again.f
 head.append(disc,names,again,icon('Menu',()=>info(),'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>','aimore'),icon('Close',()=>shut(),ico('M6 6l12 12M18 6L6 18',line),'aimore'));
 box.type='text';box.maxLength=120;box.placeholder='Message';box.setAttribute('aria-label',NAME);box.enterKeyHint='send';box.autocomplete='off';
 send.type='submit';send.setAttribute('aria-label','Send');send.innerHTML=ico('M12 19V5M6 11l6-6 6 6',line);
-bar.append(box,send);bar.onsubmit=e=>{e.preventDefault();const t=box.value.trim();if(!t||busy)return;if(C&&C.can()&&C.looks(t)){box.value='';box.blur();keyPage();const f=document.querySelector('.aikey');if(f)f.value=t;return}box.value='';box.blur();ask(t)};
+bar.append(box,send);bar.onsubmit=e=>{e.preventDefault();const t=box.value.trim();if(!t||busy)return;if(GHT.test(t)){box.value='';box.blur();window.__toast('Token goes in More',true);return}if(C&&C.can()&&C.looks(t)){box.value='';box.blur();keyPage();const f=document.querySelector('.aikey');if(f)f.value=t;return}box.value='';box.blur();ask(t)};
 sheet.append(head,card,log,now,bar);sheet.setAttribute('aria-label',NAME);fab.setAttribute('aria-label',NAME);
 const down=()=>requestAnimationFrame(()=>{log.scrollTop=log.scrollHeight});
 // the newest answer starts at the top of the view when it is longer than the view
@@ -1438,9 +1540,11 @@ function logPage(){const list=el('div','','ailogs'),on=new Set(),all=()=>{const 
   const copy=every=>{if(!queue||queue.all!==every){const l=all().filter(y=>every||on.has(y.id)).reverse(),t=about()+'\n\n'+l.map(load).filter(r=>r&&r.l.length).map(written).join('\n\n');queue={all:every,p:parts(t),i:0,ids:l.map(y=>y.id)}}
     const q=queue,n=q.p.length;S.copy(n>1?`(${q.i+1}/${n})\n${q.p[q.i]}`:q.p[0]);q.i++;window.__toast(n>1?`Copied ${q.i}/${n}`:'Copied');if(q.i>=n){mark(q.ids);queue=null;on.clear()}sure=false;paint()};
   popup('Log',[list],x=>{b={copy:btn('Copy',()=>copy(false),'primary'),all:btn('Copy all',()=>copy(true)),del:btn('Delete',()=>{if(!sure){sure=true;return paint()}const ids=[...on];dropTalks(ids);if(ids.includes(talkNow().id)){rec={id:Date.now(),l:[]};save1(TALK,rec);turns=[];clear()}on.clear();sure=false;queue=null;paint()},'danger'),x:btn('Close',x)};return [b.copy,b.all,b.del,b.x]});paint()}
-function info(){const m=model(),dl=el('dl','','aiinfo'),bad=m.state==='ready'&&(/fail|small/.test(m.engine)||stuck),put=(k,...v)=>{const d=el('dd');d.append(...v);dl.append(el('dt',k),d)};
+let syncDraw=null;function info(){syncDraw=null;const m=model(),dl=el('dl','','aiinfo'),bad=m.state==='ready'&&(/fail|small/.test(m.engine)||stuck),put=(k,...v)=>{const d=el('dd');d.append(...v);dl.append(el('dt',k),d)};
   if(C&&C.has()){const b=btn('',()=>{turnOnline(C.off());paint()},'aiswitch'),t=el('span'),paint=()=>{const on=!C.off();b.setAttribute('aria-checked',on);t.textContent=on?({key:'Key not accepted',limit:'Limit reached',offline:'No internet',place:'Not in this country'})[C.trouble()]||(C.resting()?'Limit reached':''):''};b.setAttribute('role','switch');b.setAttribute('aria-label','Online');b.append(el('i'));paint();put('Online',b,t)}
   if(m.state==='ready')put('On-Device AI',m.engine==='small'?'Not enough memory':m.engine==='fail'||stuck?'Off':gb(m.bytes));
+  // the owner's own devices: seen only where the token for Upload collection is saved
+  if(SY&&SY.has()){const word={token:'Token not accepted',access:'No access',open:'Not private',busy:'Try later',net:'No internet'},two=[],sw=(k,label)=>{const b=btn('',()=>{SY.turn(k,!SY.state()[k]);two.forEach(f=>f())},'aiswitch'),t=el('span'),draw=()=>{const s=SY.state();b.setAttribute('aria-checked',s[k]);t.textContent=s.err&&(s[k]||s.err==='open')?word[s.err]||'':s[k]?s.busy?'...':s.at?clock(s.at):'':''};b.setAttribute('role','switch');b.setAttribute('aria-label',label);b.append(el('i'));draw();two.push(draw);put(label,b,t)};sw('on','Sync');sw('log','Log upload');syncDraw=()=>two.forEach(f=>f())}
   const own=P&&P.appInfo,song=own&&P.songAccess&&!P.songAccess(),ret=own&&P.canReturn&&!P.canReturn();
   popup(NAME,dl.children.length?[dl]:[],x=>[...(C&&C.can()?[btn('Online AI',()=>{x();keyPage()},C.has()?'':'primary')]:[]),...(m.state==='none'&&S&&C&&C.has()?[btn(`On-Device AI ${gb(m.total)}`,()=>{x();S.startDownload();setTimeout(paintCard,300)})]:[]),...(bad&&m.engine!=='small'?[btn('Turn on',()=>{x();stuck=false;starts=gaveUp=0;S.wake(true);setTimeout(window.__model,300)},'primary')]:[]),
     ...(song?[btn('Play bar access',()=>{x();P.askSongAccess()}),btn('App info',()=>{x();P.appInfo()})]:[]),...(ret?[btn('Return access',()=>{x();P.askReturn()})]:[]),
@@ -1448,7 +1552,7 @@ function info(){const m=model(),dl=el('dl','','aiinfo'),bad=m.state==='ready'&&(
 
 // ---- the conversation, kept on the phone: each request with the model's reading of it and what was shown ----
 let turns=[],ctx=null,back=false,ctxOld=false;
-const keepTurns=()=>save1(CHAT,turns.slice(-30).map(({t,raw,alone,album,v,at,said,did,cond,steps,taken})=>({t,raw,alone,album,v,at,said,did,cond,steps,taken})));
+const keepTurns=()=>save1(CHAT,turns.slice(-30).map(({t,raw,alone,album,v,at,said,did,cond,steps,taken,o,ok,fixed})=>({t,raw,alone,album,v,at,said,did,cond,steps,taken,ok,fixed,...(o&&o.do?{o:{...o,like:undefined}}:{})})));
 // what was ruled out in this talk; it ends with the talk, or after some hours without a word
 const limits=()=>{const l=recall(LIMITS,null);return l&&Date.now()-l.at<8*3600000?{...TOOLS.none(),...l}:TOOLS.none()},setLimits=l=>save1(LIMITS,TOOLS.isNone(l)?null:{...l,at:Date.now()});
 // off the list shown and out of the music that waits; the song that plays goes too when it is one of them
@@ -1463,6 +1567,21 @@ function learn(next){if(!LEARN)return;const i=turns.length-(next===undefined?1:2
 function takeIn(y,next){if(next!==undefined&&(!LEARN.good(next)||A.sq(next)===A.sq(y.t)))return false;if(A.danger(y.t)||y.t.length>80||C&&C.looks(y.t))return false;const L=getLib(),N=TOOLS.names(L);let o=null;
   try{o=LEARN.lesson(y.t,y.steps||[],{lib:()=>L,song:k=>N.by.get(N.s.get(k)),album:k=>L.items.find(r=>r.id===N.a.get(k))})}catch(e){note('lesson: '+String(e&&e.message||e).slice(0,120))}
   if(o)save1(LEARNED,LEARN.add(recall(LEARNED,[]),{t:y.t,o,m:LEARN.mask(y.t,L)}));return !!o}
+// ---- put right by the owner: their first sentence goes together with what was right in the end ----
+const deedOf=(y,said)=>{if(y.steps&&y.steps.length&&LEARN){const L=getLib(),N=TOOLS.names(L);try{return LEARN.lesson(said,y.steps,{lib:()=>L,song:k=>N.by.get(N.s.get(k)),album:k=>L.items.find(r=>r.id===N.a.get(k))})}catch(e){return null}}return y.o&&y.o.do?y.o:y.did==='only talk'?{do:'talk'}:null};
+const trail=(n,upto)=>{const l=turns.slice(0,upto).slice(-n).filter(y=>y.t&&y.v),all=l.slice(-3).map(y=>y.t).join(' ');return l.map((y,i)=>({y,t:y.t,did:y.did||'',ok:y.steps&&y.steps.length?!y.steps.some(s=>s.r.some(r=>r[2]&&(r[2].done===false||r[2].total===0))):y.ok,deed:deedOf(y,i===l.length-1?all:y.t)}))};
+function keepRule(e){save1(RULES,RL.add(rules(),e));const l=recall(LEARNED,[]),k=A.sq(e.t),m=l.filter(y=>A.sq(y.t)!==k);if(m.length<l.length)save1(LEARNED,m);note('learned: '+cut(RL.line(rules().find(y=>A.sq(y.t)===k)||e),140))}
+// the message that comes next shows whether it is right now: only then something is kept
+function mend(next){if(!RL||!LEARN)return null;RL.lib=getLib;const l=trail(5,turns.length-1);if(l.length<2)return null;const e=l[l.length-1];if(e.y.fixed||RL.fixes(e.t,next)||!LEARN.good(next)&&RL.FIX.test(next))return null;let f=null;try{f=RL.find(l)}catch(x){note('rule: '+cut(x&&x.message,80))}if(!f)return null;e.y.fixed=1;
+  if(A.danger(f.t)||f.t.length>80||C&&C.looks([f.t,...f.said].join(' ')))return null;if(f.o)keepRule({t:f.t,o:f.o});return RL.FIX.test(f.said[0])?{...f,l:l.slice(l.findIndex(y=>y.t===f.t))}:null}
+// a slip that they complained about is thought over once by the online model, after the answer: one rule in words, or none
+async function reflect(f){if(!f||!C||!C.live()||C.resting()||navigator.onLine===false)return;
+  try{const r=await C.ask({system:'An app plays and sorts its owner\'s LP records by what they say in Korean. Its assistant got something wrong and was put right. Write the one rule that would have made the first try right and that holds on other days and for other songs. It is about how to understand their words or what to do then, never about what music they like, and never about one song alone. Answer only with JSON {"rule":"..."}: one Korean sentence, at most 70 characters, naming what they say and what to do then. If they only changed their mind, wanted something more, or it is not clear what was wrong, answer {"rule":""}.',messages:[{role:'user',text:f.l.map(y=>`Owner: ${y.t}\nApp: ${cut(y.did,260)}${y.y.v&&y.y.v.say?`\nAssistant: ${cut(y.y.v.say,160)}`:''}`).join('\n')+'\n(The owner had no complaint after the last one.)'}],most:1200});if(!r.ok)return;
+    let j={};try{j=JSON.parse(/\{[\s\S]*\}/.exec(r.text)[0])}catch(e){}const w=RL.fit(j.rule);if(w)keepRule({t:f.t,r:w,...(f.o?{o:f.o}:{})})}catch(e){note('rule: '+cut(e&&e.message,80))}}
+// "앞으로 실수 안 하게 기억해 줘", "앞으로 '한 곡 더'라고 하면 비슷한 노래 틀어"
+function lessonIn(text){const p=A.plain(text),q=/^(?:야\s*|그럼\s*)?(?:앞으로는?|다음부터는?|다음부턴|담부터는?|담부턴|이제부터는?|이제)\s*(?:내가\s*)?["'“‘]?(.{1,40}?)["'”’]?\s*(?:이?라고|라)\s*(?:말)?하면\s*(.{2,60})$/.exec(text.trim());if(q)return {do:'lesson',said:q[1].trim(),then:q[2].trim(),mood:[]};
+  if(/(?:앞으로|다음부터|다음부턴|담부터|담부턴|다시는|이제)\S*\s.*(?:실수|틀리|헷갈|까먹|잘못)|(?:실수|틀린\s*거|잘못한\s*거|방금\s*거|고쳐\s*준\s*거).*(?:기억해|기억하|배워|배우|익혀)|(?:기억해|배워)\S*\s*(?:둬|놔|줘)?.*실수/.test(p))return {do:'lesson',mood:[]};
+  if(/(?:뭐|뭘|무엇|어떤\s*(?:거|걸|규칙))\S*\s*(?:배웠|배운)|배운\s*(?:거|게|것|규칙)\S*\s*(?:뭐|있|보여|알려|말해)/.test(p))return {do:'rules',mood:[]};return null}
 function restore(){if(back)return;back=true;turns=recall(CHAT,[]).filter(x=>x&&x.t);const wait=turns.length&&!turns[turns.length-1].v?turns.pop():null;
   if(turns.length){getLib();ctxOld=true;for(const x of turns)draw(x);down()}
   // talks from before this version, once
@@ -1555,7 +1674,12 @@ let focus=null,focusOf=null,lastPl='',oldName=null;
 let person='';const HIM=/(?:그|이|저)\s?(?:사람|가수|분|밴드|그룹|아티스트)|(?:this|that) (?:singer|artist|band)/i;
 const heardIn=(t,L)=>{const q=A.check({do:'find'},t,L,null),l=q.artists.slice(0,2).map(a=>`singer ${a.name}`);if(!l.length&&HIM.test(t)){const n=person||(focus&&(focus.song?focus.song.artist:focus.r.artist));if(n)l.push(`"${HIM.exec(t)[0]}" = singer ${n}`)}return l.join(', ')};
 const stateLine=t=>[focus&&`last spoken of ${focus.song?songLine(focus.song)+', ':''}album "${focus.r.album}" by ${focus.r.artist}`,nowPlaying()&&(np.playing?'playing ':'paused ')+nowPlaying(),window.plNames().length&&(/플리|플레이|목록|리스트|저장|이름|지워|추가|넣|playlist/i.test(t)||plFind(t))&&'playlists '+window.plNames().slice(0,8).map(p=>'"'+p.name+'"').join(', ')].filter(Boolean).join('; ');
-const facts=()=>recall(FACTS,[]);
+const facts=()=>recall(FACTS,[]),rules=()=>recall(RULES,[]);
+// everything that is remembered, as it is told: what they like, and what they put right
+const known=()=>[...facts(),...(RL?rules().map(e=>({fact:RL.line(e),at:e.at,rule:e.t})):[])];
+const dropKnown=l=>{const f=facts(),r=rules(),all=known(),out=new Set(all.filter(y=>l.includes(y.fact)&&y.rule!==undefined).map(y=>y.rule));save1(FACTS,f.filter(y=>!l.includes(y.fact)));if(out.size)save1(RULES,r.filter(y=>!out.has(y.t)));return ()=>{save1(FACTS,f);if(out.size)save1(RULES,r)}};
+// how often a song was started, on this device and on the owner's others
+const plays=()=>{const p={...read(PLAYS,{})};if(SY)for(const o of SY.others())for(const k in o)p[k]=(p[k]||0)+(+o[k]||0);return p};
 // "온라인 꺼줘": the switch by word, done here, so that not even this is sent
 const swIn=t=>{const p=A.plain(t),m=/^(?:이제\s*|그냥\s*|좀\s*)?(?:온\s?라인|on-?\s?line)\s*(?:AI|에이아이|모드)?\s*(?:은|는|을|를|좀)?\s*(꺼|끄|켜|켤|off|on)\S*(?:\s*(?:줘|줄래|봐|놔|둬|버려)\S*)?$/i.exec(p);return m?/꺼|끄|off/i.test(m[1])?'off':'on':''};
 const tell=(a,b)=>casual()?b:a;
@@ -1572,7 +1696,7 @@ const nameless=(t,said)=>{const L=getLib(),told=A.sq(facts().map(f=>f.fact).join
 const logOut=t=>{const p=A.plain(t);return /(?:대화|채팅|톡)\s*(?:한\s*(?:거|것)|기록|내역|내용|로그)|(?:^|\s)로그(?:\s|를|는|도|$)|\blogs?\b/i.test(p)&&/지워|지우|삭제|없애|delete|clear/i.test(p)&&!/지우지|지워지|삭제하지|없애지|말고|왜|어떻게|\?|수\s*있/.test(p+t)};
 // what is remembered, asked for or dropped by word; the model is not needed to find out which
 let memList=[];
-function memIn(text,x){const p=A.plain(text),l=facts().map(f=>f.fact),last=turns[turns.length-2],asked=last&&/^ask which one to forget/.test(last.did||''),n=A.ordinal(p)||(asked&&/^\d{1,2}$/.test(p)?+p:0);
+function memIn(text,x){const p=A.plain(text),l=known().map(f=>f.fact),last=turns[turns.length-2],asked=last&&/^ask which one to forget/.test(last.did||''),n=A.ordinal(p)||(asked&&/^\d{1,2}$/.test(p)?+p:0);
   const drop=/잊어\s*(?:줘|주|라|버려|도|$)|까먹어|(?:기억|취향).*(?:지워|지우|삭제|없애|빼\s*(?:줘|라)|하지\s*마)|(?:기억하지)\s*(?:마|말)|(?:그거|그건|이거|이건|번째?\S*)\s*(?:지워|삭제)/.test(p)&&!/틀|들려|재생|플리|플레이\s*리스트|앨범|목록|곡/.test(p);
   const plainDrop=/잊|기억|취향|까먹/.test(p),spoken=last&&/^told what is remembered/.test(last.did||'');
   if(!drop&&!(asked&&(n||p.length<14&&!/^(?:아니|아냐|됐|취소|관둬)/.test(p)))||drop&&!plainDrop&&!spoken&&!asked){
@@ -1586,7 +1710,7 @@ function memIn(text,x){const p=A.plain(text),l=facts().map(f=>f.fact),last=turns
   const w=p.replace(/잊어\S*|까먹어\S*|기억\S*|취향\S*|지워\S*|삭제\S*|없애\S*|빼\s*줘\S*/g,' ').split(/\s+/).map(y=>A.sq(y).replace(/(?:이라고|라고|이라는|라는|한다고|다고|한다는|다는|은|는|을|를|이|가|도|건|거|것|꺼)$/,'')).filter(y=>y.length>1&&!/^(?:그거|그건|그걸|이거|이건|이걸|저거|그런|내가|나는|이제|그냥|노래|아까|방금|해줘|해둔|하는|했던|말한|제발|좋아|좋아하|좋아해|좋아한|싫어|싫어하|싫어해|싫어한|안좋아하|말하|마)$/.test(y)),fit=f=>w.filter(y=>A.sq(f).includes(y.length>2?y.slice(0,Math.max(2,y.length-1)):y)).length;
   if(w.length){const v=l.map(f=>[f,fit(f)]),top=Math.max(...v.map(y=>y[1]));if(!top)return {do:'forget',none:1,mood:[]};const h=v.filter(y=>y[1]===top).map(y=>y[0]);if(h.length===1)return F(h);const no=/싫|안\s*좋|별로/.test(p),z=h.filter(f=>/싫|안\s*좋|별로/.test(f)===no);return z.length===1?F(z):{do:'forget',ask:h,mood:[]}}
   // "그건 잊어줘": the one just kept, or the only one
-  const fresh=facts().filter(f=>last&&f.at>=(last.at||0));if(fresh.length===1)return F([fresh[0].fact]);if(of.length===1)return F(of);
+  const fresh=known().filter(f=>last&&f.at>=(last.at||0));if(fresh.length===1)return F([fresh[0].fact]);if(of.length===1)return F(of);
   return {do:'forget',ask:of.length?of:l,mood:[]}}
 // what needs no guessing: the song that really plays now, and a song called by its name and asked to be played
 const DESC=/(?:틀(?:었|은|어\s?(?:진|져|놓은|놨|둔))|재생\s?(?:되|중|하고\s?있|했|한(?=\s))|플레이\s?(?:되|중|하고\s?있|했|한(?=\s))|들었|들은)\S*/g;
@@ -1622,7 +1746,7 @@ function sureIn(text,L){const p=A.plain(text),last=turns[turns.length-2],lo=last
 const SAFE=A.quick;   // only its first entry, the line for someone in danger, is used here
 async function ask(text){
   if(busy)return;restore();busy=true;send.disabled=true;const x={t:text,at:Date.now()};if(ctxOld){ctx=ctxAt(turns.length-1);ctxOld=false}
-  turns.push(x);if(!said(talkNow()))seedTalk();else if(sizeOf(talkNow())>LONG)closeTalk();jot('me',text);learn(text);manner(text);if(turns.length>30){turns.shift();log.firstChild&&log.firstChild.remove()}drawBox();draw(x);keepTurns();motion();down();
+  turns.push(x);if(!said(talkNow()))seedTalk();else if(sizeOf(talkNow())>LONG)closeTalk();jot('me',text);learn(text);const fix=mend(text);manner(text);if(turns.length>30){turns.shift();log.firstChild&&log.firstChild.remove()}drawBox();draw(x);keepTurns();motion();down();
   const t0=performance.now(),end=watchFrames(),m=model(),on=S&&m.state==='ready'&&!/small|fail/.test(m.engine);let go=null,how='';
   try{
     const danger=A.danger(text),sw=!danger&&C&&C.has()?swIn(text):'',lo=!danger&&!sw&&logOut(text);if(!danger)setLimits(TOOLS.limitsFrom(text,limits()));
@@ -1636,7 +1760,7 @@ async function ask(text){
     if(!(net&&net.done)&&!danger){note(`they: ${text}`);if(x.did)note(`  did ${cut(x.did,180)}`);note(`AI: ${x.v&&(x.v.say||x.v.talk)||''}`)}
     note(`asked: ${Math.round(performance.now()-t0)}ms in all, ${how||'words only'}, ${end()}`);
   }catch(e){end();x.v={say:'지금은 답을 만들지 못했어요. 한 번만 다시 보내 주세요.'};window.__err=e;note('page: '+String(e&&e.message||e).slice(0,160))}
-  jot('ai',[x.v&&x.v.hi,x.v&&(x.v.say||x.v.talk)].filter(Boolean).join(' ')+(x.v&&x.v.songs&&x.v.songs.length?` [${x.v.songs.length} songs on the screen]`:''));keepTalk(true);busy=false;doing='';send.disabled=false;draw(x);keepTurns();paintCard();paintNow();toAnswer(x.box);if(go)setTimeout(go,300)}
+  jot('ai',[x.v&&x.v.hi,x.v&&(x.v.say||x.v.talk)].filter(Boolean).join(' ')+(x.v&&x.v.songs&&x.v.songs.length?` [${x.v.songs.length} songs on the screen]`:''));keepTalk(true);busy=false;doing='';if(fix)setTimeout(()=>reflect(fix),1200);send.disabled=false;draw(x);keepTurns();paintCard();paintNow();toAnswer(x.box);if(go)setTimeout(go,300)}
 
 // a new record in the collection, with its songs; the app then looks up credits and song genres by itself, as for any new album
 async function addRecord(r){const had=new Set(items.map(y=>y.id)),d={artist:r.artist,album:r.album,year:r.year||'',genre:r.genre||'',tracks:r.tracks||'',spotify:'',memo:'',created:Date.now()};if(r.cover)d.cover=r.cover;if(r.discogs)d.discogs=r.discogs;if(r.mbid)d.mbid=r.mbid;if(Object.keys(r.times||{}).length)d.times=r.times;
@@ -1646,7 +1770,7 @@ async function addRecord(r){const had=new Set(items.map(y=>y.id)),d={artist:r.ar
 const kept={asked:{},offer:null,get undo(){return undo},set undo(u){undo=u}};let turnNo=0;
 const inList=y=>getLib().songs.find(z=>z.r===y.r&&z.i===y.idx);
 const env={get h(){return HELP},kept,
-  get turn(){return turnNo},lib:()=>getLib(),plays:()=>read(PLAYS,{}),heard:()=>read(HEARD,[]).map(y=>[songOf(y[0]),y[1]]).filter(y=>y[0]),facts:()=>facts(),saveFacts:l=>save1(FACTS,l),
+  get turn(){return turnNo},lib:()=>getLib(),plays:()=>plays(),rules:()=>rules(),saveRules:l=>save1(RULES,l),known:()=>known(),dropKnown:l=>dropKnown(l),heard:()=>read(HEARD,[]).map(y=>[songOf(y[0]),y[1]]).filter(y=>y[0]),facts:()=>facts(),saveFacts:l=>save1(FACTS,l),
   fresh:null,shown(){if(this.fresh)return this.fresh;const y=lastList();return y?songsOf(y):[]},seen:()=>new Set(turns.slice(-12).flatMap(y=>(y.v&&y.v.songs||[]).map(s=>s[0]))),mix:l=>mix(l),linked:s=>!!linkOf(s.r,titleOf(s)),
   playlists:()=>window.plNames(),plSongs:id=>window.plSongs(id).map(inList).filter(Boolean),plMake:(n,l)=>lastPl=window.plMake(n,entries(l)).id,plDrop:id=>window.plDrop(id),
   plName:(id,n)=>{window.plEdit(id,p=>{p.name=n});for(const y of turns)if(y.v&&y.v.prop&&y.v.prop.id===id)y.v.prop.name=n},plSet:(id,l)=>window.plEdit(id,p=>{p.songs=entries(l)}),
@@ -1669,9 +1793,15 @@ const env={get h(){return HELP},kept,
   find:async(a,t)=>{const w=artistsOf(a,getLib())[0];return FIND.search(w?w.name:a,t,a)},release:c=>FIND.release(c),
   addRecord:async r=>{const id=await addRecord(r);lib=null;return id},dropRecord:async id=>{const all=JSON.parse(JSON.stringify(items));await db.doc('records/'+id).delete();lib=null;return async()=>{await window.__replace(all);lib=null}},
   oops:e=>{note('tool: '+String(e&&e.message||e).slice(0,160));window.__err=e}};
+if(window.LPSYNC&&RL){SY=window.LPSYNC.make({recall,save:save1,note,paint:()=>{syncDraw&&syncDraw()},plays:()=>read(PLAYS,{}),
+    mine:()=>({rules:rules(),facts:facts(),lessons:recall(LEARNED,[]).map(e=>e.at?e:{...e,at:1})}),
+    take:(m,n)=>{if(!n)return;const put=(k,v)=>{if(S&&S.keep)S.keep(k,JSON.stringify(v));else write(k,v)};put(RULES,m.rules);put(FACTS,m.facts);put(LEARNED,m.lessons)},
+    talks:()=>{const r=talkNow();return [...recall(TALKS,[]).map(y=>({id:y.id,at:y.at,n:'k'+y.n})),...(said(r)?[{id:r.id,at:r.l[0][1],n:'n'+r.l.length}]:[])]},
+    text:id=>{const r=id===talkNow().id?talkNow():recall(TALK+'-'+id,null);return r&&r.l&&r.l.length?about()+'\n\n'+written(r)+'\n':''}});
+  setTimeout(()=>SY.now(),6000);let was=Date.now();document.addEventListener('visibilitychange',()=>{const s=SY.state();if(!s.on&&!s.log)return;if(document.hidden||Date.now()-was>120000){was=Date.now();SY.now()}})}
 // what does not change from message to message stands first, so that the maker can keep it ready
 const systemText=e=>{const L=e.lib(),by={};for(const r of L.items)(by[r.artist]=by[r.artist]||[]).push(r);const T=A.taste(L,e.plays());
-  return `${B.ONLINE}\n\nThe owner's ${L.items.length} albums (${L.songs.length} songs), singer: album year\n${Object.keys(by).sort().map(a=>`${a}: ${by[a].sort((p,q)=>String(p.year).localeCompare(String(q.year))).map(r=>`${r.album} ${r.year||''}`.trim()).join('; ')}`).join('\n')}\n\nTheir taste, counted from the records${T.played?' and from what they played':''}: ${T.genres.map(y=>y[0]).join(', ')}; most from the ${T.decades.map(y=>y[0]).join(' and ')}.`};
+  return `${B.ONLINE}\n\nThe owner's ${L.items.length} albums (${L.songs.length} songs), singer: album year\n${Object.keys(by).sort().map(a=>`${a}: ${by[a].sort((p,q)=>String(p.year).localeCompare(String(q.year))).map(r=>`${r.album} ${r.year||''}`.trim()).join('; ')}`).join('\n')}\n\nTheir taste, counted from the records${T.played?' and from what they played':''}: ${T.genres.map(y=>y[0]).join(', ')}; most from the ${T.decades.map(y=>y[0]).join(' and ')}.${RL&&rules().length?`\n\nWhat they put right before, learned from their own corrections. Follow these before your own reading; the later one wins:\n${RL.text(rules())}`:''}`};
 const about1=(s,t)=>{if(!s)return '';const by=k=>[...new Set([...s.own,...s.alb].filter(c=>k.test(c[1])).map(c=>c[0]))].slice(0,4).join(', '),w=by(/^작곡/),l=by(/^작사/),p=by(/^프로듀서/);return ` (${t.row(s)}; album ${s.r.album}${s.side?`, side ${s.side}`:''}${w?`; music by ${w}`:''}${l?`; words by ${l}`:''}${p?`; produced by ${p}`:''}${w||l?'':'; writer not in the records'})`};
 const stateText=(e,x)=>{const l=e.shown(),t=TOOLS.make(e),n=e.now(),f=e.facts(),d=new Date();
   return ['[from the app, not from the owner]',`Now: ${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getDay()]} ${d.toLocaleDateString('sv')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`,n?`${n.playing?'Playing':'Paused'}: ${n.song}${about1(e.playingSong&&e.playingSong(),t)}`:'No song of this app is playing.',
@@ -1729,11 +1859,15 @@ async function feel(){if(feeling||busy||!C||!C.live()||C.resting()||navigator.on
 
 // "너무 발라드는 아니고", "시끄럽지는 않은데": what they do not want, in the words that are read as such
 const plainer=t=>t.replace(/(?:너무\s*)?([가-힣A-Za-z&]{2,14}?)(?:는|은|도)?\s*아니(?:고|면서|었으면|게)(?=\s|[.,…]|$)/g,(m,w)=>/^(?:그게|이게|그건|이건|그거|이거|내가|제가|그런|이런|그|이|게)$/.test(w)?m:w+' 빼고').replace(/(?:너무\s*)?(시끄럽|느리|처지|슬프|우울하|어둡|무겁|빠르|신나)지(?:는|도|만)?\s*(?:않|안)(?:은데|고|은|게|았으면|으면)?(?:\s*(?:거|걸|것|곡|노래)\S*)?/g,(m,w)=>({시끄럽:'시끄러운',느리:'느린',처지:'처지는',슬프:'슬픈',우울하:'우울한',어둡:'어두운',무겁:'무거운',빠르:'빠른',신나:'신나는'})[w]+' 노래 빼고');
+// the examples for a sentence: what they put right goes before what merely went well
+function taughtFor(text,L){const own=RL?rules():[],a=LEARN.near(own.filter(e=>e.o).map(e=>({t:e.t,o:e.o})),text,L,3).map(e=>({...e,v:Math.min(1,e.v+.05),own:1})),k=new Set(own.map(e=>A.sq(e.t))),b=LEARN.near(recall(LEARNED,[]).filter(e=>!k.has(A.sq(e.t))),text,L,4),l=[...a,...b].sort((x,y)=>y.v-x.v||(y.own||0)-(x.own||0)).slice(0,4);
+  l.words=own.filter(e=>e.r&&(A.sq(e.t)===A.sq(text)||A.sq(text).includes(A.sq(e.t))||LEARN.like(LEARN.mask(e.t,L),LEARN.mask(text,L))>=.45)).slice(-2).map(e=>e.r).join(' / ');return l}
 async function think(x,text){
+  {const e=RL&&!pending&&rules().find(e=>e.th&&A.sq(e.t)===A.sq(text));if(e){note('as they taught: '+cut(e.th,60));text=e.th}}
   text=plainer(text);const was=focus,L=getLib(),old=story(),lm=[],call=async(u,sys,o)=>{const r=await askModel(u,sys,o);if(r&&r.ok){lm.push(r.ms);return r.text}return null};
   // what was right before for sentences like this one; the very same sentence needs no thinking
-  const near=LEARN&&!pending?LEARN.near(recall(LEARNED,[]),text,L,4):[],mem=pending?null:memIn(text,x)||sureIn(text,L),same=mem?null:near.find(e=>A.sq(e.t)===A.sq(text)&&e.o.do!=='talk');if(near.length)note(`examples: ${near.map(e=>cut(e.t,24)+' '+e.v.toFixed(2)).join(' | ')}`);
-  const raw=mem?JSON.stringify(mem):same?JSON.stringify(same.o):await call(B.decideText(old,stateLine(text),heardIn(text,L),text,pending&&(pending.kind==='pick'?'a pick':'yes or no'),LEARN?LEARN.show(near):''),B.DECIDE);if(raw===null)return null;
+  const near=LEARN&&!pending?taughtFor(text,L):[],mem=pending?null:lessonIn(text)||memIn(text,x)||sureIn(text,L),same=mem?null:near.find(e=>A.sq(e.t)===A.sq(text)&&e.o.do!=='talk');if(near.length)note(`examples: ${near.map(e=>cut(e.t,24)+' '+e.v.toFixed(2)).join(' | ')}`);
+  const raw=mem?JSON.stringify(mem):same?JSON.stringify(same.o):await call(B.decideText(old,stateLine(text),heardIn(text,L),text,pending&&(pending.kind==='pick'?'a pick':'yes or no'),LEARN?LEARN.show(near.filter(e=>e.o))+(near.words?`They taught: ${near.words}\n`:''):''),B.DECIDE);if(raw===null)return null;
   let o=mem||repair(LEARN&&near.length&&!same?LEARN.lean(B.parse(raw)||{do:'talk'},near[0]):B.parse(raw)||{do:'talk'},text,L);x.o=o;note(`decided${same?' by an example':''}: ${cut(JSON.stringify(o,(k,v)=>k==='like'?undefined:v),220)}`);
   // music starts only when the words ask for it; a title in Latin letters that is not theirs is never answered with songs by mood
   if(!mem&&o.do==='info'&&o.number&&!A.ordinal(A.plain(text)))delete o.number;   // a number nobody said
@@ -1742,7 +1876,7 @@ async function think(x,text){
   let r;try{r=await run(o,x,text,L)}catch(e){note('run: '+String(e&&e.message||e).slice(0,160));window.__err=e;r={did:'something went wrong in the app; nothing was done',ok:false}}
   if(r.ok&&/^(?:play|find)$/.test(o.do)&&/started/.test(r.did)&&/(?:틀|재생)\S*\s+.*(?:앱|어플|창|팝업)\S*\s*(?:닫|꺼|끄|종료)/.test(text)){const g=r.go,app=/앱|어플/.test(text);r.go=()=>{g&&g();setTimeout(()=>{if(!app)return shut();window.__leave&&window.__leave();P&&P.quit?P.quit():S&&S.quit()},1800)};r.did+=app?'; the app closes right after':'; this window closes right after'}
   if(r.now)r.now();if(r.focus)focus=r.focus;if(focus!==was){focusOf=x;person=focus.song?focus.song.artist:focus.r.artist}{const w=A.check({do:'find'},text,L,null).artists[0];if(w)person=w.name}
-  const did=x.did=r.did,known=facts().map(f=>f.fact).slice(-8).join('; ');
+  x.ok=r.ok!==false;const did=x.did=r.did,known=facts().map(f=>f.fact).slice(-8).join('; ');
   // its own words for what happened; looked over once, and asked for once more when something in them cannot stand
   let say='',why='';if(r.mute){x.v={...(r.v||{}),say:r.plain};return {go:r.go,how:o.do+' in '+Math.round(lm[0]||0)+'ms'}}   // the chat goes away with it, or the words are the app's own
   for(let k=0;k<2;k++){
@@ -1922,8 +2056,8 @@ const RUN={
     let songs,total;
     const inside=refine&&(!q.sort||q.sort==='chart')&&/그\s?중|이\s?중|거기서|여기서|저기서/.test(text);
     if(strip){const out=s=>q.no.artists.some(a=>a.songs.includes(s))||q.no.genres.some(g=>s.names.includes(g))||q.no.people.some(p=>p.rows.has(s))||q.no.songs.includes(s)||q.no.decades.includes(s.era)||q.no.moods.some(m=>(s.moods[m]||0)>=.5)||!keep(s);songs=songsOf(prev).filter(s=>!out(s));total=songs.length}
-    else{const p=A.pick(q,L,{keep,seed:++seed,last:prev&&(o.other||pc&&JSON.stringify(pc)===JSON.stringify(c))?songsOf(prev):null,plays:read(PLAYS,{})});songs=p.songs;total=p.total;if(inside){const had=new Set(songsOf(prev)),n=A.pick({...q,count:q.sort?999:60},L,{keep,seed,plays:{}}).songs.filter(s=>had.has(s));if(n.length)songs=q.count?n.slice(0,q.count):n}if((o.other)&&prev){const had=new Set(songsOf(prev)),n=songs.filter(s=>!had.has(s));if(n.length>2)songs=n;else songs=mix(songs)}x.role=p.roleOf}
-    if(strip&&songs.length<4&&(songsOf(prev).length>songs.length)){const more=A.pick(q,L,{keep,seed:++seed,plays:read(PLAYS,{})}).songs.filter(s=>!songs.includes(s));songs=[...songs,...more].slice(0,12);total=songs.length}
+    else{const p=A.pick(q,L,{keep,seed:++seed,last:prev&&(o.other||pc&&JSON.stringify(pc)===JSON.stringify(c))?songsOf(prev):null,plays:plays()});songs=p.songs;total=p.total;if(inside){const had=new Set(songsOf(prev)),n=A.pick({...q,count:q.sort?999:60},L,{keep,seed,plays:{}}).songs.filter(s=>had.has(s));if(n.length)songs=q.count?n.slice(0,q.count):n}if((o.other)&&prev){const had=new Set(songsOf(prev)),n=songs.filter(s=>!had.has(s));if(n.length>2)songs=n;else songs=mix(songs)}x.role=p.roleOf}
+    if(strip&&songs.length<4&&(songsOf(prev).length>songs.length)){const more=A.pick(q,L,{keep,seed:++seed,plays:plays()}).songs.filter(s=>!songs.includes(s));songs=[...songs,...more].slice(0,12);total=songs.length}
     const voice=/여자|여성|여가수|female|woman/i.test(text)&&!/여자\s?친구/.test(text)?1:/남자|남성|남가수|\bmale\b/i.test(text)&&!/남자\s?친구/.test(text)?2:0;if(voice&&!q.artists.length&&!q.person){const F=window.LPWOMEN,big=A.pick({...q,count:400},L,{keep,seed:++seed,plays:{}}).songs.filter(s=>voice===1?F.test(s.artist):!F.test(s.artist)&&!/instrumental/i.test(s.names.join())),m={};songs=big.filter(s=>(m[s.artist]=(m[s.artist]||0)+1)<4).slice(0,q.count||12);c.voice=voice===1?'women':'men'}
     if(q.taste&&!voice&&!given.length&&!strip&&!inside){const own=liked(L,q,4).filter(s=>keep(s)&&(!prev||!o.other||!songsOf(prev).includes(s))),n=q.count||12;if(own.length)songs=uniq([...own.slice(0,Math.ceil(n/2)),...songs]).slice(0,n)}
     if(o.like){const t=TOOLS.make(env).similar(o.like,q.count||12);songs=t.length?t:songs.filter(s=>s!==o.like);x.like=1}
@@ -2048,12 +2182,17 @@ const RUN={
     const r=l[0];pending={kind:'yn',word:/지워|지우|삭제|없애|빼|remove|delete/i,yes:async()=>{const all=JSON.parse(JSON.stringify(items));await db.doc('records/'+r.id).delete();lib=null;undo={what:`the album ${albLine(r)} is back in the collection`,run:()=>window.__replace(all)};return {ok:true,did:`removed ${albLine(r)} from the collection in this trial app; it can still be taken back`,plain:'뺐어요.'}}};
     return {ok:false,v:{albums:[r.id]},did:`ask once whether to take ${albLine(r)} out of the collection. It is not removed yet`,plain:'정말 뺄까요?'}},
   remember(o){const f=cut(String(o.fact||'').replace(/\s+/g,' ').trim(),60);if(!f)return RUN.talk(o);const l=facts().filter(y=>A.sq(y.fact)!==A.sq(f));save1(FACTS,[...l,{fact:f,at:Date.now()}].slice(-40));undo={what:`no longer kept in mind: ${f}`,run:()=>save1(FACTS,facts().filter(y=>y.fact!==f))};return {ok:true,did:`kept in mind for later picks: ${f}`,plain:'기억해 둘게요.'}},
+  // what they put right, kept when they ask for it; it says so only when it is kept
+  async lesson(o,x,text,L){RL.lib=getLib;const no=w=>({ok:false,mute:true,did:'nothing was learned: '+w,plain:tell('어떤 말을 어떻게 알아들으면 되는지 한 번만 말해 주세요.','어떤 말을 어떻게 알아들으면 되는지 한 번만 말해 줘.')}),done=t=>{const k=A.sq(t),e=rules().find(y=>A.sq(y.t)===k),l=rules();undo={what:'that rule is not kept',run:()=>save1(RULES,l.filter(y=>A.sq(y.t)!==k))};return {ok:true,mute:true,did:'learned: '+RL.line(e),plain:e.th?tell(`이제 ${RL.line(e)}로 알아들을게요.`,`이제 ${RL.line(e)}로 알아들을게.`):tell('기억했어요. ','기억했어. ')+RL.line(e)}};
+if(o.said){const r=RL.fit(`"${o.said}"라고 하면 "${o.then.replace(/[.!\s]+$/,'')}"`);if(!r||A.sq(o.said)===A.sq(o.then))return no('not clear');keepRule({t:o.said,th:o.then,r,o:undefined});return done(o.said)}
+    const l=trail(6,turns.length-1);let f=null;for(let n=l.length;n>1&&!f;n--)f=RL.find(l.slice(0,n));if(f&&f.o){f.last.y.fixed=1;keepRule({t:f.t,o:f.o});return done(f.t)}const last=rules().slice(-1)[0];if(last&&Date.now()-last.at<9e5)return done(last.t);return no('it is not clear what was wrong and what was right')},
+  rules(){const l=known().filter(y=>y.rule!==undefined);memList=l.map(y=>y.fact);return {ok:true,mute:true,did:`told what is remembered: ${memList.join('; ')||'no rules yet'}`,plain:l.length?tell('고쳐 주신 말에서 이렇게 배웠어요.','고쳐 준 말에서 이렇게 배웠어.')+'\n'+memList.map((f,i)=>l.length>1?`${i+1}. ${f}`:f).join('\n'):tell('고쳐 주신 말에서 배운 건 아직 없어요.','고쳐 준 말에서 배운 건 아직 없어.')}},
   // told as it is kept, and dropped only when it is clear which one is meant
-  memory(){const l=facts();if(!l.length){const t=RUN.taste({},null,'',getLib());return {ok:true,mute:true,did:'told that nothing is remembered yet',plain:tell('따로 기억해 둔 건 아직 없어요. LP로 보면 ','따로 기억해 둔 건 아직 없어. LP로 보면 ')+t.plain.replace(/요\.$/,casual()?'.':'요.')}}memList=l.map(y=>y.fact);return {ok:true,mute:true,did:`told what is remembered: ${memList.join('; ')}`,plain:tell('이렇게 기억하고 있어요.','이렇게 기억하고 있어.')+'\n'+memList.map((f,i)=>l.length>1?`${i+1}. ${f}`:f).join('\n')}},
-  forget(o,x,text){const l=facts();if(o.none)return {ok:false,mute:true,did:'nothing like this is remembered',plain:l.length?tell('그런 건 기억해 둔 게 없어요.','그런 건 기억해 둔 게 없어.'):tell('기억해 둔 게 없어요.','기억해 둔 게 없어.')};if(o.ask){memList=o.ask;return {ok:false,mute:true,did:`ask which one to forget: ${memList.join('; ')}`,plain:tell('어떤 걸 잊을까요?','어떤 걸 잊을까?')+'\n'+memList.map((f,i)=>`${i+1}. ${f}`).join('\n')}}
-    if(o.facts){save1(FACTS,l.filter(y=>!o.facts.includes(y.fact)));memList=[];undo={what:'what was forgotten',run:()=>save1(FACTS,l)};return {ok:true,mute:true,did:`forgot: ${o.facts.join('; ')}`,plain:o.facts.length>1&&o.facts.length===l.length?tell('기억해 둔 걸 다 잊었어요.','기억해 둔 거 다 잊었어.'):tell(`'${o.facts.join("', '")}', 이건 잊었어요.`,`'${o.facts.join("', '")}', 이건 잊었어.`)}}if(!l.length)return {ok:false,did:'nothing is remembered, so there was nothing to forget',plain:'기억해 둔 게 없어요.'};const w=A.sq(o.fact||'');let g=/다|전부|모두/.test(text)&&!w?l:l.filter(y=>w&&(A.sq(y.fact).includes(w.slice(0,4))||w.includes(A.sq(y.fact).slice(0,4))));if(!g.length)g=[l[l.length-1]];save1(FACTS,l.filter(y=>!g.includes(y)));undo={what:'what was forgotten',run:()=>save1(FACTS,l)};return {ok:true,did:`forgot: ${g.map(y=>y.fact).join('; ')}`,plain:'잊을게요.'}},
+  memory(){const l=known();if(!l.length){const t=RUN.taste({},null,'',getLib());return {ok:true,mute:true,did:'told that nothing is remembered yet',plain:tell('따로 기억해 둔 건 아직 없어요. LP로 보면 ','따로 기억해 둔 건 아직 없어. LP로 보면 ')+t.plain.replace(/요\.$/,casual()?'.':'요.')}}memList=l.map(y=>y.fact);return {ok:true,mute:true,did:`told what is remembered: ${memList.join('; ')}`,plain:tell('이렇게 기억하고 있어요.','이렇게 기억하고 있어.')+'\n'+memList.map((f,i)=>l.length>1?`${i+1}. ${f}`:f).join('\n')}},
+  forget(o,x,text){const l=known();if(o.none)return {ok:false,mute:true,did:'nothing like this is remembered',plain:l.length?tell('그런 건 기억해 둔 게 없어요.','그런 건 기억해 둔 게 없어.'):tell('기억해 둔 게 없어요.','기억해 둔 게 없어.')};if(o.ask){memList=o.ask;return {ok:false,mute:true,did:`ask which one to forget: ${memList.join('; ')}`,plain:tell('어떤 걸 잊을까요?','어떤 걸 잊을까?')+'\n'+memList.map((f,i)=>`${i+1}. ${f}`).join('\n')}}
+    if(o.facts){const back=dropKnown(o.facts);memList=[];undo={what:'what was forgotten',run:back};return {ok:true,mute:true,did:`forgot: ${o.facts.join('; ')}`,plain:o.facts.length>1&&o.facts.length===l.length?tell('기억해 둔 걸 다 잊었어요.','기억해 둔 거 다 잊었어.'):tell(`'${o.facts.join("', '")}', 이건 잊었어요.`,`'${o.facts.join("', '")}', 이건 잊었어.`)}}if(!l.length)return {ok:false,did:'nothing is remembered, so there was nothing to forget',plain:'기억해 둔 게 없어요.'};const w=A.sq(o.fact||'');let g=/다|전부|모두/.test(text)&&!w?l:l.filter(y=>w&&(A.sq(y.fact).includes(w.slice(0,4))||w.includes(A.sq(y.fact).slice(0,4))));if(!g.length)g=[l[l.length-1]];const back=dropKnown(g.map(y=>y.fact));undo={what:'what was forgotten',run:back};return {ok:true,did:`forgot: ${g.map(y=>y.fact).join('; ')}`,plain:'잊을게요.'}},
   count(o,x,text,L){const q=want({mood:[]},text,L);q.taste=false;q.moods=[];const n=A.pick({...q,count:9999},L,{seed:1,plays:{}}).total,w=[...q.decades,...q.genres,...(q.korean===null?[]:[q.korean?'Korean songs (가요)':'foreign songs (팝송)'])].join(', ');return {ok:true,did:`the collection has ${n} songs of: ${w}`,plain:`${n}곡 있어요.`}},
-  taste(o,x,text,L){const T=A.taste(L,read(PLAYS,{}));const top=Object.entries(T.own).sort((a,b)=>b[1]-a[1]).slice(0,4).map(y=>`${y[0]} ${y[1]}`).join(', ');return {ok:true,did:`the owner's taste, from their ${L.items.length} albums${T.played?` and ${T.played} songs played here`:''}: most genres ${T.genres.slice(0,4).map(y=>y[0]).join(', ')}; most decades ${T.decades.slice(0,3).map(y=>A.DK(y[0])).join(', ')}; most albums by ${top}. They told: ${facts().map(f=>f.fact).join('; ')||'nothing yet'}`,plain:`${T.genres.slice(0,3).map(y=>y[0]).join(', ')} 쪽이 많아요.`}},
+  taste(o,x,text,L){const T=A.taste(L,plays());const top=Object.entries(T.own).sort((a,b)=>b[1]-a[1]).slice(0,4).map(y=>`${y[0]} ${y[1]}`).join(', ');return {ok:true,did:`the owner's taste, from their ${L.items.length} albums${T.played?` and ${T.played} songs played here`:''}: most genres ${T.genres.slice(0,4).map(y=>y[0]).join(', ')}; most decades ${T.decades.slice(0,3).map(y=>A.DK(y[0])).join(', ')}; most albums by ${top}. They told: ${facts().map(f=>f.fact).join('; ')||'nothing yet'}`,plain:`${T.genres.slice(0,3).map(y=>y[0]).join(', ')} 쪽이 많아요.`}},
   heard(o,x,text,L){const day=t=>{const d=new Date(t);return d.getFullYear()*400+d.getMonth()*32+d.getDate()},now=new Date(),back=/그저께|그제/.test(text)?2:/어제/.test(text)?1:/오늘|아까/.test(text)?0:-1,l=read(HEARD,[]).map(y=>[byKey.get(y[0]),y[1]]).filter(y=>y[0]),want1=back<0?l:l.filter(y=>day(y[1])===day(now.getTime()-back*864e5)),s=uniq(want1.reverse().map(y=>y[0])).slice(0,12),when=back===2?'the day before yesterday':back===1?'yesterday':back===0?'today':'lately';
     if(!s.length)return {ok:false,did:`no song played in the app is on record for ${when}${l.length?'':'; the record starts with this version'}`,plain:'그때 앱에서 튼 기록은 없어요.'};
     return {ok:true,v:{ctx:1,songs:s.map(y=>[y.key])},hold:()=>{x.cond={};ctx={q:settle(want({},'',L)),songs:s,prev:null}},did:`played in the app ${when}, newest first: ${listOf(s,5)}`,plain:`${s.length}곡 들으셨어요.`}},
@@ -2156,7 +2295,7 @@ function answer(x,q,L,text){
   const none=t=>{x.v={say:t||NOTHING}},uniq=l=>[...new Set(l)],ofArtists=()=>uniq(q.artists.flatMap(a=>a.songs.map(s=>s.r)));
   const hold=(songs,album)=>{x.q=q;x.album=album&&album.id;ctx={q:settle(q),songs,album,prev:trim(ctx)}};
   if(q.act==='none'||q.act==='remember'){x.v=q.why==='delete'?{say:'지우는 건 제가 못 해요.'}:{talk:q.act==='remember'?'아직 기억해 두지는 못해요.':A.UNKNOWN};return}
-  if(q.act==='taste'){const T=A.taste(L,read(PLAYS,{}));x.v={say:'갖고 계신 LP와 튼 곡으로 보면 이래요.',dl:[['장르',T.genres.map(y=>y[0]).join(', ')],['시대',T.decades.map(y=>A.DK(y[0])).join(', ')],['가수',Object.entries(T.own).sort((a,b)=>b[1]-a[1]).slice(0,5).map(y=>`${y[0]} ${y[1]}장`).join(', ')],...(T.played?[['튼 곡',T.played+'번']]:[])]};return}
+  if(q.act==='taste'){const T=A.taste(L,plays());x.v={say:'갖고 계신 LP와 튼 곡으로 보면 이래요.',dl:[['장르',T.genres.map(y=>y[0]).join(', ')],['시대',T.decades.map(y=>A.DK(y[0])).join(', ')],['가수',Object.entries(T.own).sort((a,b)=>b[1]-a[1]).slice(0,5).map(y=>`${y[0]} ${y[1]}장`).join(', ')],...(T.played?[['튼 곡',T.played+'번']]:[])]};return}
   if(q.act==='info'){const a=A.answer(q,L),l=q.song.slice(0,3);x.v={say:a||'그건 저장된 정보에 없어요.'};if(a&&l.length)x.v.songs=rows(l,q);else if(a&&q.albums.length&&!q.song.length)x.v.albums=q.albums.slice(0,3).map(r=>r.id);return}
   if(q.act==='side'){const r=q.albums[0],l=L.songs.filter(s=>s.r===r&&s.side===q.side);if(!l.length){x.v={say:`이 앨범에 ${q.side}면은 없어요.`,albums:[r.id]};return}
     hold(l,r);x.v={ctx:1,all:1,say:`${r.album} ${q.side}면 ${l.length}곡이에요.`,songs:rows(l,q)};return A.PLAYNOW.test(text)?()=>playFrom(l,l[0],x):null}
@@ -2169,7 +2308,7 @@ function answer(x,q,L,text){
     x.v={albums:l.map(r=>r.id)};x.v.say=l.length>1?`앨범이 ${l.length}장 있어요.`:'앨범을 열게요.';return l.length===1?()=>openAlbum(l[0]):null}
   if(q.act==='play'){if(!q.song.length)return none();const l=[...q.song].sort((a,b)=>!!linkOf(b.r,titleOf(b))-!!linkOf(a.r,titleOf(a)));hold(l);x.v={ctx:1,say:'네, 틀게요.',songs:rows(l,q)};return()=>start(l[0])}
   if(q.noGenre&&!q.follow||q.noArtist&&!q.artists.length&&!q.person)return none();
-  const opt={keep:q.artists.length||q.person?null:(f=>s=>!f(s))(TOOLS.outside(limits())),seed:++seed,last:ctx&&ctx.songs,plays:read(PLAYS,{})};let p=A.pick(q,L,opt);
+  const opt={keep:q.artists.length||q.person?null:(f=>s=>!f(s))(TOOLS.outside(limits())),seed:++seed,last:ctx&&ctx.songs,plays:plays()};let p=A.pick(q,L,opt);
   if(!p.songs.length&&q.follow&&!q.strip){const n=A.check(x.raw,text,L,null);if(/find|playlist/.test(n.act)){const p2=A.pick(n,L,opt);if(p2.songs.length){q=n;p=p2;x.alone=1}}}
   if(!p.songs.length)return none();
   hold(p.songs);x.v={ctx:1,songs:rows(p.songs,q,p),more:p.total>p.songs.length&&!q.sort?p.total:0};
