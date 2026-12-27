@@ -380,6 +380,9 @@ main.playlists>#plPage{display:flex;flex-direction:column;gap:12px;flex:1;min-he
 .placts{display:grid;grid-template-columns:1fr 56px;gap:10px;flex:none}.placts button{min-height:48px}
 #plsongs>li.mv{display:flex;align-items:center;border-bottom:1px solid var(--line)}#plsongs>li.mv .pr{flex:1;min-width:0;width:auto;border:0}
 #plsongs .grip{flex:none;width:32px;cursor:grab;height:56px;display:grid;place-items:center;font-size:1.3rem;color:var(--acc);touch-action:none}#plsongs .plx{flex:none;width:44px;height:44px;min-height:0;padding:0;background:none;border:0;color:var(--mute);font-size:1.1rem}
+#plsongs>li.sw{position:relative}#plsongs>li.sw>.pr{touch-action:pan-y}#plsongs>li.sw>.pr,#plsongs>li.sw>.grip{transform:translateX(var(--sx,0px));transition:transform .18s ease-out}#plsongs>li.swing>.pr,#plsongs>li.swing>.grip{transition:none}
+#plsongs>li.sw>.plx{position:absolute;right:0;top:50%;transform:translateY(-50%);opacity:var(--so,0);transition:opacity .18s}#plsongs>li.swing>.plx{transition:none}
+#plundo{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 118px);transform:translateX(-50%);z-index:9;display:flex;align-items:center;gap:4px;max-width:min(88vw,420px);box-sizing:border-box;padding:0 6px 0 18px;border-radius:14px;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.4)}#plundo span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.95rem}#plundo button{flex:none;min-height:46px;padding:0 12px;border:0;background:none;color:var(--acc-ink);font-size:1.02rem}
 #plsongs{overflow-anchor:none}.placts.three{grid-template-columns:1fr 56px 56px}.plic{padding:0!important;display:grid;place-items:center;color:var(--ink)}#plPage .plren{width:40px;height:40px;min-height:0;border:0;background:none;color:var(--mute)}
 #plsongs li.dragging{position:relative;z-index:2;border-radius:10px;background:var(--card);box-shadow:0 4px 14px rgba(0,0,0,.45)}
 #songs>li:has(.plus){position:relative}#songs li>button:not(.plus){padding-right:34px}#songs li>button.plus{position:absolute;right:0;top:50%;transform:translateY(-50%);width:44px;height:44px;min-height:0;padding:0;display:grid;place-items:center;border:0;background:none;color:var(--mute);font-size:1.5rem;line-height:1}
@@ -2995,15 +2998,59 @@ function row(x,k,p,all){
   // ≡ moves a song up or down, at any time
   const g=el('span','≡','grip');g.setAttribute('aria-label',`Move ${x.title}`);g.onpointerdown=ev=>drag(ev,li,p);li.className='mv';li.append(g);hold(b,li,p);if(pic)art.draggable=false;
   if(editing){
-    const del=btn('✕',()=>{p.songs.splice(p.songs.indexOf(x.e),1);save();reorder(p);const y=page.querySelector('#plsongs').scrollTop;paint();page.querySelector('#plsongs').scrollTop=y},'plx');
+    const del=btn('✕',()=>takeOut(p,x.e),'plx');
     del.setAttribute('aria-label',`Remove ${x.title}`);b.append(art,text,infoIcon(x.r,linesOf(x.r)[x.idx],x.title));li.append(b,del);
   }else{
     const linked=!!tidOf(x.r,x.title),t=timeOf(x.r,x.title);if(!linked)li.classList.add('nolink');
     // ⓘ: the same song info as in an album
     const gi=infoIcon(x.r,linesOf(x.r)[x.idx],x.title);
-    b.append(art,text,gi,el('span',linked?(t?fmtTime(t):''):'No link','dur'),el('span','▶','go'));li.append(b)}
+    b.append(art,text,gi,el('span',linked?(t?fmtTime(t):''):'No link','dur'),el('span','▶','go'));li.append(b);swipe(b,li,p,x)}
   return li;
 }
+function takeOut(p,e){const i=p.songs.indexOf(e);if(i<0)return -1;if(swOpen===e)swOpen=null;p.songs.splice(i,1);save();reorder(p);const y=page.querySelector('#plsongs').scrollTop;paint();page.querySelector('#plsongs').scrollTop=y;return i}
+// ---- a song pushed to the left shows ✕, which takes it out of the list; nothing is taken out by the push alone ----
+const SW=52;let swOpen=null,swAt=0,swY=0,undos=[],undoT=0;   // swOpen: the entry whose ✕ shows (kept when the page is drawn again)
+const swTo=(li,x)=>{li.style.setProperty('--sx',x.toFixed(1)+'px');li.style.setProperty('--so',Math.min(1,-x/SW).toFixed(2))};
+const swLi=()=>swOpen&&[...page.querySelectorAll('#plsongs>li')].find(l=>l._e===swOpen);
+function swSet(li,on,x){
+  if(on){const o=swLi();if(o&&o!==li)swSet(o,false);swOpen=li._e;swY=li.parentNode?li.parentNode.scrollTop:0;swTo(li,-SW);return}
+  if(li._e===swOpen)swOpen=null;li.style.removeProperty('--sx');li.style.removeProperty('--so');const d=li.querySelector('.plx');
+  if(d){d.disabled=true;setTimeout(()=>{if(swOpen!==li._e&&!li.classList.contains('swing'))d.remove();else d.disabled=false},180)}
+}
+const swClose=()=>{const o=swLi();if(o)swSet(o,false);swOpen=null};
+function swipe(b,li,p,x){
+  li.classList.add('sw');
+  const cross=()=>{let d=li.querySelector('.plx');if(!d){d=btn('✕',()=>{const i=takeOut(p,x.e);if(i>=0)offerUndo(p.id,x.e,i)},'plx');d.setAttribute('aria-label',`Remove ${x.title}`);li.prepend(d)}d.disabled=false};
+  if(x.e===swOpen){cross();swTo(li,-SW)}
+  b.addEventListener('pointerdown',ev=>{
+    if(ev.button>0||moving||!ev.isPrimary||ev.clientX>innerWidth-20)return;   // the outermost strip belongs to the phone's own Back gesture
+    const x0=ev.clientX,y0=ev.clientY,from=swOpen===li._e?-SW:0;let on=false,at=from,px=x0,pt=ev.timeStamp,v=0;
+    const off=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',no);li.classList.remove('swing')};
+    const mv=e=>{if(e.pointerId!==ev.pointerId)return;if(moving){off();return}
+      const dx=e.clientX-x0,dy=e.clientY-y0;
+      if(!on){if(Math.hypot(dx,dy)<=10)return;if(Math.abs(dx)<=Math.abs(dy)||(dx>0&&!from)){off();return}
+        on=true;const o=swLi();if(o&&o!==li)swSet(o,false);cross();li.classList.add('swing')}
+      if(e.timeStamp>pt)v=(e.clientX-px)/(e.timeStamp-pt);px=e.clientX;pt=e.timeStamp;
+      at=Math.min(0,from+dx);if(at<-SW)at=-SW+(at+SW)*.2;swTo(li,at)};
+    const up=e=>{if(e.pointerId!==ev.pointerId)return;off();if(!on)return;swAt=Date.now();swSet(li,v<-.3||(v<=.3&&at<-SW/2))};
+    const no=e=>{if(e.pointerId!==ev.pointerId)return;off();if(on)swSet(li,!!from)};
+    addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',no);
+  });
+}
+// a tap beside an open ✕ only closes it, and letting go of a push is not a tap
+page.addEventListener('click',e=>{if(e.target.closest('.plx')||!e.target.closest('#plsongs'))return;if(swLi()||Date.now()-swAt<350){swClose();e.preventDefault();e.stopPropagation()}},true);
+page.addEventListener('scroll',e=>{if(swOpen&&e.target.id==='plsongs'&&Math.abs(e.target.scrollTop-swY)>8)swClose()},true);
+// Undo: the song goes back to the place it had
+function undoOff(){clearTimeout(undoT);undos=[];document.getElementById('plundo')?.remove()}
+function undoDraw(){
+  document.getElementById('plundo')?.remove();clearTimeout(undoT);const u=undos.at(-1);if(!u)return;
+  const w=el('div');w.id='plundo';w.setAttribute('role','status');
+  w.append(el('span',u.e.t,'plname'),btn('Undo',()=>{undos.pop();const p=byId(u.id);
+    if(p&&!p.songs.some(s=>same(s,u.e))){p.songs.splice(Math.min(u.i,p.songs.length),0,u.e);save();reorder(p);paint()}undoDraw()}));
+  const k=$('dock').getBoundingClientRect();if(k.height)w.style.bottom=Math.round(innerHeight-k.top+12)+'px';   // just above the menu, or above the small player when that shows
+  document.body.append(w);undoT=setTimeout(undoOff,5000);
+}
+function offerUndo(id,e,i){undos.push({id,e,i});undoDraw()}
 // a finger held still on a song for a moment picks it up too; moving before that scrolls the list as usual
 let moving=false,dropAt=0;
 function hold(b,li,p){
@@ -3019,7 +3066,7 @@ page.addEventListener('touchmove',e=>{if(moving&&e.cancelable)e.preventDefault()
 page.addEventListener('contextmenu',e=>{if(e.target.closest('#plsongs'))e.preventDefault()});
 page.addEventListener('click',e=>{if(moving||Date.now()-dropAt<350){e.preventDefault();e.stopPropagation()}},true);   // letting go is not a tap
 function drag(ev,li,p){
-  if(ev.button>0)return;ev.preventDefault();const box=li.parentNode,grab=ev.clientY-li.getBoundingClientRect().top;let y=ev.clientY,f=0;moving=true;li.classList.add('dragging');
+  if(ev.button>0)return;ev.preventDefault();const box=li.parentNode,grab=ev.clientY-li.getBoundingClientRect().top;let y=ev.clientY,f=0;moving=true;swClose();li.classList.add('dragging');
   const tick=()=>{const r=box.getBoundingClientRect();if(y<r.top+50)box.scrollTop-=9;else if(y>r.bottom-50)box.scrollTop+=9;
     const mid=y-grab+li.offsetHeight/2,next=[...box.children].find(c=>{if(c===li)return false;const q=c.getBoundingClientRect();return mid<q.top+q.height/2})||null;
     // the others step past the held row; the row itself stays in the page, so the finger never loses it
@@ -3073,6 +3120,7 @@ function addSongs(p){
 window.plBack=()=>{if(tab!=='playlists'||!plOpen||openId||!editing)return false;editing=false;paint();return true};
 function toTop(){paint();const u=page.querySelector('#plsongs');if(u)u.scrollTop=0}
 function paint(){
+  if(tab!=='playlists'||openId||editing||(undos.length&&undos[0].id!==plOpen)){swOpen=null;undoOff()}
   if(tab!=='playlists')return;
   gifts();
   const p=plOpen&&byId(plOpen);
@@ -3304,5 +3352,5 @@ function paint(){if(info)info.textContent='Last update '+(localStorage.getItem(K
 
 <script>addEventListener("load",()=>setTimeout(()=>{try{Android.pageOk()}catch(e){}},3000))</script>
 </body>
-<!--lpver:352-->
+<!--lpver:353-->
 </html>
