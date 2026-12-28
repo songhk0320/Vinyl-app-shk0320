@@ -3356,12 +3356,12 @@ function paint(){if(info)info.textContent='Last update '+(localStorage.getItem(K
 <script>addEventListener("load",()=>setTimeout(()=>{try{Android.pageOk()}catch(e){}},3000))</script>
 <script id="aiload">
 // The AI assistant: only inside an app that has the AI's own part. It is kept on the phone and brought anew when this page names another one.
-(()=>{const S=window.LPShell,ID='f197413a5ead25cf89a67a7b82c917369860f367eac653ada73153c9dc995e99';if(!S||!S.pack||!S.packSave||!S.hasKey)return;let on=false;
+(()=>{const S=window.LPShell,ID='a65cd3a24ddaa68305c05903f2a0cebf1b85f910bce74dbcafad6e3ead68e15b';if(!S||!S.pack||!S.packSave||!S.hasKey)return;let on=false;
 const run=t=>{if(on||!t)return;on=true;const s=document.createElement('script');s.textContent=t;document.body.append(s);s.remove()};
 const here=S.pack(ID);if(here)return run(here);
 const old=setTimeout(()=>run(S.pack('')),9000);
 fetch('https://songhk0320.github.io/Vinyl-app-shk0320/ai-pack.js?v='+ID.slice(0,12)).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{if(!S.packSave(ID,t))throw 0;clearTimeout(old);run(t)}).catch(()=>{clearTimeout(old);run(S.pack(''))})})();
 </script>
 </body>
-<!--lpver:361-->
+<!--lpver:362-->
 </html>
