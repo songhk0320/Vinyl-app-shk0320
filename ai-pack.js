@@ -102,7 +102,8 @@ const hitSay=h=>h?`Hot 100 #${h[0]} ${h[1]}${h[3]?` (first #${h[3]} ${h[4]})`:''
 // ---- "발라드" of Korean songs as the owner means it: lyrical, slow, on piano or strings; chosen song by song ----
 const ballad=s=>{const m=(D.mineB||{})[s.key];if(m!==undefined)return m;if(/발라드\S*\s*(?:는\s*)?아니|발라드라기\s?보다/.test(s.said||''))return false;if(/발라드(?:야|지|다|임)|한국형 발라드/.test(s.said||'')&&!/락\s?발라드/.test(s.said))return true;const b=D.ball||{};if(b[s.key])return b[s.key]===1;if((D.pace||{})[s.key])return false;return s.names.some(g=>/^(?:Pop|Korean) Ballad$/.test(g))&&!s.names.some(g=>/R&B|Soul|Folk|Power Ballad|Hard Rock|Funk/.test(g))};
 // the owner's own words on a song go before what the app holds about its feel
-const said1=(l,m)=>{if(!l||!l.length)return m;const o={...m},t=l.join('. ');for(const k of feelOut(t))delete o[k];for(const k of feel(t))if(!feelOut(t).includes(k))o[k]=Math.max(.9,o[k]||0);return o};
+const said1=(l,m)=>{if(!l||!l.length)return m;const o={...m},t=l.join('. '),no=(t.match(/(?:^|[\s.,])(?:안|별로|전혀)\s+[가-힣]{2,7}/g)||[]).join(' '),out=[...feelOut(t),...(no?feel(no.replace(/(?:안|별로|전혀)\s+/g,'')):[])],yes=feel(t.replace(/(^|[\s.,])(?:안|별로|전혀)\s+[가-힣]{2,7}/g,'$1')).filter(k=>!feelOut(t).includes(k));for(const k of out)delete o[k];for(const k of yes)o[k]=Math.max(.9,o[k]||0);
+  if(yes.includes('lively')&&!yes.includes('calm')&&o.calm)o.calm=Math.min(o.calm,.15);if(yes.includes('calm')&&!yes.includes('lively')&&o.lively)o.lively=Math.min(o.lively,.15);return o};
 const inGenre=(s,g)=>/^(?:Pop|Power) Ballad$/.test(g)&&!s.korean&&/발라드\S*\s*(?:는\s*)?아니/.test(s.said||'')?false:s.korean&&/^(?:Pop|Korean) Ballad$/.test(g)?ballad(s):s.korean&&g==='Power Ballad'?s.names.includes(g)||(D.ball||{})[s.key]===2:g==='Korean Ballad'?false:s.names.includes(g);
 // songs whose own notes hold what is asked for; the best fit first
 const STOP=/^(?:노래|곡|음악|거|것|걸|꺼|좀|틀어|틀어줘|들려줘|골라줘|추천|추천해줘|내가|말한|말했던|적은|적어둔|메모|메모한|했던|좋다고|좋은|좋아|한|할|때|듣기|듣는|들을|어울리는|있어|뭐|다|전부|보여줘|느낌|느낌의|분위기)$/;
@@ -514,7 +515,7 @@ function command(text,lists){
   return null}
 const COUNTRY={US:'미국',JP:'일본',KR:'한국',GB:'영국',DE:'독일',FR:'프랑스',IT:'이탈리아',NL:'네덜란드',CA:'캐나다',XE:'유럽',AU:'호주',ES:'스페인',XW:'전 세계',SE:'스웨덴',TW:'대만',HK:'홍콩',BR:'브라질'};
 const countryIn=t=>{const k=[['US',/미국|US반|미반/i],['JP',/일본|일반/],['KR',/한국|국내|라이선스|라이센스|한반/],['GB',/영국|UK/i],['DE',/독일/],['XE',/유럽|EU/i],['FR',/프랑스/],['IT',/이탈리아/],['NL',/네덜란드/],['CA',/캐나다/]].find(y=>y[1].test(t));return k?k[0]:''};
-root.LPAI={tasteText,tasteSay,hitOf,hitSay,ballad,inGenre,CHART,noted,COUNTRY,countryIn,danger,lpCare,ordinal,sideIn,CHAT,command,tidyName,quick,tidy,told,sentence,FACT,UNKNOWN,plain,MOODS,PACE,paceIn,feelOut,langOut,feel,PLAYNOW,nameFrom,SCHEMA,SYSTEM,setup,library,parse,check,pick,taste,understood,answer,heard,hear,hits,koName,decadesIn,countIn,yearIn,sq,snd,bare,same,DK,ROLE};
+root.LPAI={MOODKO,askOf:t=>(ASK.find(a=>a[1].test(t))||[''])[0],tasteText,tasteSay,hitOf,hitSay,ballad,inGenre,CHART,noted,COUNTRY,countryIn,danger,lpCare,ordinal,sideIn,CHAT,command,tidyName,quick,tidy,told,sentence,FACT,UNKNOWN,plain,MOODS,PACE,paceIn,feelOut,langOut,feel,PLAYNOW,nameFrom,SCHEMA,SYSTEM,setup,library,parse,check,pick,taste,understood,answer,heard,hear,hits,koName,decadesIn,countIn,yearIn,sq,snd,bare,same,DK,ROLE};
 if(typeof module!=='undefined')module.exports=root.LPAI;
 })(typeof window!=='undefined'?window:globalThis);
 // What the phone AI learns from talks that went well online: the owner's own sentence, and what the app then did for it, in the phone AI's own terms.
@@ -1557,7 +1558,9 @@ let lib=null,libOf=null,byKey=null,seed=Date.now()%99991,busy=false,set=false;
 // the names and moods of every song are only prepared when the AI is first used
 const EDIT=window.LPEDIT||null;if(EDIT)window.__mine=EDIT.mine;   // what was changed here by word stays when the collection is brought up to date
 const GUESS='lp-ai-feels',FELT=['lively','calm','warm','wistful','romantic','groovy','night','refreshing','dreamy','dramatic'];   // feel and tempo the online model guessed for new albums
-const getLib=()=>{if(!set){set=true;A.setup({...window.LPDATA,cred:window.CRED,guess:recall(GUESS,{}),mineB:EDIT?EDIT.ballads():{},said:notesOf()})}if(libOf!==items||!lib){lib=A.library(items);libOf=items;byKey=new Map(lib.songs.map(s=>[s.key,s]))}return lib};
+// how long a song is: the page keeps that by the song's Spotify link, not in the record itself
+const secOf=s=>{if(s.sec)return s.sec;try{return Math.round(window.timeOf?timeOf(s.r,songParts(s.r,s.line).title):0)||0}catch(e){return 0}};
+const getLib=()=>{if(!set){set=true;A.setup({...window.LPDATA,cred:window.CRED,guess:recall(GUESS,{}),mineB:EDIT?EDIT.ballads():{},said:notesOf()})}if(libOf!==items||!lib){lib=A.library(items);for(const s of lib.songs)if(!s.sec)s.sec=secOf(s);libOf=items;byKey=new Map(lib.songs.map(s=>[s.key,s]))}return lib};
 const alb=id=>items.find(r=>r.id===id),songOf=k=>{getLib();return byKey.get(k)};
 
 // ---- playing: the page's own way (Spotify starts the song and the app comes back); how often a song was started stays on this phone ----
@@ -1584,7 +1587,7 @@ const hear=i=>{const t=Date.now();clearTimeout(earT);
   write(EAR,ear)};
 // ---- over and over: Spotify's own repeat where it takes the word; where it does not, the app goes back to the beginning just before the end, and starts the song again if Spotify went on
 const REP='lp-ai-repeat';let rep=read(REP,null)||{mode:'off'},repAt=0;
-const repSend=async(state,n)=>{const me=rep;for(const ms of n?[1800,2500,4000]:[0,1500]){if(ms)await wait(ms);if(rep!==me)return;let ok=false;try{ok=!!(window.spRepeat&&await window.spRepeat(state))}catch(e){}if(rep!==me)return;if(ok){rep.sp=1;write(REP,rep);note('repeat: Spotify does it');return}}if(state!=='off')note('repeat: the app does it')};
+const repSend=async(state,n)=>{const me=rep;for(const ms of n?[1800,2500,4000]:[0,1500]){if(ms)await wait(ms);if(rep!==me)return;let ok=false;try{ok=!!(window.spRepeat&&await window.spRepeat(state))}catch(e){}if(rep!==me)return;if(ok){rep.sp=1;write(REP,rep);note(`repeat ${state}: Spotify does it`);return}}if(state!=='off')note('repeat: the app does it')};
 // the song that sounds now, also one that was started in Spotify itself
 const sounding=()=>{const s=live()?playing():null;if(s)return s;const k=np&&np.track?inRecords(np):'';return k?songOf(k):null};
 const repeat=(mode,s)=>{const cur=sounding(),was=rep,start=mode==='one'&&s&&(!cur||cur.key!==s.key);rep={mode,key:mode==='one'?(s||cur||{}).key||'':''};write(REP,rep);
@@ -1596,7 +1599,7 @@ setInterval(()=>{if(rep.mode!=='one'||rep.sp||!np||!np.playing||!(np.length>0)||
 const play0=window.playTrack,titleOf=s=>songParts(s.r,s.line).title;
 window.playTrack=(r,artist,title,idx,L)=>{
   const line=String(r.tracks||'').split('\n').map(x=>x.trim()).find(x=>x&&songParts(r,x).title===title);
-  if(line){const k=r.id+'|'+line;played(k);tapped={k,at:Date.now()};if(rep.mode==='one'&&rep.key!==k)repeat('off')}
+  if(line){const k=r.id+'|'+line;played(k);tapped={k,at:Date.now()};if(rep.mode==='one'&&rep.key!==k){note('repeat ends: another song was started');repeat('off')}}
   setTimeout(paintNow,60);
   if(play0&&(linkOf(r,title)||window.linkSong&&!shown))return play0(r,artist,title,idx,L);
   sent(r,title,artist,idx);if(L){window.__pl=L;window.plKeep&&window.plKeep()}
@@ -1630,7 +1633,7 @@ const drawBox=()=>{const none=!turns.length,h=log.querySelector('.aihi');sheet.c
 function pop(quick){if(shown)return;shown=true;restore();drawBox();paintCard();paintNow();wrap.hidden=false;document.body.classList.add('aiopen');place();
   if(quick!==true&&!matchMedia('(prefers-reduced-motion:reduce)').matches)sheet.animate([{transform:'translateY(40px)',opacity:0},{transform:'none',opacity:1}],{duration:200,easing:'cubic-bezier(.2,.8,.3,1)'});
   // the model starts once the popup stands, so that its opening stays smooth
-  setTimeout(()=>{getLib();if(!web())setTimeout(getTaught,3000);if(shown&&S&&!web()&&model().state==='ready'&&st.engine==='off'&&!stuck){S.wake(false);setTimeout(watch,300)}},quick===true?900:450);saveScreen()}
+  setTimeout(()=>{getLib();if(!web())setTimeout(getTaught,3000);if(shown&&S&&!web()&&model().state==='ready'&&!stuck){if(st.engine==='off')S.wake(false);setTimeout(watch,300)}},quick===true?900:450);saveScreen()}
 function shut(){if(!shown)return;shown=false;box.blur();wrap.hidden=true;document.body.classList.remove('aiopen');place();saveScreen()}   // what was said stays, and a download goes on
 fab.onclick=()=>{if(Date.now()-dragged>350)pop()};wrap.onclick=e=>{if(e.target===wrap)shut()};
 {const b=window.__back;window.__back=()=>{if(shown&&!document.querySelector('.confirm')){shut();return true}return b()}}
@@ -1711,7 +1714,7 @@ window.__model=()=>{paintCard();watch()};setInterval(()=>{if(!document.hidden&&/
 setInterval(()=>{if(shown&&!document.hidden){if(!busy&&C&&C.live()&&!web())model();sign()}},3000);
 addEventListener('online',()=>{if(C&&C.back)C.back();sign()});addEventListener('offline',()=>sign());
 // two models at once would push the page out of memory: the one on the phone rests while the online one answers
-const rest=()=>{if(S&&S.rest&&/gpu|cpu|loading/.test(model().engine)){S.rest();note('phone AI rests')}};
+const rest=()=>{if(S&&S.rest&&/gpu|cpu|loading/.test(model().engine)){warm=false;S.rest();note('phone AI rests')}};
 // the switch: off means that no word goes to the online model; the key stays, and the phone's own AI answers
 function turnOnline(on){C.turn(on);note('online switched '+(on?'on':'off'));if(on){if(C.wake)C.wake();if(web()&&!busy)rest()}else if(S&&shown&&model().state==='ready'&&st.engine==='off')S.wake(false);model();paintCard()}
 function popup(title,rows,buttons){const c=el('div','','confirm aipop'),d=el('div'),ch=el('div','','choices');d.append(el('h2',title),...rows);ch.append(...buttons(()=>c.remove()));if(ch.children.length%2)ch.lastChild.classList.add('wide');d.append(ch);c.append(d);c.onclick=e=>{if(e.target===c)c.remove()};document.body.append(c)}
@@ -1805,12 +1808,22 @@ const entries=l=>l.map(s=>({r:s.r.id,t:titleOf(s),i:s.i}));
 let seq=0;const waiting={};
 window.__ai=(id,ok,text,ms,how)=>{const f=waiting[id];delete waiting[id];f&&f({ok,text,ms,how})};
 if(S)S.setup(B.DECIDE,'');
+// the fast chip: it also starts with less memory free than the app's own rule asks for (Android makes room); when that fails, the app goes on by itself on the ordinary one.
+// The instructions, most of what is read for every message, are read once and kept, where this phone can do that: tried, and taken back for good when an answer does not come out right
+const HEAD='lp-ai-head';let hd=S&&S.set?read(HEAD,null)||{s:'try',n:0}:{s:'no'},warm=false;
+if(S&&S.set)try{S.set('room',1000);if(hd.s==='try'&&++hd.n>3)hd.s='bad';S.set('head',hd.s==='bad'?-1:1);write(HEAD,hd)}catch(e){hd={s:'no'}}
+const headSaid=(ok,why)=>{if(hd.s===(ok?'ok':'bad')||hd.s==='no')return;hd={s:ok?'ok':'bad',n:0};write(HEAD,hd);note('instructions kept: '+(ok?'works':'does not work'+(why?', '+why:'')));if(!ok){try{S.set('head',-1);S.rest()}catch(e){}}};
+// done as soon as the model is on, while they still write: the instructions are read. The first time it is also seen whether other talk goes beside it and whether the copy still answers
+const warmUp=async()=>{if(warm||!S||!/^(?:ok|try)$/.test(hd.s))return;warm=true;const t=Date.now(),does=r=>!!(r&&r.ok&&/do\W/.test(r.text||'')),a=await askNow('Message: 안녕',B.DECIDE,{n:24});if(!a)return;note(`read ahead: ${a.ok?'done':'not done'} in ${Date.now()-t}ms`);
+  if(hd.s!=='try')return;if(!does(a))return headSaid(false,cut(a.text,60));const b=await askNow('안녕','Answer with one short Korean greeting.',{temp:.7,n:20}),t1=Date.now(),c=b&&b.ok?await askNow('Message: 다음 곡',B.DECIDE,{n:40}):null;if(!b)return;note(`read ahead: the copy answered in ${Date.now()-t1}ms`);headSaid(does(c),cut((c||b).text,60))};
+// on the slow chip though there is room for the fast one: once in six hours it is tried again, while nothing is asked
+const faster=()=>{const m=model();if(!S||!S.anew||busy||m.engine!=='cpu'||!(m.avail>=1000)||Date.now()-(read('lp-ai-fast',0)||0)<216e5)return;write('lp-ai-fast',Date.now());note('the fast chip once more, '+m.avail+'MB free');warm=false;S.anew();setTimeout(watch,300)};
 // turning the phone's model on has an end: it is given its time, put to rest and started once more; after that it counts as not to be started, until it is turned on by hand or the app is opened anew.
 // The app's own part has no such end, and a question that waits there would keep the start from being given up: so it waits here
 const FIRST=300000,KNOWN=75000,PACEUP=()=>window.__fast||1,limitOf=m=>Math.max(m.load?KNOWN:FIRST,(m.load||0)*4)*PACEUP();
 function watch(){const m=model(),t=Date.now();clearTimeout(tick);
-  if(/^(?:gpu|cpu)$/.test(m.engine)){if(start0)note(`start: ${m.engine} on after ${Math.round((t-start0)/1000)}s, start ${starts}`);start0=starts=gaveUp=0;stuck=false;return}
-  if(m.state!=='ready'||m.engine!=='loading'){start0=0;return}
+  if(/^(?:gpu|cpu)$/.test(m.engine)){if(start0)note(`start: ${m.engine} on after ${Math.round((t-start0)/1000)}s, start ${starts}`);start0=starts=gaveUp=0;stuck=false;warmUp();if(m.engine==='cpu')setTimeout(faster,1500);return}
+  if(m.engine==='off')warm=false;if(m.state!=='ready'||m.engine!=='loading'){start0=0;return}
   if(!start0){start0=t;starts++;note(`start: ${starts}, ${m.load?'last time '+m.load+'ms':'never on before'}, ${Math.round((m.ram||0)/1e6)}MB`)}
   if(t-start0>limitOf(m)){note(`start: no end after ${Math.round((t-start0)/1000)}s${m.why?', '+m.why:''}`);start0=0;gaveUp=t;S.rest();
     if(starts<2)setTimeout(()=>{S.wake(false);setTimeout(window.__model,300)},1500);else{stuck=true;starts=0;note('start: given up')}setTimeout(paintCard,300)}
@@ -1821,7 +1834,7 @@ const up=()=>new Promise(res=>{const t0=Date.now(),was=gaveUp;let next=0;const f
     if(m.engine==='off'&&!start0&&t>next){next=t+3000;S.wake(false)}setTimeout(f,300)};f()});
 const askModel=async(t,how,o)=>{if(S&&!/^(?:gpu|cpu)$/.test(model().engine)&&st.state==='ready'&&st.engine!=='small'&&!await up())return null;return askNow(t,how,o)};
 const askNow=(t,how,o)=>new Promise(res=>{const m=model();if(!S||m.state!=='ready'||m.engine==='small')return res(null);
-  const id=++seq;waiting[id]=res;setTimeout(()=>{if(waiting[id]){delete waiting[id];note('no answer after 240s');res({ok:false})}},240000);if(how)S.chat(id,t,how,o&&o.temp||0,o&&o.n||110);else S.ask(id,t)});
+  const id=++seq;waiting[id]=r=>{if(hd.s==='ok'&&r&&!r.ok&&!/stopped/.test(r.text||'')&&++hd.n>1)headSaid(false,cut(r.text,60));res(r)};setTimeout(()=>{if(waiting[id]){delete waiting[id];note('no answer after 240s');res({ok:false})}},240000);if(how)S.chat(id,t,how,o&&o.temp||0,o&&o.n||110);else S.ask(id,t)});
 // without the model: moods only from plain words
 const guess=t=>({do:/열어|펼쳐/.test(t)?'open':A.PLAYNOW.test(t)?'play':/^(?:난|나는|내가)\s.*(?:좋아|싫|별로)/.test(t)?'remember':'find',moods:A.feel(t)});
 // the song of this app that Spotify plays now
@@ -1946,12 +1959,12 @@ function editIn(text,L){const p=A.plain(text);
 // "이 곡은 비 오는 날 좋아", "숙녀에게는 드라이브할 때 듣는 노래야": their words on one song, kept with it
 function noteIn(text,L){const p=A.plain(text),t=text.trim().replace(/[.!~]+$/,''),here=()=>playing()||(focusOf&&focusOf===turns[turns.length-2]&&focus&&focus.song)||(focus&&focus.song)||null;
   if(/(?:메모|적어\s?둔|적은|설명|말한|말했던|얘기한).*(?:노래|곡|거|것)?.*(?:보여|틀|들려|골라|뭐|있)/.test(p)&&/내가/.test(p)&&!/플리|플레이\s*리스트|앨범|좋아하|취향|기억/.test(p)){const own=/(?:이|그)\s?(?:곡|노래)/.test(p)&&here();if(own)return {do:'note',song:own.key,show:true,mood:[]};const w=p.replace(/내가|메모\S*|적어\s?둔|적은|설명\S*|말한|말했던|얘기한|노래\S*|곡\S*|틀어\S*|들려\S*|보여\S*|골라\S*|(?:다|전부|줘|거|것|뭐|있\S*)(?=\s|$)/g,' ').trim();return {do:'noted',text:/[가-힣a-z]{1,}/i.test(w)&&!/^(?:이?라고|고)?$/.test(w)?w:'*',play:/틀|들려/.test(p),mood:[]}}
-  const m0=/^(?:아\s*|음+\s*|근데\s*)?(이|지금\s*(?:나오는\s*)?|방금\s*(?:나온\s*|튼\s*)?|그)\s?(?:곡|노래|거|건)(?:은|는|이|가|엔|에는)?\s+(.{3,120})$/.exec(t);let m=m0&&[0,1,0,0,m0[2]],named=null;
+  const m0=/^(?:아\s*|음+\s*|근데\s*)?(이|지금\s*(?:나오는\s*)?|방금\s*(?:나온\s*|튼\s*)?|그)\s?(?:곡|노래|거|건)(?:은|는|이|가|엔|에는)?\s+(.{3,120})$/.exec(t);const m1=m0?null:/^(?:야\s*|근데\s*|아니\s*)?(이거|이건|그거|그건|얘는?)\s+(.{4,160})$/.exec(t);let m=m0?[0,1,0,0,m0[2]]:m1&&/곡|노래|느낌|분위기|템포|랩|리듬|목소리|기타|피아노|신나|잔잔|슬픈|청량/.test(m1[2])&&!/다른|딴|말고/.test(m1[2])&&here()?[0,1,0,0,m1[2]]:null,named=null;
   // a title at the front, by its letters or its sound, with or without "이 곡은" after it
   if(!m){const ws=t.split(/\s+/),all=L.songs.map(s=>({s,says:s.says}));for(let k=Math.min(7,ws.length-1);k>0&&!named;k--){const head=ws.slice(0,k).join(' ').replace(/\s*(?:이|그)\s?(?:곡|노래|거|건)(?:은|는|이|가)?$/,'').replace(/(?:은|는|이|가)$/,y=>k===ws.length?y:'');for(const hd of [head,ws.slice(0,k).join(' ')]){const n=A.snd(hd.replace(/\s/g,'')).length,h=A.hits(A.heard(hd),all,.9).filter(x=>x.j-x.i>=5),ar=A.check({do:'find'},hd,L,null).artists,fit=h.filter(x=>n-(x.j-x.i)<=2||ar.some(a=>a.songs.includes(x.e.s)));if(fit.length){const y=fit.map(x=>x.e.s);named=y.find(z=>ar.some(a=>a.songs.includes(z)))||y.find(z=>focus&&focus.song===z)||y[0];m=[0,0,0,0,ws.slice(k).join(' ')];break}}}}
   if(/메모|설명|적어\s?둔/.test(p)&&/지워|지우|삭제|없애/.test(p)){const h=A.hits(A.heard(p),L.songs.map(s=>({s,says:s.says})),.93).filter(x=>x.j-x.i>=5)[0],s=h?h.e.s:here();return s?{do:'note',song:s.key,remove:true,mood:[]}:null}
   if(!m||/\?|^(?:왜|뭐)|(?:틀|들려|재생|골라|추천|찾아|빼|넣|지워|바꿔|바꾸|저장|추가|담아|알려|보여|멈|꺼|넘)\S*(?:\s?(?:줘|봐|달라\S*|라|자|주\S*))?\s*$|뭐야|뭔|무슨|누구|누가|언제|몇|어때|어떤\s?(?:곡|노래)|(?:맞|아니|아냐|이)?(?:지|냐|니|까|나요|가요)\s*$/.test(m[4]))return null;
-  if(!/(?:좋|야|다|음|함|해|예요|이에요|지만|더라|던데|거든|느낌|노래|곡|때|날|어|아|요|네)\S{0,2}$/.test(m[4])||/^(?:좋아|좋다|좋네|별로|별로야|싫어|좋아해|최고|최고야)\S{0,2}$/.test(m[4].trim()))return null;
+  if(!/(?:좋|야|다|음|함|해|예요|이에요|지만|더라|던데|거든|느낌|노래|곡|때|날|어|아|요|네|있고|고|데)\S{0,2}$/.test(m[4])||/^(?:좋아|좋다|좋네|별로|별로야|싫어|좋아해|최고|최고야)\S{0,2}$/.test(m[4].trim()))return null;
   const s=m[1]?here():named;
   return s?{do:'note',song:s.key,text:m[4].trim(),mood:[]}:null}
 // what they like, asked of the app: "내가 좋아하는 프로듀서 누구야?"
@@ -1961,9 +1974,27 @@ const repeatIn=(p,L)=>{if(!/무한|반복|(?:이|한|그)\s*(?:곡|노래)만\s*
   if(/(?:반복|무한\s*재생)\S*\s*(?:좀\s*)?(?:꺼|끄|해제|그만|멈|취소|풀|하지\s*마|안\s*해)|그만\s*반복/.test(p))return {do:'repeat',mode:'off',mood:[]};
   if(/전체|전곡|목록|리스트|앨범|판\s|다\s*반복|전부/.test(p)&&!/(?:곡|노래)만/.test(p))return {do:'repeat',mode:'all',mood:[]};
   const h=A.hits(A.heard(p.replace(/무한|반복|재생|계속/g,' ')),L.songs.map(s=>({s,says:s.says})),.9).filter(x=>x.j-x.i>=5)[0],cur=sounding(),all=h?L.songs.filter(s=>A.bare(s.line)===A.bare(h.e.s.line)):[];return {do:'repeat',mode:'one',song:(all.find(s=>cur&&s.key===cur.key)||(h&&h.e.s)||{}).key||'',mood:[]}};
+// "SIDE A 2번 트랙 틀어줘", "B면 3번째 곡", "아니 2번 트랙 틀라고": by the record, not by the list on the screen; "그건 1번 트랙이고": the one asked for before, once more
+const albumNow=()=>{const l=turns.slice(-4,-1).reverse().find(y=>y.o&&/^(?:open|play)$/.test(y.o.do)&&y.o.what!=='song');return ctx&&ctx.album||(focus&&focus.r)||(l&&l.o.title&&(albumsOf(l.o.title,getLib(),artistsOf(l.o.artist,getLib()))[0]))||(openId&&alb(openId))||(sounding()||{}).r||null};
+const trackIn=(text,L,deep)=>{const p=A.plain(text),all=[...p.matchAll(/(?:(?:side|사이드)\s*([a-h])|([a-h])\s*(?:면|사이드|side))?\s*(?:에|의|에서)?\s*(\d{1,2})\s*번(?:\s*째)?\s*(트랙|곡|노래)?/gi)],good=all.filter(m=>m[1]||m[2]||m[4]==='트랙'||/\d\s*집|앨범|판\b/.test(p)&&HELP.albumNamed(p.replace(m[0],' '),getLib()));if(!good.length)return null;
+  const after=m=>p.slice(m.index+m[0].length,m.index+m[0].length+14),is=m=>/^\s*(?:이야|이고|이잖|인데|이라고|예요|이에요|이거든|이지|이다)/.test(after(m)),m=good.find(m=>/^\s*(?:을|를|좀|으로|로|부터)?\s*(?:틀|재생|들려|플레이)/.test(after(m)))||good.find(m=>!is(m));
+  if(!m){const b=turns[turns.length-2],q=b&&!deep&&trackIn(b.t,L,1);return q&&q.track!==+good[0][3]?q:null}
+  if(/뭐|무슨|제목|누구|몇\s*분|알려|잘못|설명/.test(p)&&!/틀|재생|들려/.test(p))return null;const r=HELP.albumNamed(p.replace(m[0],' '),L)||albumNow();if(!r)return null;
+  const pr=turns.slice(-4,-1).reverse().map(y=>y.o&&y.o.do==='play'&&y.o.what==='album'&&y.o.side).find(Boolean);return {do:'play',what:'album',title:r.album,artist:r.artist,side:(m[1]||m[2]||(all.length&&/트랙/.test(p)&&pr)||'').toUpperCase(),track:+m[3],mood:[]}};
+// "내가 알려준 거야, 틀라는 게 아니라": what was said before is a remark about the song
+const toldIn=(text,L)=>{const p=A.plain(text),b=turns[turns.length-2];if(!b||!/(?:알려|말해|설명해)\s?(?:준|주는|줬)\s?(?:거|건|것|게)|설명한\s?(?:거|건)|잘못\s*알고/.test(p)||/\?/.test(text)||b.t.length<6||/(?:틀|들려|재생|찾아|추천|골라|보여|열)\S*(?:\s?(?:줘|봐|달라\S*))?[.!~\s]*$/.test(b.t))return null;
+  const m=/(\d{1,2})\s*번(?:\s*째)?\s*(?:트랙|곡|노래)/.exec(p),r=m&&albumNow(),w=A.hits(A.heard(p),L.songs.map(s=>({s,says:s.says})),.93).filter(x=>x.j-x.i>=6)[0],s=w?w.e.s:m&&r?L.songs.filter(y=>y.r===r)[+m[1]-1]:sounding()||(focus&&focus.song);return s?{do:'note',song:s.key,text:cut(b.t.trim().replace(/[.!~]+$/,''),160),sorry:1,mood:[]}:null};
 function sureIn(text,L){const p=A.plain(text),last=turns[turns.length-2],lo=last&&last.o,again=/^(?:그럼\s*|아니\s*)?(?:지금은|이제는|이건|이\s?(?:곡|노래)는)(?:요)?$/.test(p)&&!!lo&&live();
   {const m=/(?:좋아하는|자주\s*듣는|많이\s*듣는|즐겨\s*듣는)\s*(가수|아티스트|장르|노래|곡|음악|거|걸)/.exec(p);if(m&&/(?:^|\s)(?:내|나|내가|제가)\s/.test(p)&&/틀|들려|재생|골라|추천/.test(p)&&!/말고|빼고|앨범|판\b/.test(p)){const T=A.taste(L,plays()),q=A.check({do:'find'},text,L,null);if(!q.artists.length&&!q.genres.length)return {do:'find',mood:[],play:/틀|들려|재생/.test(p),...(/가수|아티스트/.test(m[1])?{artist:(T.heard?T.heard.artists:Object.entries(T.own).sort((x,y)=>y[1]-x[1]))[0][0]}:/장르/.test(m[1])?{genre:(T.heard||T).genres[0][0]}:{})}}}
-  {const r=repeatIn(p,L);if(r)return r}
+  {const r=repeatIn(p,L)||toldIn(text,L)||trackIn(text,L);if(r)return r}
+  {const s=sounding()||(focus&&focus.song),m=/^(?:근데\s*|야\s*)?(?:이거|이건|그거|그건|지금\s*(?:나오는\s*)?|이|그)\s*(?:곡|노래|거)?(?:은|는|이|가)?\s+(.{2,24}?)\s*(?:곡|노래|편|느낌|분위기)(?:이)?\s*(?:야|에요|예요|냐|니|인가|인가요|맞아|맞지|지|죠)\s*$/.exec(p),f=m&&A.feel(m[1]);if(s&&f&&f.length&&/\?/.test(text))return {do:'feels',song:s.key,moods:f,mood:[]};
+    // "이 곡 한 번 더": from its beginning; "이거 틀어줘": the one spoken of
+    if(s&&/^(?:이|지금|그)?\s*(?:거|곡|노래)?\s*(?:한|1)\s*번\s*(?:만\s*)?더(?:\s*(?:틀|들려|재생)\S*(?:\s*\S{1,2})?)?$/.test(p))return live()?{do:'player',act:'restart',mood:[]}:{do:'play',what:'song',title:s.line,artist:s.artist,mood:[]};
+    if(focus&&focus.song&&/^(?:이거|그거|이\s?(?:곡|노래)|그\s?(?:곡|노래))\s*(?:좀\s*|한번\s*)?(?:틀|들려|재생)\S*(?:\s*\S{1,2})?$/.test(p))return {do:'play',what:'song',title:focus.song.line,artist:focus.song.artist,mood:[]};
+    if(live()&&/별로|싫|질려|질린|그만\s*듣/.test(p)&&/(?:다른|딴)\s*(?:노래|곡|거|걸)/.test(p)&&p.length<26)return {do:'player',act:'next',mood:[]};
+    {const n=/^(\d{1,2})\s*번(?:\s*째)?\s*(?:곡|노래|거|걸)?\s*(?:으로|로)\s*(?:넘|가|바꿔|바꾸|틀|옮)/.exec(p);if(n&&lastList())return {do:'play',what:'shown',number:+n[1],mood:[]}}
+    // "A면 틀어줘": of the record at hand
+    const sd=/^(?:그럼\s*|이제\s*)?(?:([a-h])\s*면|(?:side|사이드)\s*([a-h]))\s*(?:을|를|으로|도|좀)?\s*(?:틀|들려|재생|플레이)/i.exec(p),r=sd&&albumNow();if(r)return {do:'play',what:'album',title:r.album,artist:r.artist,side:(sd[1]||sd[2]).toUpperCase(),mood:[]}}
   if(tasteIn(p+(/\?\s*$/.test(text)?'?':'')))return {do:'taste',mood:[]};
   {const e=editIn(text,L);if(e)return e}
   {const e=noteIn(text,L);if(e)return e}
@@ -2047,6 +2078,7 @@ const systemText=e=>{const L=e.lib(),by={};for(const r of L.items)(by[r.artist]=
 const about1=(s,t)=>{if(!s)return '';const by=k=>[...new Set([...s.own,...s.alb].filter(c=>k.test(c[1])).map(c=>c[0]))].slice(0,4).join(', '),w=by(/^작곡/),l=by(/^작사/),p=by(/^프로듀서/);return ` (${t.row(s)}; album ${s.r.album}${s.side?`, side ${s.side}`:''}${w?`; music by ${w}`:''}${l?`; words by ${l}`:''}${p?`; produced by ${p}`:''}${w||l?'':'; writer not in the records'})`};
 const stateText=(e,x)=>{const l=e.shown(),t=TOOLS.make(e),n=e.now(),f=e.facts(),d=new Date();
   return ['[from the app, not from the owner]',`Now: ${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getDay()]} ${d.toLocaleDateString('sv')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`,n?`${n.playing?'Playing':'Paused'}: ${n.song}${about1(e.playingSong&&e.playingSong(),t)}`:'No song of this app is playing.',
+    rep.mode==='off'?'Repeating: off.':rep.mode==='all'?'Repeating: the whole list.':`Repeating: one song over and over${songOf(rep.key)?`, ${songOf(rep.key).line}`:''}.`,
     l.length?`On the screen (${t.form}):\n${l.slice(0,30).map((s,i)=>`${i+1}. ${t.row(s)}`).join('\n')}${l.length>30?`\n... ${l.length} in all`:''}`:'',e.kept.offer?`Records offered to add (record_id, pressing): ${e.kept.offer.list.map((c,k)=>`r${k+1} ${c.title}, ${offerLine(c)}`).join('; ')}`:'',
     notes().length?`They have their own notes on ${notesOf&&Object.keys(notesOf()).length} songs ("they said" in a row; search_songs their_note finds them).`:'',e.playlists().length?`Playlists: ${e.playlists().map(p=>p.name).join(', ')}`:'',TOOLS.isNone(e.limits())?'':`Ruled out in this talk, and left out of every search by itself: ${TOOLS.tellLimits(e.limits())}`,e.spoken&&(sp=>sp?`Just spoken of: ${t.row(sp)}. A bare "틀어", "틀어봐" now means this song.`:'')(e.spoken())||'',e.tasteText?`Their taste, worked out by the app: ${e.tasteText()}`:'',f.length?`They told earlier about themselves: ${f.map(y=>y.fact).join('; ')}`:'',formal()?'They asked for 존댓말: every sentence of your answer ends in ~요.':''].filter(Boolean).join('\n')};
 // the last talk as it went, with what the tools said cut short
@@ -2113,7 +2145,7 @@ const kindOf=o=>o.do==='play'?'play '+(o.what||'song'):o.do==='player'?'player '
 // is the title that the model gave in the words, by its letters or by its sound?
 const saidTitle=(o,text,L)=>{if(!o.title)return true;const q=A.check({do:'find'},text,L,null),k=A.sq(o.title),t=A.sq(text);return t.includes(k)||k.length>3&&t.includes(k.slice(0,4))||q.song.some(s=>A.sq(s.line)===k)||q.albums.some(r=>A.sq(r.album)===k)||[...L.songs.filter(s=>A.sq(s.line)===k).map(s=>s.says),...L.albums.filter(y=>A.sq(y.r.album)===k).map(y=>y.says)].some(l=>l.some(z=>A.sq(z).length>1&&t.includes(A.sq(z))))};
 // what the sentence plainly says and the model left out
-function tidy(o,text,L){if(pending||/^(?:edit|whose|note|noted|lesson|rules|forget|memory|remember|repeat)$/.test(o.do))return o;const p=A.plain(text),n=A.ordinal(p),list=lastList(),q=A.check({do:'find'},text,L,null),free=!q.song.length&&!q.artists.length&&!q.genres.length,sf=A.feel(text);
+function tidy(o,text,L){if(pending||/^(?:edit|whose|note|noted|lesson|rules|forget|memory|remember|repeat|feels)$/.test(o.do))return o;const p=A.plain(text),n=A.ordinal(p),list=lastList(),q=A.check({do:'find'},text,L,null),free=!q.song.length&&!q.artists.length&&!q.genres.length,sf=A.feel(text);
   if(list&&n&&free&&p.length<24&&!/몇|뭐|누구|언제|무슨|\d\s*(?:분|초|곡)/.test(p)){if(/빼|지워|치워|없애|제외/.test(p))return {do:'playlist',act:'take_out',number:n,mood:[]};if(/^(?:talk|cannot|find|info)$/.test(o.do)&&/(?:ㄱ+|고고|가자|부탁|틀|재생|듣|들려|플레이|(?:걸|거|꺼|번|곡|노래)로)\S*$/.test(p))return {do:'play',what:'shown',number:n,mood:[]}}
   if(free&&/^(?:talk|cannot|play|find)$/.test(o.do)&&/(?:^|\s)(?:앞|전|이전|아까\s?그?\s?앞)\s?(?:에|의)?\s?(?:곡|노래|거|꺼)/.test(p)&&/다시|돌아|가\s?(?:줘|자|$)|틀|로/.test(p)&&!/말고|맨\s*앞|비슷/.test(p))return {do:'player',act:'previous',mood:[]};
   if(o.do==='cannot'&&sf.length&&list)return {do:'find',mood:sf,change:p};
@@ -2150,7 +2182,9 @@ async function think(x,text){
   x.ok=r.ok!==false;const did=x.did=r.did,known=facts().map(f=>f.fact).slice(-8).join('; ');
   // its own words for what happened; looked over once, and asked for once more when something in them cannot stand
   let say='',why='';if(r.mute){x.v={...(r.v||{}),say:r.plain};return {go:r.go,how:o.do+' in '+Math.round(lm[0]||0)+'ms'}}   // the chat goes away with it, or the words are the app's own
-  for(let k=0;k<2;k++){
+  // a deed is told in the app's own words: at once, and nothing in them is made up. Only talk, questions and picks by feeling are worded by the model, and on the slow chip only talk and questions
+  const own=r.plain&&(/^(?:play|open|player|playlist|pick|undo|remember|add_album)$/.test(x.o.do)||x.o.do==='find'&&st.engine==='cpu');if(own)say=r.plain;
+  for(let k=own?2:0;k<2;k++){
     const t=await call(B.replyText(old,did+(casual()?'\n[app] they allowed 반말: answer in casual 반말, not 해요체':'')+(known&&/^(?:talk|find|taste)$/.test(o.do)?`\n[app] known about them: ${known}`:''),text,why),B.REPLY,{temp:k?.9:.7,n:x.o.do==='talk'?160:90});if(t===null)break;
     const g=look(t,{text,did,old,ok:r.ok,act:x.o.do,L});say=g.say;why=g.why;if(!why)break;note('again: '+why+' | '+cut(t,80));if(k&&g.bad)say=g.say=r.plain||''}
   if(!say)say=r.plain||(o.do==='talk'?'제가 잘 못 알아들었어요. 조금만 다르게 말해 주세요.':'');
@@ -2306,10 +2340,12 @@ const RUN={
   note(o,x){const s=byKey.get(o.song),was=notes();focus={song:s,r:s.r};const mine=was.filter(e=>e.k===s.key),back=()=>saveNotes([...notes().filter(e=>e.k!==s.key),...mine.map(e=>({...e,at:Date.now()}))]);
     if(o.remove){if(!mine.length)return {ok:false,mute:true,focus,did:'no note on this song',plain:tell(`${s.line}에 적어 둔 건 없어요.`,`${s.line}에 적어 둔 건 없어.`)};saveNotes(was.filter(e=>e.k!==s.key));undo={what:`the notes on "${s.line}" are as they were`,run:back};return {ok:true,mute:true,focus,did:`dropped the notes on ${s.line}`,plain:tell(`${s.line}에 적어 둔 걸 지웠어요.`,`${s.line}에 적어 둔 거 지웠어.`)}}
     if(o.show)return {ok:true,mute:true,focus,v:{songs:[[s.key]]},did:'told their note',plain:mine.length?`"${mine.map(e=>e.n).join('", "')}"`+tell('라고 하셨어요.','라고 했어.'):tell('이 곡에 대해 말씀하신 건 아직 없어요.','이 곡에 대해 말한 건 아직 없어.')};
-    saveNotes([...was.filter(e=>e.k!==s.key||A.sq(e.n)!==A.sq(o.text)),{k:s.key,n:o.text,at:Date.now()}]);undo={what:`the notes on "${s.line}" are as they were`,run:back};return {ok:true,mute:true,focus,did:`kept with ${s.line}: ${o.text}`,plain:tell(`${s.line}에 적어 뒀어요.`,`${s.line}에 적어 뒀어.`)}},
+    saveNotes([...was.filter(e=>e.k!==s.key||A.sq(e.n)!==A.sq(o.text)),{k:s.key,n:o.text,at:Date.now()}]);undo={what:`the notes on "${s.line}" are as they were`,run:back};return {ok:true,mute:true,focus,did:`kept with ${s.line}: ${o.text}`,plain:(o.sorry?tell('아, 곡 얘기였네요. ','아, 곡 얘기였구나. '):'')+tell(`${s.line}에 적어 뒀어요.`,`${s.line}에 적어 뒀어.`)}},
   noted(o,x,text,L){const l=o.text==='*'?A.noted('*',L.songs):A.noted(o.text,L.songs);if(!l.length)return {ok:false,mute:true,did:'no song with such a note',plain:tell('그렇게 말씀하신 곡은 아직 없어요.','그렇게 말한 곡은 아직 없어.')};const m=o.text==='*'?l:l.slice(0,12);
     return {ok:true,mute:true,v:{ctx:1,songs:m.map(y=>[y.key,cut(y.said,60)])},hold:()=>{x.cond={};ctx={q:settle(want({},'',L)),songs:m,prev:null}},go:o.play?()=>playFrom(m,m[0],x):undefined,did:`showed ${m.length} songs by their own notes`,plain:tell(`말씀하신 곡 ${m.length}곡이에요.`,`말한 곡 ${m.length}곡이야.`)}},
   repeat(o){const cur=sounding(),s=o.song?byKey.get(o.song):cur;if(o.mode==='off')return {ok:true,mute:true,go:()=>repeat('off'),did:'repeating is off',plain:tell('반복을 껐어요.','반복 껐어.')};if(o.mode==='all')return live()?{ok:true,mute:true,go:()=>repeat('all'),did:'the list repeats',plain:tell('끝까지 가면 처음부터 다시 틀게요.','끝까지 가면 처음부터 다시 틀게.')}:{ok:false,mute:true,did:'nothing plays',plain:tell('지금 재생 중인 곡이 없어요.','지금 재생 중인 곡이 없어.')};if(!s)return {ok:false,mute:true,did:'no song to repeat',plain:tell('어떤 곡을 반복할까요?','어떤 곡 반복할까?')};focus={song:s,r:s.r};return {ok:true,mute:true,focus,v:{songs:[[s.key]]},go:()=>repeat('one',s),did:`repeats ${s.line} over and over`,plain:tell(`${s.line}, 계속 반복할게요.`,`${s.line}, 계속 반복할게.`)}},
+  // "이거 신나는 노래야?": by what is known of its feeling
+  feels(o){const s=byKey.get(o.song),yes=o.moods.filter(k=>(s.moods[k]||0)>=.5),top=Object.entries(s.moods).sort((a,b)=>b[1]-a[1]).slice(0,2).filter(y=>y[1]>=.4).map(y=>A.MOODKO[y[0]]).filter(Boolean);focus={song:s,r:s.r};return {ok:true,mute:true,focus,did:`told how ${s.line} feels: ${top.join(', ')}`,plain:yes.length?tell(`네, ${s.line}${/[가-힣]$/.test(s.line)&&(s.line.charCodeAt(s.line.length-1)-44032)%28?'은':'는'} ${A.MOODKO[yes[0]]} 쪽이에요.`,`응, ${A.MOODKO[yes[0]]} 쪽이야.`):top.length?tell(`그보다는 ${top.join(', ')} 노래예요.`,`그보다는 ${top.join(', ')} 노래야.`):tell('이 곡의 분위기는 아직 몰라요.','이 곡 분위기는 아직 몰라.')}},
   whose(o){const s=byKey.get(o.song),yes=A.sq(s.artist).includes(A.sq(o.artist))||A.sq(o.artist).includes(A.sq(s.artist));focus={song:s,r:s.r};return {ok:true,mute:true,focus,v:{songs:[[s.key]]},did:`told whose song it is: ${s.line}, ${s.artist}`,plain:yes?tell(`네, 맞아요. ${s.line}, ${s.artist} 노래예요.`,`응, 맞아. ${s.line}, ${s.artist} 노래야.`):tell(`아니요, ${s.line}${ro2(s.line)} ${s.artist} 노래예요.`,`아니, ${s.line}${ro2(s.line)} ${s.artist} 노래야.`)}},
   async edit(o,x,text,L){if(o.ask)return {ok:false,mute:true,did:'asked which genre to put',plain:tell('어떤 장르로 바꿀까요?','어떤 장르로 바꿀까?')};const T1=TOOLS.make(env),N1=TOOLS.names(L),s=o.song&&byKey.get(o.song),r=o.album?alb(o.album):s&&s.r;
     const a=await T1.run('edit_info',{...(o.album?{album_id:N1.ab.get(o.album)}:{song_ids:[N1.sb.get(o.song)]}),...(o.add?{add_genres:o.add}:{}),...(o.remove?{remove_genres:o.remove}:{}),...(o.set?{set_genres:o.set}:{}),...(o.title?{title:o.title}:{}),...(o.year?{year:o.year}:{}),owner_said:true}),d=a.data;
@@ -2355,7 +2391,7 @@ const RUN={
     if(o.number&&l.length&&o.what!=='album'){const s=shownAt(o.number);if(!s)return nope(`only ${l.length} songs are shown`,`지금 목록은 ${l.length}곡이에요.`);return {ok:true,focus:{song:s,r:s.r},go:()=>playFrom(l,s,prev),did:`started playing ${songLine(s)}`,plain:`${s.line} 틀게요.`}}
     if(o.what==='playlist'||o.name){const p=plFind(o.name||o.title||text);if(p){lastPl=p.id;const s=window.plSongs(p.id);if(!s.length)return nope(`the playlist "${p.name}" is empty`,'그 플레이리스트는 비어 있어요.');return {ok:true,go:()=>window.plPlay(p.name,p.id,mixIt?mix(s):s,0),did:`started the playlist "${p.name}" (${s.length} songs)${mixIt?', shuffled':''}`,plain:`"${p.name}" 틀게요.`}}if(o.what==='playlist')return nope(`there is no playlist called "${o.name||''}"; they have ${window.plNames().map(y=>y.name).join(', ')||'none'}`,'그런 이름의 플레이리스트는 없어요.')}
     if(o.what==='album'){const w=artistsOf(o.artist,L),r=albumsOf(o.title||'',L,w)[0]||(w.length&&!o.title?mainAlbums(w[0],L)[0]:null);if(!r)return nope(`the album "${[o.artist,o.title].filter(Boolean).join(' ')}" is not in the collection`,'그 앨범은 갖고 계신 LP에 없어요.');
-      const side=(o.side||A.sideIn(text)||'').toUpperCase(),s=L.songs.filter(y=>y.r===r&&(!side||y.side===side));if(!s.length)return nope(`the album has no side ${side}`,`${side}면이 없어요.`);const m=mixIt?mix(s):s;return {ok:true,v:{ctx:1,all:1,songs:m.map(y=>[y.key])},hold:()=>{x.cond={};ctx={q:settle(want({},'',L)),songs:m,album:r,prev:null}},go:()=>playFrom(m,m[0],x),did:`started the album ${albLine(r)}${side?' side '+side:''}, ${s.length} songs`,plain:`${r.album} 틀게요.`}}
+      const side=(o.side||A.sideIn(text)||'').toUpperCase(),s=L.songs.filter(y=>y.r===r&&(!side||y.side===side));if(!s.length)return nope(`the album has no side ${side}`,`${side}면이 없어요.`);const m=mixIt?mix(s):s;if(o.track){const y=s[o.track-1];if(!y)return nope(`${side?'side '+side:'the album'} has only ${s.length} songs`,`${side?side+'면은':'그 앨범은'} ${s.length}곡이에요.`);return {ok:true,focus:{song:y,r},v:{ctx:1,all:1,songs:s.map(z=>[z.key])},hold:()=>{x.cond={};ctx={q:settle(want({},'',L)),songs:s,album:r,prev:null}},go:()=>playFrom(s,y,x),did:`started ${songLine(y)}, track ${o.track}${side?' of side '+side:''} of the album ${albLine(r)}`,plain:`${side?side+'면 ':''}${o.track}번 트랙, ${y.line} 틀게요.`}}return {ok:true,v:{ctx:1,all:1,songs:m.map(y=>[y.key])},hold:()=>{x.cond={};ctx={q:settle(want({},'',L)),songs:m,album:r,prev:null}},go:()=>playFrom(m,m[0],x),did:`started the album ${albLine(r)}${side?' side '+side:''}, ${s.length} songs`,plain:`${r.album} 틀게요.`}}
     if(o.title||o.artist&&o.what==='song'){
       if(!o.title){const w=artistsOf(o.artist,L)[0];if(!w)return nope(`nothing by "${o.artist}" is in the collection`,'갖고 계신 LP에 없는 가수예요.');return RUN.find({do:'find',artist:o.artist,mood:[]},x,text+' 틀어줘',L)}
       let s=songsBy(o.title,o.artist,L),other='';if(!s.length){s=A.check({do:'play'},text,L,null).song}if(!s.length&&o.artist){s=songsBy(o.title,'',L).filter(y=>y.says?y.says.some(z=>A.sq(z)===A.sq(o.title)):A.sq(y.line).startsWith(A.sq(o.title)));if(s.length)other=` (in the collection this song is by ${s[0].artist}, not ${o.artist})`}
@@ -2401,7 +2437,7 @@ const RUN={
     if(l.length===1)return {ok:true,focus:{r:l[0]},go:()=>openAlbum(l[0]),did:`opened the album ${albLine(l[0])}`,plain:`${l[0].album} 열게요.`};
     return {ok:true,v:{albums:l.slice(0,8).map(r=>r.id)},did:`several albums fit, showed them to tap: ${l.slice(0,4).map(albLine).join(', ')}`,plain:'어느 앨범인지 눌러 주세요.'}},
   async info(o,x,text,L){
-    if(o.now){const s=playing();if(!live())return {ok:false,did:'no song of this app is playing now',plain:tell('지금 재생 중인 곡이 없어요.','지금 재생 중인 곡이 없어.')};if(!s)return {ok:true,did:`the song playing now is ${nowPlaying()}; nothing more is stored about it`,plain:nowPlaying()+tell('예요.','야.')};focus={song:s,r:s.r};return {ok:true,focus,v:{songs:[[s.key]]},did:`the song ${np.playing?'playing now':'paused now'}: ${songFacts(s)}`,plain:`${s.line}, ${s.artist}`}}
+    if(o.now){const s=playing();if(!live())return {ok:false,did:'no song of this app is playing now',plain:tell('지금 재생 중인 곡이 없어요.','지금 재생 중인 곡이 없어.')};if(!s)return {ok:true,did:`the song playing now is ${nowPlaying()}; nothing more is stored about it`,plain:nowPlaying()+tell('예요.','야.')};focus={song:s,r:s.r};if(A.askOf(A.plain(text))&&!/뭐|뭔|무슨\s*(?:노래|곡)|제목/.test(text))return RUN.info({do:'info',title:s.line,artist:s.artist,ask:o.ask,mood:[]},x,text,L);return {ok:true,focus,v:{songs:[[s.key]]},did:`the song ${np.playing?'playing now':'paused now'}: ${songFacts(s)}`,plain:`${s.line}, ${s.artist}`}}
     let s=null,r=null;const w=artistsOf(o.artist,L);
     if(o.number&&!(o.title&&!A.ordinal(A.plain(text))))s=shownAt(o.number);
     if(o.album&&focus)r=focus.r;
@@ -2414,6 +2450,8 @@ const RUN={
     if(s&&(o.ask==='year'||/언제\s*(?:나|발매|녹음|노래|곡|꺼|거)|몇\s*년|원곡|최초|처음\s*나온/.test(text))&&!/앨범|음반|판\b/.test(text)){const y=await yearsOf(s),alb=`${s.r.album} 앨범은 ${s.r.year}년`,far=y&&y.o&&y.a&&y.o<y.a&&A.sq(y.by)!==A.sq(s.artist);
       const t=y&&(y.o||y.a)?far?`원곡은 ${y.o}년 ${y.by}, ${s.artist} 노래는 ${y.a}년에 처음 나왔${tell('어요.','어.')}`:`${y.a||y.o}년에 처음 나왔${tell('어요.','어.')}${y.a?'':` (${y.by})`}`:tell('이 노래가 처음 나온 해는 확인된 게 없어요.','이 노래가 처음 나온 해는 확인된 게 없어.');
       return {ok:true,mute:true,focus,v:{songs:[[s.key]]},did:`first out: ${JSON.stringify(y||{})}; ${songFacts(s)}`,plain:`${t} ${s.r.year?alb+tell('이에요.','이야.'):''}`.trim()}}
+    // a plain question about a song is answered with what is stored, in the app's own words
+    {const k=s&&A.askOf(A.plain(text));if(k&&/^(?:genre|producer|arranger|lyrics|composer|artist|length)$/.test(k)&&!/왜|어때|느낌|분위기/.test(text)){const a=A.answer({ask:k,text,song:[s],albums:[],artists:[],genres:[],decades:[],korean:null},L);return {ok:!!a,mute:true,focus,v:{songs:[[s.key]]},did:a?'told what is stored: '+cut(a,150):'that is not stored',plain:a||tell(`${s.line}의 그 정보는 기록에 없어요.`,`${s.line}의 그 정보는 기록에 없어.`)}}}
     if(s)return {ok:true,focus,v:{songs:[[s.key]]},did:'stored about it: '+songFacts(s)+(/원래|사연|얘기|이야기|유래|왜|원곡/.test(text)&&window.LPNOTES&&window.LPNOTES[s.artist]?`. Right facts about the singer: ${window.LPNOTES[s.artist]}`:''),plain:`${s.line}, ${s.artist}, ${s.r.year||''}`};
     if(r&&o.songs){const l=L.songs.filter(y=>y.r===r);return {ok:true,focus:{r},v:{ctx:1,all:1,songs:l.map(y=>[y.key])},hold:()=>{x.cond={};ctx={q:settle(want({},'',L)),songs:l,album:r,prev:null}},did:`showed all ${l.length} songs of the album ${albLine(r)}: ${l.slice(0,6).map(y=>y.line).join(', ')}`,plain:`${l.length}곡 들어 있어요.`}}
     if(r)return {ok:true,v:{albums:[r.id]},did:'stored about it: '+albFacts(r,L),plain:`${r.album}, ${r.artist}, ${r.year||''}`};
@@ -2614,7 +2652,7 @@ function draw(x){
 function songRow(s,o,go){
   const li=el('li'),b=btn('',()=>go(s),'airow'),t=el('span','','text'),sub=el('span','','mute');b.dataset.r=s.r.id;b.dataset.i=s.i;
   sub.append([s.artist,s.r.year].filter(Boolean).join(' ')+(s.era&&s.r.year&&s.era.slice(0,3)!==String(s.r.year).slice(0,3)?` (${A.DK(s.era)} 곡)`:''));
-  t.append(el('span',s.line),sub);if(o[1])t.append(el('span',o[1],'did'));b.append(pic(s.r,'aicov'),t);if(s.sec)b.append(el('span',Math.floor(s.sec/60)+':'+String(Math.round(s.sec%60)).padStart(2,'0'),'dur'));li.append(b);
+  t.append(el('span',s.line),sub);if(o[1])t.append(el('span',o[1],'did'));b.append(pic(s.r,'aicov'),t);const sec=s.sec=secOf(s);if(sec)b.append(el('span',Math.floor(sec/60)+':'+String(Math.round(sec%60)).padStart(2,'0'),'dur'));li.append(b);
   return li}
 const GROUP=['Sung','Written or played','Other singers on the album','Credited on the album'];
 function songList(x){
