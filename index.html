@@ -2437,6 +2437,7 @@ let lastSeen=null,ourTapAt=0;
     // where the previous song had got to: within its last seconds means it ran out
     const reached=(prev.pos||0)+(prev.posAge||0)+(prev.playing?Date.now()-prev.at:0);
     if(!prev.length||reached<prev.length-6000)return;
+    if(window.__again&&window.__again())return;   // the AI assistant repeats the song or the list
     if(window.__pl&&window.plStep){if(!(Date.now()-window.__pl.moved<3000))window.plStep(1,true);return}   // a playlist: its own next song
     // Spotify already went on to the record's next song: nothing to do
     if(typeof held!=='undefined'&&held&&held.id===r.id&&held.idx===at+1&&ours)return;
@@ -2732,6 +2733,8 @@ window.spSend=async(kind,id,album,own)=>{
   if(r.status>=200&&r.status<300){speed.textContent='Last tap: Spotify took it in '+Math.round(performance.now()-t0)+' ms';setTimeout(spNow,300);setTimeout(spNow,1200);setTimeout(spNow,3000);return true}
   why(r);return false;
 };
+// for the AI assistant: Spotify's own repeat on this phone (track, context or off); true when Spotify took it
+window.spRepeat=async state=>{if(!get('refresh'))return false;const t=await token(),d=get('here');if(!t)return false;const r=await ask(id=>Android.spotifyUser(id,'PUT','/v1/me/player/repeat?state='+state+(d?'&device_id='+encodeURIComponent(d):''),'',t));return r.status>=200&&r.status<300};
 // what Spotify is playing right now, from Spotify itself (no broadcast setting needed)
 let polling=false;
 // a lookup made with the Spotify sign-in, for when the app keys are being held back
@@ -3356,12 +3359,12 @@ function paint(){if(info)info.textContent='Last update '+(localStorage.getItem(K
 <script>addEventListener("load",()=>setTimeout(()=>{try{Android.pageOk()}catch(e){}},3000))</script>
 <script id="aiload">
 // The AI assistant: only inside an app that has the AI's own part. It is kept on the phone and brought anew when this page names another one.
-(()=>{const S=window.LPShell,ID='a65cd3a24ddaa68305c05903f2a0cebf1b85f910bce74dbcafad6e3ead68e15b';if(!S||!S.pack||!S.packSave||!S.hasKey)return;let on=false;
+(()=>{const S=window.LPShell,ID='df805cc29e17467692b1a16be32751d74352beeefcf426faeed5174ab9f13fa0';if(!S||!S.pack||!S.packSave||!S.hasKey)return;let on=false;
 const run=t=>{if(on||!t)return;on=true;const s=document.createElement('script');s.textContent=t;document.body.append(s);s.remove()};
 const here=S.pack(ID);if(here)return run(here);
 const old=setTimeout(()=>run(S.pack('')),9000);
 fetch('https://songhk0320.github.io/Vinyl-app-shk0320/ai-pack.js?v='+ID.slice(0,12)).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{if(!S.packSave(ID,t))throw 0;clearTimeout(old);run(t)}).catch(()=>{clearTimeout(old);run(S.pack(''))})})();
 </script>
 </body>
-<!--lpver:362-->
+<!--lpver:363-->
 </html>

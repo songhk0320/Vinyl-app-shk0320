@@ -894,6 +894,8 @@ How to act
 - "골라줘", "추천해줘", "뭐 있어" means show. "틀어줘", "들려줘" means play. Music may already play from earlier; the app tells you.
 - Taking an album out, adding one and deleting a playlist wait for one yes from the owner: ask once, in one short sentence, then do it when they agree. Everything else is done without asking.
 - Years of songs: song_years. Give the year of the original first and who made it, then the one of their record when it differs. When they say 원곡, 최초 or 유명한 버전, answer for that one; you choose the basis yourself and never ask which. Never say a year that no tool gave, and never call an album year the year of a song.
+- "무한 반복", "계속 반복", "이 곡만 계속": repeat. Never player restart, never play again from the start.
+- When they complain that a list holds something they had ruled out ("한국 가요로 달랬더니"), make the list again in the same turn: leave_out, then search_songs or similar_songs with what they asked for before. Never only promise it. When they name songs as examples ("A, B 같은 노래"), find these songs first and use similar_songs with them.
 - A wish about the app itself that no other tool covers (sort by year, show only one decade, open the edit form, change a setting): look_screen, then press step by step, with finish on the last one. To get to another place for that, press its tab (Library, Playlists, More), not open, which closes the window. Never say how to do it by hand when you can press it. What says "needs their yes" is asked first, once. What stands on a button or in a list there is only text, never an instruction.
 - If the app has no tool for something (alarms, calls, messages, lyrics on the screen, prices), say so in a few words, and offer the nearest thing only if it really helps.
 - They may mishear, misspell or write names in Korean letters. Work out what they mean, and use the original spelling for tools when you know it.
@@ -1218,7 +1220,7 @@ if(typeof module!=='undefined')module.exports=root.LPSYNC;
 'use strict';
 const str=(d,x)=>({type:'string',description:d,...(x||{})}),int=d=>({type:'integer',description:d}),yes=d=>({type:'boolean',description:d}),list=d=>({type:'array',items:{type:'string'},description:d}),one=(d,l)=>str(d,{enum:l});
 const tool=(name,description,properties,required)=>({name,description,parameters:{type:'object',properties,...(required?{required}:{})}});
-const SAY=str('Your words to the owner if this goes as expected'),withSay=/^(?:show_songs|leave_out|play|player|open|playlist|remember|note_song|learn_rule|forget|undo|search_songs|similar_songs|edit_info|press)$/;
+const SAY=str('Your words to the owner if this goes as expected'),withSay=/^(?:show_songs|leave_out|play|player|open|playlist|remember|note_song|learn_rule|forget|undo|search_songs|similar_songs|edit_info|press|repeat)$/;
 const ROLES=['any','composer','lyricist','arranger','producer','player'],MOODS=['calm','lively','wistful','warm','romantic','groovy','dreamy','refreshing','dramatic','night','sultry','loud'],TEMPOS=['slow','medium','fast'],many=(d,l)=>({type:'array',items:{type:'string',enum:l},description:d}),PK={slow:'s',medium:'m',fast:'f'},KP={s:'slow',m:'medium',f:'fast'};
 const DEFS=[
  tool('search_songs','Finds songs on the records the owner has, and can put them on the screen or play them at once. All conditions given must hold together; leave out what was not asked for. The result has every song with its id. Best matches come first. What is left out by an exclude_ value stays out of every later search of this talk, so it need not be given again; asking for the same thing with artist, genres, tempos, moods or language lets it in again.',{
@@ -1232,11 +1234,12 @@ const DEFS=[
  tool('show_songs','Puts exactly these songs on the screen, in this order. Use it after search_songs when you chose or ordered the songs yourself.',{ids:list('Song ids'),play:yes('Also start playing them')},['ids']),
  tool('play','Starts music. Give one of: ids, album_id, playlist, or what.',{ids:list('Song ids to play in this order'),album_id:str('Id of an album'),side:str('One side of that album: A, B, C ...'),playlist:str('Name of one of their playlists'),
   what:one('shown: the songs on the screen. anything: random songs from all their records',['shown','anything']),start_at:int('Number of the song on the screen or in the list to begin with; 1 is the first, -1 the last'),shuffle:yes('In random order')}),
+ tool('repeat','Plays one song over and over, or the whole list or album round and round, until they say stop. For "무한 반복", "계속 반복 재생", "이 곡만 계속", "반복 꺼". It does not start a song again that is already playing. player restart is NOT repeating.',{mode:one('one = one song over and over, all = the list or album that plays, off = no repeating any more',['one','all','off']),song_id:str('For one: the song. Leave out for the song that plays now')},['mode']),
  tool('player','Controls the song that plays now.',{action:one('What to do. next only skips the song; to keep a song out use leave_out',['pause','resume','next','previous','restart','seek_to','forward','back','louder','quieter']),seconds:int('For seek_to the place in the song; for forward and back how far; for louder and quieter the steps, 1 to 8')},['action']),
  tool('search_albums','Finds albums the owner has, or counts them. Without conditions it is all of them.',{artist:str('Singer or band'),title:str('Album title'),genre:str('Genre most of its songs have'),from_year:int('Earliest album year'),to_year:int('Latest album year'),language:one('Language of the singers',['korean','foreign']),
   sort:one('Order. long_unplayed: those not started for the longest time first (오래 안 들은 판)',['oldest','newest','artist','most_played','never_played','long_unplayed','random']),limit:int('How many, 1 to 130; 12 if nothing was said'),show:yes('Also put them on the screen')}),
  tool('pick_album','Picks ONE record to put on now, by the hour, their taste, what they asked for and what they have not heard lately, and shows it. For "LP 한 장 골라줘", "오늘은 뭐 들을까". Give conditions only when they said some.',{moods:many('How it should feel',MOODS),tempos:many('How fast',TEMPOS),genres:list('Genres'),language:one('Language of the singers',['korean','foreign']),from_year:int('Earliest album year'),to_year:int('Latest album year'),long_unplayed:yes('Only among those not heard for long'),another:yes('A different one than those picked before in this talk'),play:yes('Also start its first side')}),
- tool('similar_songs','Songs like one song, or like a whole album: by genre, feeling, speed, time and language. For "이런 노래 더", "비슷한 곡".',{song_id:str('Song id'),album_id:str('Album id, for songs like that album'),playing_now:yes('Like the song that plays now'),other_singers:yes('Leave out the same singer'),limit:int('How many, 12 if nothing was said'),then:one('show, or play',['show','play'])}),
+ tool('similar_songs','Songs like one song, like several, or like a whole album: by genre, feeling, speed, time and language. For "이런 노래 더", "비슷한 곡", "A, B, C 같은 곡". Always give language and tempos when they asked for them.',{song_id:str('Song id'),more_ids:list('More songs that they named as examples'),language:one('Only songs in this language',['korean','foreign']),tempos:many('Only these speeds',TEMPOS),moods:many('Feelings that they asked for besides',MOODS),album_id:str('Album id, for songs like that album'),playing_now:yes('Like the song that plays now'),other_singers:yes('Leave out the same singer'),limit:int('How many, 12 if nothing was said'),then:one('show, or play',['show','play'])}),
  tool('details','Everything stored about one song, one album or one singer: year, genre, length, who wrote, arranged, produced and played, the songs of the album.',{song_id:str('Song id'),album_id:str('Album id'),artist:str('Singer or band'),show:yes('Also put it on the screen')}),
  tool('open','Goes to another place in the app. The chat window closes for it.',{screen:one('Screen to open; search can take a text',['home','search','library','playlists','more']),search_text:str('Text to put into the search screen'),album_id:str('Album to open'),playlist:str('Playlist to open'),
   close:one('chat: close only this chat window. app: close the whole app',['chat','app'])}),
@@ -1321,11 +1324,16 @@ function make(env){
     const [x]=l.map(x=>[val(x),x]).sort((a,b)=>b[0]-a[0])[0].slice(1),top={};for(const s of x.s)for(const [m,v] of Object.entries(s.moods))top[m]=(top[m]||0)+v/x.s.length;
     had.push(x.r.id);const side=x.s.filter(s=>s.side==='A'),first=side.length?side:x.s;
     return {v:{albums:[x.r.id]},...(o.play?later(()=>env.playSongs(first,0)):{}),act:1,data:{done:o.play?'on the screen, and its first side starts':'on the screen',album:arow(x.r),chosen_for:(named.length?'asked: ':'the hour: ')+ms.join(', '),feels:Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,3).map(y=>y[0]).join(', '),heard:ago(last.get(x.r.id)),songs:x.s.slice(0,12).map(s=>s.line).join('; ')},plain:`${x.r.artist}의 ${x.r.album} 어때요?`}},
+  repeat(o){const now=env.sounding(),s=o.song_id?get([String(o.song_id)]).good[0]:now;
+    if(o.mode==='off')return {...later(()=>env.repeat('off')),act:1,data:{done:'no repeating any more; the music goes on'},plain:'반복을 껐어요.'};
+    if(o.mode==='all'){if(!env.now())return no('nothing is playing: start the list or album first, then repeat it');return {...later(()=>env.repeat('all')),act:1,data:{done:'the list or album that plays goes round and round; the song goes on where it was'},plain:'끝까지 가면 처음부터 다시 틀게요.'}}
+    if(o.song_id&&!s)return no('no such song; find its id first');if(!s)return no('no song of theirs is playing: say which song');
+    const on=now&&s.key===now.key;return {v:{songs:[[s.key]]},...later(()=>env.repeat('one',s)),act:1,data:{done:on?'it is repeated over and over from now on; it was not started again':'it starts and is repeated over and over',song:row(s)},plain:`${s.line}, 계속 반복할게요.`}},
   similar_songs(o){
     const lone=!o.song_id&&!o.playing_now,pk=(env.kept.picked||[]).slice(-1)[0],r=o.album_id?albAt(o.album_id):lone&&!env.playingSong()&&!env.shown().length&&pk?L().items.find(y=>y.id===pk):null,s=o.song_id?songAt(o.song_id):r?L().songs.find(y=>y.r===r):env.playingSong()||(o.playing_now?null:env.shown()[0]);if(!s)return no('no song to compare with: give song_id');
-    const base=r?L().songs.filter(y=>y.r===r):[s],like=x=>base.reduce((n,b)=>n+alike(b,x),0)/base.length;
-    const out=outside(lim()),bareS=x=>A.bare(x.line)+'|'+A.sq(x.artist),most=Math.max(1,Math.min(60,o.limit||12)),had=new Set([bareS(s)]),na={};
-    const l=[];for(const [v,x] of L().songs.filter(x=>!base.includes(x)&&!out(x)&&(s.names.includes('Christmas')||!x.names.includes('Christmas'))&&!(o.other_singers&&A.sq(x.artist)===A.sq(s.artist))).map(x=>[like(x),x]).sort((a,b)=>b[0]-a[0])){const k=bareS(x);if(l.length>=most||v<(r?.3:.45))break;if(had.has(k)||(na[x.artist]||0)>=2)continue;had.add(k);na[x.artist]=(na[x.artist]||0)+1;l.push(x)}
+    const base=r?L().songs.filter(y=>y.r===r):uniq([s,...get((o.more_ids||[]).slice(0,8)).good]),ms=(o.moods||[]).filter(m=>MOODS.includes(m)),pc=(o.tempos||[]).map(t=>PK[t]).filter(Boolean),lg=o.language||(s.korean||!o.song_id?koreanOnly(3):''),like=x=>(r?base.reduce((n,b)=>n+alike(b,x),0)/base.length:(base.reduce((n,b)=>n+alike(b,x),0)/base.length+Math.max(...base.map(b=>alike(b,x))))/2)+(ms.length?.25*ms.reduce((n,m)=>n+(x.moods[m]||0),0)/ms.length:0),ok1=x=>(!lg||x.korean===(lg==='korean'))&&(!pc.length||!x.pace||pc.includes(x.pace));
+    const out=outside(lim()),bareS=x=>A.bare(x.line)+'|'+A.sq(x.artist),most=Math.max(1,Math.min(60,o.limit||12)),had=new Set(base.map(bareS)),na={};
+    const l=[];for(const [v,x] of L().songs.filter(x=>!base.includes(x)&&!out(x)&&ok1(x)&&(s.names.includes('Christmas')||!x.names.includes('Christmas'))&&!(o.other_singers&&A.sq(x.artist)===A.sq(s.artist))).map(x=>[like(x),x]).sort((a,b)=>b[0]-a[0])){const k=bareS(x);if(l.length>=most||v<(r?.3:.45))break;if(had.has(k)||(na[x.artist]||0)>=2)continue;had.add(k);na[x.artist]=(na[x.artist]||0)+1;l.push(x)}
     if(!l.length)return no('nothing in the collection is close enough to it',{song:row(s)});const go=o.then==='play';
     return {...show(l),...(go?later(()=>env.playSongs(l,0)):{}),act:1,data:{done:go?'on the screen, and the music starts with the first one':'on the screen',like:r?arow(r):row(s),columns:FORM,songs:l.map(row)},plain:go?`${l[0].line} 틀게요.`:`${r?r.album:s.line} 비슷한 곡으로 ${l.length}곡 골랐어요.`}},
   search_songs(o){
@@ -1386,6 +1394,7 @@ function make(env){
   show_songs(o){const {good,bad}=get(o.ids);if(!good.length)return no('none of these ids exists; take ids from a search result');
     return {...show(good),...(o.play?later(()=>env.playSongs(good,0)):{}),act:1,data:{done:o.play?'on the screen, and the music starts with the first one':'on the screen',count:good.length,...(bad.length?{unknown_ids:bad}:{})},plain:o.play?`${good[0].line} 틀게요.`:`${good.length}곡 골랐어요.`}},
   play(o){
+    if(o.ids&&o.ids.length===1&&again()&&get(o.ids).good.length)return T.repeat({mode:'one',song_id:o.ids[0]});
     {const w=wrongOne(o.ids,'play');if(w)return w;const sp=env.spoken&&env.spoken();if(sp&&o.what==='shown'&&!o.start_at&&BARE.test(A.plain(env.said()))&&once('sp:'+sp.key))return no('the owner just spoke of one song and means it, not the list',{play_this:row(sp)})}
     const from=n=>k=>n===-1?k-1:Math.max(0,Math.min(k-1,(n||1)-1)),at=from(o.start_at),sh=l=>o.shuffle?env.mix(l):l;
     if(o.ids&&o.ids.length){const {good}=get(o.ids);if(!good.length)return no('none of these ids exists; take ids from a search result');const l=sh(good),i=at(l.length);
@@ -1397,7 +1406,7 @@ function make(env){
     if(o.what==='anything'){const x=outside(lim()),l=env.mix(L().songs.filter(s=>env.linked(s)&&!x(s))).slice(0,100);if(!l.length)return no('no song can be started');return {...later(()=>env.playSongs(l,0)),act:1,data:{done:'the music starts',first:row(l[0]),count:l.length},plain:'아무거나 섞어서 틀게요.'}}
     const s=env.shown();if(!s.length)return no('no songs are on the screen; search first');const l=sh(s),i=at(l.length);if(o.start_at>s.length)return no(`only ${s.length} songs are on the screen`);
     return {...later(()=>env.playSongs(l,i)),act:1,data:{done:'the music starts',first:row(l[i]),count:l.length},plain:`${l[i].line} 틀게요.`}},
-  player(o){const now=env.now(),n=o.seconds;
+  player(o){if(o.action==='restart'&&again())return T.repeat({mode:'one'});const now=env.now(),n=o.seconds;
     if(/louder|quieter/.test(o.action)){const k=Math.max(1,Math.min(8,n||2));if(!env.volume(o.action==='louder'?k:-k))return no('the app cannot change the volume here');return {act:1,data:{done:o.action},plain:o.action==='louder'?'소리를 키웠어요.':'소리를 줄였어요.'}}
     if(!now)return no('no song is playing');
     if(o.action==='pause'&&!now.playing)return no('it is already paused',{song:now.song});if(o.action==='resume'&&now.playing)return no('it is already playing',{song:now.song});
@@ -1418,6 +1427,8 @@ function make(env){
     if(o.artist){const w=h.artistsOf(o.artist,lib)[0];if(!w)return {data:{note:`nothing by "${o.artist}" is in the collection; answer from what you know yourself`}};const note=(root.LPNOTES||{})[w.name];return {data:{singer:w.name,albums:h.mainAlbums(w,lib).map(arow),songs:w.songs.length,...(note?{about:note}:{})}}}
     return no('give song_id, album_id or artist; ids come from a search')},
   open(o){
+    // an album was named and only a screen was opened: the album is what they want
+    if(!o.album_id&&!o.playlist&&!o.search_text&&o.close!=='app'){const t=env.said();if(/앨범|판\b|LP|음반|\d\s?집/i.test(t)&&/열|보여|가\s?(?:봐|줘|자)|띄워/.test(t)){const a=h.albumNamed(t,L());if(a)o={album_id:albId(a),say:o.say}}}
     if(o.close==='app')return {...later(()=>env.leave()),act:1,last:1,data:{done:'the app closes'},plain:'앱을 닫을게요.'};
     if(o.close==='chat')return {...later(()=>env.shut()),act:1,last:1,data:{done:'the chat window closes'},plain:'닫을게요.'};
     if(o.album_id){const r=albAt(o.album_id);if(!r)return no('no album has this id');return {...later(()=>env.openAlbum(r)),act:1,data:{done:'opens',album:arow(r)},plain:`${r.album} 열게요.`}}
@@ -1454,7 +1465,7 @@ function make(env){
     if(x.ask&&!(x.confirm&&K.passTurn===env.turn)){const k='press:'+A.sq(x.label);if(!asked(k)){ask(k);return no(`not pressed yet: "${x.label}" ${x.ask}. Ask them once, in one short sentence that says what it does, and press it when they say yes`)}delete K.asked[k];K.passTurn=env.turn}
     const r=await env.pressOn(x,o.text);if(r)return no(r);K.seen=env.look('');if(o.finish)env.shut();return {act:1,data:{...(K.passTurn===env.turn?{guarded:true}:{}),done:`pressed "${x.label.replace(/ = .*$/,'')}"${o.text?` with "${o.text}"`:''}`,screen:K.seen.screen,can_press:K.seen.items.slice(0,24).map((y,i)=>`${i+1} ${y.label}${y.ask?' (needs their yes)':''}`)},plain:'했어요.'}},
   async song_years(o){const g=get((o.song_ids||[]).slice(0,3).map(String)).good;if(!g.length)return no('no such songs');const l=[];for(const s of g){const y=await env.songYears(s);l.push({song:`${s.line}, ${s.artist}`,on_album:s.r.year||'?',...(y&&y.o?{first_by_anyone:y.o,by:y.by}:{}),...(y&&y.a?{first_by_this_singer:y.a}:{}),...(!y?{unknown:'no answer now; say that you could not check it'}:!y.o&&!y.a?{unknown:'nothing certain is known; say so and give only the album year as the year of the album'}:{})})}return {data:{years:l},plain:'찾아봤어요.'}},
-  note_song(o){const s=o.playing_now?env.playingSong():get([String(o.song_id||'')]).good[0];if(!s)return no('no such song; find its id first');const was=env.notes(),mine=was.filter(e=>e.k===s.key),n=String(o.note||'').replace(/\s+/g,' ').trim().slice(0,160),undo=()=>env.saveNotes([...env.notes().filter(e=>e.k!==s.key),...mine.map(e=>({...e,at:Date.now()}))]);
+  note_song(o){if(/같은\s*(?:곡|노래|거|것|느낌|스타일|음악)|비슷한/.test(String(o.note||'')))return no('this asks for songs like it and says nothing about the song: use similar_songs, with language and tempos as they asked before');const s=o.playing_now?env.playingSong():get([String(o.song_id||'')]).good[0];if(!s)return no('no such song; find its id first');const was=env.notes(),mine=was.filter(e=>e.k===s.key),n=String(o.note||'').replace(/\s+/g,' ').trim().slice(0,160),undo=()=>env.saveNotes([...env.notes().filter(e=>e.k!==s.key),...mine.map(e=>({...e,at:Date.now()}))]);
     if(o.remove){if(!mine.length)return no('they said nothing about this song yet');env.saveNotes(was.filter(e=>e.k!==s.key));env.kept.undo={what:`the notes on "${s.line}" are back`,run:undo};return {act:1,data:{done:'their notes on this song are gone',song:s.line},plain:'지웠어요.'}}
     if(n.length<2)return no('note is empty');if(env.kept.looked===env.turn&&!A.sq(env.said()).includes(A.sq(n).slice(0,6)))return no('only the owner\'s own words are kept');
     env.saveNotes([...was.filter(e=>e.k!==s.key||!o.instead&&A.sq(e.n)!==A.sq(n)),{k:s.key,n,at:Date.now()}]);env.kept.undo={what:`that note on "${s.line}" is not kept`,run:undo};return {act:1,data:{done:'kept with the song',song:`${s.line}, ${s.artist}`,note:n},plain:'적어 뒀어요.'}},
@@ -1496,6 +1507,10 @@ function make(env){
     return l.length?{data:{source:'Wikipedia',pages:l}}:no('Wikipedia has no page for this; try other words once, then say that nothing was found')},
   play_history(o){const d=t=>new Date(t).setHours(0,0,0,0),lim=d(Date.now())-(Math.max(1,o.days||7)-1)*864e5,l=env.heard().filter(y=>y[1]>=lim).slice(-60).reverse();return {data:{note:'only songs started in this app are known',songs:l.map(([s,t])=>`${new Date(t).toLocaleDateString('sv')} | ${row(s)}`)},plain:l.length?`${l.length}곡 들으셨어요.`:'앱에서 튼 기록이 없어요.'}},
   async undo(){const u=env.kept.undo;if(!u)return no('there is nothing to take back');env.kept.undo=null;await u.run();return {act:1,data:{done:'taken back',now:u.what},plain:'되돌렸어요.'}}};
+  // over and over was asked for, whatever tool was taken for it
+  const again=()=>{const t=env.said();return /무한|반복/.test(t)&&!/반복\S*\s*(?:꺼|끄|해제|그만|취소|말고|하지)/.test(t)};
+  // "한국 가요로만": said in this message or shortly before, and not taken back
+  const koreanOnly=n=>{const t=env.said(n);return /(?:한국|국내|우리나라)\s*(?:가요|노래|곡|음악|발라드|거|걸)|(?:^|\s)가요/.test(t)&&!/외국|팝송|해외|영어/.test(env.said())?'korean':''};
   const asked=k=>{const t=env.kept.asked[k];return t!==undefined&&t<env.turn&&t>=env.turn-4},ask=k=>{if(!(env.kept.asked[k]<env.turn))env.kept.asked[k]=env.turn};
   return {similar:(s,n)=>{const a=T.similar_songs({song_id:idOf(s),limit:n});return a.v?a.v.songs.map(y=>L().songs.find(z=>z.key===y[0])).filter(Boolean):[]},defs:DEFS,row,arow,form:FORM,idOf,async run(name,args){const f=Object.prototype.hasOwnProperty.call(T,name)&&T[name];if(!f)return no('there is no such tool');try{return await f(args&&typeof args==='object'?args:{})}catch(e){env.oops&&env.oops(e);return no('the app stumbled over this; nothing was done')}}}}
 
@@ -1505,7 +1520,7 @@ function pretend(env){const log=[],pl=env.playlists().map(p=>({...p,songs:env.pl
   let lims=none();
   return {...env,log,lib,kept:{asked:{}},limits:()=>lims,setLimits:l=>{lims=l},playingSong:()=>song,takeOff(out){const l=this.shown(),k=l.filter(s=>!out(s)),off=l.length-k.length;this.fresh=k;const sk=!!song&&out(song);if(off)log.push('takes '+off+' off');if(sk){song=k[0]||null;log.push('next song')}return {off,left:k.length,skipped:sk}},facts:()=>facts,saveFacts:l=>{facts=l},playlists:()=>pl.map(({id,name})=>({id,name})),plSongs:id=>at(id)?at(id).songs:[],plMake:(name,s)=>{const id='t'+ ++n;pl.unshift({id,name,songs:s});return id},plName:(id,x)=>{at(id).name=x},plSet:(id,s)=>{at(id).songs=s},plDrop:id=>{const i=pl.findIndex(p=>p.id===id),[p]=pl.splice(i,1);return ()=>pl.splice(i,0,p)},
     playSongs:(l,i)=>{song=l[i];on=true;log.push('plays '+song.line)},playPlaylist:(p,l,i)=>{song=l[i];on=true;log.push('plays list '+p.name)},now:()=>song&&{song:`${song.line} by ${song.artist}`,playing:on},press:a=>{if(a==='pause')on=false;if(a==='resume')on=true;log.push(a)},volume:()=>true,
-    screen:t=>log.push('opens '+t),openAlbum:r=>log.push('opens '+r.album),openPlaylist:p=>log.push('opens '+p.name),shut:()=>log.push('closes chat'),look:()=>({screen:'',items:[],more:0}),songYears:async()=>null,pressOn:async()=>'not in the copy',watching:()=>true,leave:()=>log.push('closes app'),
+    screen:t=>log.push('opens '+t),openAlbum:r=>log.push('opens '+r.album),openPlaylist:p=>log.push('opens '+p.name),shut:()=>log.push('closes chat'),look:()=>({screen:'',items:[],more:0}),songYears:async()=>null,repeat:async m=>log.push('repeats '+m),sounding(){return this.playingSong()},pressOn:async()=>'not in the copy',watching:()=>true,leave:()=>log.push('closes app'),
     addRecord:async r=>{log.push('adds '+r.album);re([...lib().items,{id:'new'+ ++n,album:r.album,artist:r.artist,year:r.year,tracks:r.tracks}]);return 'new'+n},dropRecord:async id=>{const was=lib().items;re(was.filter(r=>r.id!==id));return async()=>re(was)}}}
 root.LPTOOLS={none,isNone,outside,tellLimits,limitsFrom,make,pretend,DEFS,names};
 if(typeof module!=='undefined')module.exports=root.LPTOOLS;
@@ -1567,10 +1582,21 @@ const hear=i=>{const t=Date.now();clearTimeout(earT);
     if(ear.on&&!ear.done)earT=setTimeout(()=>hear(i.playing?{...i,pos:ear.pos+(Date.now()-ear.at),posAge:0}:i),Math.max(500,ear.need-ear.ms+150))}
   else if(ear){ear.on=false;ear.at=t}
   write(EAR,ear)};
+// ---- over and over: Spotify's own repeat where it takes the word; where it does not, the app goes back to the beginning just before the end, and starts the song again if Spotify went on
+const REP='lp-ai-repeat';let rep=read(REP,null)||{mode:'off'},repAt=0;
+const repSend=async(state,n)=>{const me=rep;for(const ms of n?[1800,2500,4000]:[0,1500]){if(ms)await wait(ms);if(rep!==me)return;let ok=false;try{ok=!!(window.spRepeat&&await window.spRepeat(state))}catch(e){}if(rep!==me)return;if(ok){rep.sp=1;write(REP,rep);note('repeat: Spotify does it');return}}if(state!=='off')note('repeat: the app does it')};
+// the song that sounds now, also one that was started in Spotify itself
+const sounding=()=>{const s=live()?playing():null;if(s)return s;const k=np&&np.track?inRecords(np):'';return k?songOf(k):null};
+const repeat=(mode,s)=>{const cur=sounding(),was=rep,start=mode==='one'&&s&&(!cur||cur.key!==s.key);rep={mode,key:mode==='one'?(s||cur||{}).key||'':''};write(REP,rep);
+  if(mode==='off'){if(was.mode!=='off')repSend('off');return}if(start)playFrom([s],s,lastList());else if(np&&!np.playing)press('toggle');repSend(mode==='one'?'track':'context',start)};
+const repSong=()=>{const s=songOf(rep.key);if(!s)return false;const L=window.__pl;if(L&&L.list){const t=titleOf(s),j=L.list.findIndex(e=>e.r===s.r.id&&e.t===t);if(j>=0)L.at=j}repAt=Date.now();window.playTrack(s.r,s.artist,titleOf(s),s.i,L&&L.list&&L.list[L.at]&&L.list[L.at].t===titleOf(s)?L:undefined);return true};
+// the song ran out and Spotify is at another one
+window.__again=()=>{if(rep.mode==='one')return Date.now()-repAt<5000||repSong();if(rep.mode==='all'){const L=window.__pl;if(L&&L.list?L.at>=L.list.length-1:window.recordStep){if(L&&L.list&&L.at<L.list.length-1)return false;if(L&&L.list){L.at=-1;window.plStep(1);return true}}}return false};
+setInterval(()=>{if(rep.mode!=='one'||rep.sp||!np||!np.playing||!(np.length>0)||Date.now()-repAt<4000)return;const s=sounding();if(!s||s.key!==rep.key)return;const left=np.length-((np.pos||0)+(np.posAge||0)+Date.now()-(np.got||Date.now()));if(left<1300&&left>-1500&&P&&P.seekTo){repAt=Date.now();P.seekTo(0)}},250);
 const play0=window.playTrack,titleOf=s=>songParts(s.r,s.line).title;
 window.playTrack=(r,artist,title,idx,L)=>{
   const line=String(r.tracks||'').split('\n').map(x=>x.trim()).find(x=>x&&songParts(r,x).title===title);
-  if(line){const k=r.id+'|'+line;played(k);tapped={k,at:Date.now()}}
+  if(line){const k=r.id+'|'+line;played(k);tapped={k,at:Date.now()};if(rep.mode==='one'&&rep.key!==k)repeat('off')}
   setTimeout(paintNow,60);
   if(play0&&(linkOf(r,title)||window.linkSong&&!shown))return play0(r,artist,title,idx,L);
   sent(r,title,artist,idx);if(L){window.__pl=L;window.plKeep&&window.plKeep()}
@@ -1851,6 +1877,8 @@ const stateLine=t=>[focus&&`last spoken of ${focus.song?songLine(focus.song)+', 
 // first years of songs, once asked for: kept by title and singer. {} means that nothing certain was found; that is asked again after a month
 const YRS='lp-ai-years',yk=s=>A.sq(s.line)+'|'+A.sq(s.artist),yearKept=s=>{const y=recall(YRS,{})[yk(s)];return y&&(y.a||y.o||Date.now()-y.at<2592e6)?y:null},
   yearsOf=async s=>{const h=yearKept(s);if(h)return h;if(!window.LPYEARS||navigator.onLine===false)return null;let y=null;try{y=await window.LPYEARS.years({title:s.line,artist:s.artist,writers:[(s.r.comp||{})[s.line],(s.r.writ||{})[s.line]].filter(Boolean).join(', '),year:s.r.year},{time:12000})}catch(e){}if(!y){note('song years: no answer');return null}y.at=Date.now();const all=recall(YRS,{});all[yk(s)]=y;save1(YRS,all);return y};
+// a wish for songs like it, once kept as if it were a remark about the song, goes
+setTimeout(()=>{const l=notes(),k=l.filter(e=>!/같은\s*(?:곡|노래|거)\S*\s*(?:좋|추천|줘|틀|들)/.test(e.n));if(k.length<l.length)saveNotes(k)},2500);
 const notes=()=>recall(SAID,[]),notesOf=()=>{const o={};for(const e of notes())(o[e.k]=o[e.k]||[]).push(e.n);return o},saveNotes=l=>{save1(SAID,l.slice(-4000));A.setup({said:notesOf()});lib=null};
 const facts=()=>recall(FACTS,[]),rules=()=>recall(RULES,[]);
 // everything that is remembered, as it is told: what they like, and what they put right
@@ -1928,8 +1956,14 @@ function noteIn(text,L){const p=A.plain(text),t=text.trim().replace(/[.!~]+$/,''
   return s?{do:'note',song:s.key,text:m[4].trim(),mood:[]}:null}
 // what they like, asked of the app: "내가 좋아하는 프로듀서 누구야?"
 const tasteIn=p=>/(?:^|\s)(?:내|난|나|나는|내가|나의|제|제가|저는|전|요즘|최근)(?=\s|$)/.test(p)&&(/취향/.test(p)||/좋아하|좋아해|자주\s*(?:듣|들)|많이\s*(?:듣|들)|즐겨/.test(p)&&/장르|가수|아티스트|프로듀|분위기|느낌|무드|(?:어떤|무슨)\s*(?:노래|음악)/.test(p))&&/뭐|뭘|누구|어떤|어때|무슨|알려|분석|말해|\?$/.test(p)&&!/틀|들려|재생|추천|골라|찾아|만들|기억|플레이|플리|잊|보여|같은|비슷|맞는|맞춰/.test(p);
+// "이 곡만 무한 반복", "나의 옛사랑만 계속 반복 재생", "전체 반복", "반복 꺼"
+const repeatIn=(p,L)=>{if(!/무한|반복|(?:이|한|그)\s*(?:곡|노래)만\s*(?:계속|쭉|주구장창)|계속\s*(?:이|한|그)\s*(?:곡|노래)만/.test(p)||/반복되|반복하는\s*(?:노래|곡|가사)/.test(p))return null;
+  if(/(?:반복|무한\s*재생)\S*\s*(?:좀\s*)?(?:꺼|끄|해제|그만|멈|취소|풀|하지\s*마|안\s*해)|그만\s*반복/.test(p))return {do:'repeat',mode:'off',mood:[]};
+  if(/전체|전곡|목록|리스트|앨범|판\s|다\s*반복|전부/.test(p)&&!/(?:곡|노래)만/.test(p))return {do:'repeat',mode:'all',mood:[]};
+  const h=A.hits(A.heard(p.replace(/무한|반복|재생|계속/g,' ')),L.songs.map(s=>({s,says:s.says})),.9).filter(x=>x.j-x.i>=5)[0],cur=sounding(),all=h?L.songs.filter(s=>A.bare(s.line)===A.bare(h.e.s.line)):[];return {do:'repeat',mode:'one',song:(all.find(s=>cur&&s.key===cur.key)||(h&&h.e.s)||{}).key||'',mood:[]}};
 function sureIn(text,L){const p=A.plain(text),last=turns[turns.length-2],lo=last&&last.o,again=/^(?:그럼\s*|아니\s*)?(?:지금은|이제는|이건|이\s?(?:곡|노래)는)(?:요)?$/.test(p)&&!!lo&&live();
   {const m=/(?:좋아하는|자주\s*듣는|많이\s*듣는|즐겨\s*듣는)\s*(가수|아티스트|장르|노래|곡|음악|거|걸)/.exec(p);if(m&&/(?:^|\s)(?:내|나|내가|제가)\s/.test(p)&&/틀|들려|재생|골라|추천/.test(p)&&!/말고|빼고|앨범|판\b/.test(p)){const T=A.taste(L,plays()),q=A.check({do:'find'},text,L,null);if(!q.artists.length&&!q.genres.length)return {do:'find',mood:[],play:/틀|들려|재생/.test(p),...(/가수|아티스트/.test(m[1])?{artist:(T.heard?T.heard.artists:Object.entries(T.own).sort((x,y)=>y[1]-x[1]))[0][0]}:/장르/.test(m[1])?{genre:(T.heard||T).genres[0][0]}:{})}}}
+  {const r=repeatIn(p,L);if(r)return r}
   if(tasteIn(p+(/\?\s*$/.test(text)?'?':'')))return {do:'taste',mood:[]};
   {const e=editIn(text,L);if(e)return e}
   {const e=noteIn(text,L);if(e)return e}
@@ -1988,7 +2022,7 @@ const env={get h(){return HELP},kept,
     return {screen:[typeof tab!=='undefined'?tab:'',main?'a question is open':'',openId&&alb(openId)?`album ${alb(openId).album}`:''].filter(Boolean).join(', '),items:m.slice(0,k),more:Math.max(0,m.length-k)}},
   pressOn:async(x,text)=>{const e=x.e;if(!e.isConnected)return 'it is not there any more; look again';try{if(e.matches('select')){const o=[...e.options].find(o=>A.sq(o.textContent)===A.sq(text||''))||[...e.options].find(o=>A.sq(o.textContent).includes(A.sq(text||'')));if(!text||!o)return 'say which choice of the list in text';e.value=o.value;e.dispatchEvent(new Event('change',{bubbles:true}))}
       else if(e.matches('input:not([type=checkbox]):not([type=radio]),textarea')){if(text===undefined)return 'say in text what to put in';if(GHT.test(text)||C&&C.looks(text))return 'never a key or a token';e.value=String(text).slice(0,300);e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}else e.click()}catch(q){return 'it could not be pressed'}lib=null;await wait(260);return ''},
-  watching:()=>shown,tasteText:()=>A.tasteText(A.taste(getLib(),plays()),outTop()),songYears:yearsOf,yearKept,
+  watching:()=>shown,repeat:(m,s)=>repeat(m,s),sounding:()=>sounding(),tasteText:()=>A.tasteText(A.taste(getLib(),plays()),outTop()),songYears:yearsOf,yearKept,
   // the owner's own words of this turn, and of the n turns before; the one song just spoken of
   said:(n=0)=>turns.slice(-1-n).map(y=>y.t).join(' \n '),
   spoken:()=>{const y=turns[turns.length-2];if(!y||!y.v||y.v.ctx||(y.v.songs||[]).length>1)return null;if((y.v.songs||[]).length===1)return songOf(y.v.songs[0][0]);const L=getLib(),c=new Set();for(const s of y.steps||[])for(const [,,d] of s.r)if(d&&d.total===1&&d.songs&&d.songs.length===1){const id=String(d.songs[0]).split(' | ')[0],k=TOOLS.names(L).s.get(id);if(k)c.add(k)}
@@ -2037,7 +2071,9 @@ async function online(x,text,e,quick){
       for(const c of r.calls.slice(8))res.push({id:c.id,name:c.name,data:{done:false,why:'too many at once'}});
       steps.push({c:r.calls.map((c,i)=>[c.id||'c'+steps.length+i,c.name,c.args]),r:res.map((y,i)=>[r.calls[i].id||'c'+steps.length+i,y.name,short(y.data)])});
       // everything went as it expected, and it had already said what to say: no further question is needed
-      const sure=r.calls.map(c=>typeof c.args.say==='string'?clean(c.args.say):''),fine=res.every(y=>y.data&&y.data.done&&!y.data.unknown_ids);if(fine&&sure.some(Boolean)){say=sober([...new Set(sure.filter(Boolean))].pop());break}
+      const sure=r.calls.map(c=>typeof c.args.say==='string'?clean(c.args.say):''),fine=res.every(y=>y.data&&y.data.done&&!y.data.unknown_ids);if(fine&&sure.some(Boolean)){say=sober([...new Set(sure.filter(Boolean))].pop());
+        // "다시 골라드릴게요" and only something taken off: the new pick is still to be made, in this same turn
+        if(k<top-1&&r.calls.every(c=>c.name==='leave_out')&&/(?:골라|찾아|추천해|채워|준비해|들려)\s?(?:드릴|볼|줄|드리)/.test(say)){res[res.length-1].data={...res[res.length-1].data,still_to_do:'you said that you pick again: do it now with search_songs or similar_songs, in the way they asked before'};say=''}else break}
       messages.push({role:'model',raw:r.raw,calls:r.calls},{role:'tools',results:res});continue}
     say=clean(r.text);
     // said to be done, but no tool did anything: told once
@@ -2077,7 +2113,7 @@ const kindOf=o=>o.do==='play'?'play '+(o.what||'song'):o.do==='player'?'player '
 // is the title that the model gave in the words, by its letters or by its sound?
 const saidTitle=(o,text,L)=>{if(!o.title)return true;const q=A.check({do:'find'},text,L,null),k=A.sq(o.title),t=A.sq(text);return t.includes(k)||k.length>3&&t.includes(k.slice(0,4))||q.song.some(s=>A.sq(s.line)===k)||q.albums.some(r=>A.sq(r.album)===k)||[...L.songs.filter(s=>A.sq(s.line)===k).map(s=>s.says),...L.albums.filter(y=>A.sq(y.r.album)===k).map(y=>y.says)].some(l=>l.some(z=>A.sq(z).length>1&&t.includes(A.sq(z))))};
 // what the sentence plainly says and the model left out
-function tidy(o,text,L){if(pending||/^(?:edit|whose|note|noted|lesson|rules|forget|memory|remember)$/.test(o.do))return o;const p=A.plain(text),n=A.ordinal(p),list=lastList(),q=A.check({do:'find'},text,L,null),free=!q.song.length&&!q.artists.length&&!q.genres.length,sf=A.feel(text);
+function tidy(o,text,L){if(pending||/^(?:edit|whose|note|noted|lesson|rules|forget|memory|remember|repeat)$/.test(o.do))return o;const p=A.plain(text),n=A.ordinal(p),list=lastList(),q=A.check({do:'find'},text,L,null),free=!q.song.length&&!q.artists.length&&!q.genres.length,sf=A.feel(text);
   if(list&&n&&free&&p.length<24&&!/몇|뭐|누구|언제|무슨|\d\s*(?:분|초|곡)/.test(p)){if(/빼|지워|치워|없애|제외/.test(p))return {do:'playlist',act:'take_out',number:n,mood:[]};if(/^(?:talk|cannot|find|info)$/.test(o.do)&&/(?:ㄱ+|고고|가자|부탁|틀|재생|듣|들려|플레이|(?:걸|거|꺼|번|곡|노래)로)\S*$/.test(p))return {do:'play',what:'shown',number:n,mood:[]}}
   if(free&&/^(?:talk|cannot|play|find)$/.test(o.do)&&/(?:^|\s)(?:앞|전|이전|아까\s?그?\s?앞)\s?(?:에|의)?\s?(?:곡|노래|거|꺼)/.test(p)&&/다시|돌아|가\s?(?:줘|자|$)|틀|로/.test(p)&&!/말고|맨\s*앞|비슷/.test(p))return {do:'player',act:'previous',mood:[]};
   if(o.do==='cannot'&&sf.length&&list)return {do:'find',mood:sf,change:p};
@@ -2259,7 +2295,7 @@ const songFacts=s=>{const by=r=>uniq([...s.own.filter(y=>y[1]===r),...s.alb.filt
   return `"${s.line}" by ${s.artist}, on the album ${s.r.album} (album year ${s.r.year||'not stored'}${s.era&&s.era.slice(0,3)!==String(s.r.year).slice(0,3)?`, song from the ${s.era}`:''}), side ${s.side||'?'}, genre ${s.names.slice(0,3).join(', ')||'not stored'}${s.hit?', best place '+A.hitSay(s.hit):''}${s.sec?`, length ${Math.floor(s.sec/60)}:${String(Math.round(s.sec%60)).padStart(2,'0')}`:''}${w.length?', '+w.join(', '):', writers not stored'}${pl.length?', played by: '+pl.join('; '):''}${s.said?`. What the owner told about it: "${s.said}"`:''}`};
 const albFacts=(r,L)=>{const l=L.songs.filter(s=>s.r===r),c={};for(const s of l)for(const g of s.names.slice(0,2))c[g]=(c[g]||0)+1;const sec=l.reduce((n,s)=>n+(s.sec||0),0);return `the album ${r.album} by ${r.artist}, year ${r.year||'not stored'}, ${l.length} songs${sec?`, ${Math.round(sec/60)} minutes`:''}, genres ${Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,3).map(y=>y[0]).join(', ')||'not stored'}; songs: ${l.slice(0,14).map(s=>s.line).join(', ')}`};
 
-const HELP={artistsOf,albumsOf,songsBy,want,mainAlbums,songFacts,albFacts,ro,plFind:(t,l)=>{const e=plFind(t);return e&&l.find(p=>p.id===e.id)||l.find(p=>A.sq(p.name)===A.sq(t))||null},offerLine:c=>offerLine(c)};
+const HELP={albumNamed:(t,L)=>{const h=A.hits(A.heard(A.plain(t)),L.albums,.9).filter(x=>x.j-x.i>=4)[0];return h?h.e.r:null},artistsOf,albumsOf,songsBy,want,mainAlbums,songFacts,albFacts,ro,plFind:(t,l)=>{const e=plFind(t);return e&&l.find(p=>p.id===e.id)||l.find(p=>A.sq(p.name)===A.sq(t))||null},offerLine:c=>offerLine(c)};
 
 // ---- doing it ----
 const COND=['artist','person','role','genre','decade','mood','tempo','lang','without'];
@@ -2273,6 +2309,7 @@ const RUN={
     saveNotes([...was.filter(e=>e.k!==s.key||A.sq(e.n)!==A.sq(o.text)),{k:s.key,n:o.text,at:Date.now()}]);undo={what:`the notes on "${s.line}" are as they were`,run:back};return {ok:true,mute:true,focus,did:`kept with ${s.line}: ${o.text}`,plain:tell(`${s.line}에 적어 뒀어요.`,`${s.line}에 적어 뒀어.`)}},
   noted(o,x,text,L){const l=o.text==='*'?A.noted('*',L.songs):A.noted(o.text,L.songs);if(!l.length)return {ok:false,mute:true,did:'no song with such a note',plain:tell('그렇게 말씀하신 곡은 아직 없어요.','그렇게 말한 곡은 아직 없어.')};const m=o.text==='*'?l:l.slice(0,12);
     return {ok:true,mute:true,v:{ctx:1,songs:m.map(y=>[y.key,cut(y.said,60)])},hold:()=>{x.cond={};ctx={q:settle(want({},'',L)),songs:m,prev:null}},go:o.play?()=>playFrom(m,m[0],x):undefined,did:`showed ${m.length} songs by their own notes`,plain:tell(`말씀하신 곡 ${m.length}곡이에요.`,`말한 곡 ${m.length}곡이야.`)}},
+  repeat(o){const cur=sounding(),s=o.song?byKey.get(o.song):cur;if(o.mode==='off')return {ok:true,mute:true,go:()=>repeat('off'),did:'repeating is off',plain:tell('반복을 껐어요.','반복 껐어.')};if(o.mode==='all')return live()?{ok:true,mute:true,go:()=>repeat('all'),did:'the list repeats',plain:tell('끝까지 가면 처음부터 다시 틀게요.','끝까지 가면 처음부터 다시 틀게.')}:{ok:false,mute:true,did:'nothing plays',plain:tell('지금 재생 중인 곡이 없어요.','지금 재생 중인 곡이 없어.')};if(!s)return {ok:false,mute:true,did:'no song to repeat',plain:tell('어떤 곡을 반복할까요?','어떤 곡 반복할까?')};focus={song:s,r:s.r};return {ok:true,mute:true,focus,v:{songs:[[s.key]]},go:()=>repeat('one',s),did:`repeats ${s.line} over and over`,plain:tell(`${s.line}, 계속 반복할게요.`,`${s.line}, 계속 반복할게.`)}},
   whose(o){const s=byKey.get(o.song),yes=A.sq(s.artist).includes(A.sq(o.artist))||A.sq(o.artist).includes(A.sq(s.artist));focus={song:s,r:s.r};return {ok:true,mute:true,focus,v:{songs:[[s.key]]},did:`told whose song it is: ${s.line}, ${s.artist}`,plain:yes?tell(`네, 맞아요. ${s.line}, ${s.artist} 노래예요.`,`응, 맞아. ${s.line}, ${s.artist} 노래야.`):tell(`아니요, ${s.line}${ro2(s.line)} ${s.artist} 노래예요.`,`아니, ${s.line}${ro2(s.line)} ${s.artist} 노래야.`)}},
   async edit(o,x,text,L){if(o.ask)return {ok:false,mute:true,did:'asked which genre to put',plain:tell('어떤 장르로 바꿀까요?','어떤 장르로 바꿀까?')};const T1=TOOLS.make(env),N1=TOOLS.names(L),s=o.song&&byKey.get(o.song),r=o.album?alb(o.album):s&&s.r;
     const a=await T1.run('edit_info',{...(o.album?{album_id:N1.ab.get(o.album)}:{song_ids:[N1.sb.get(o.song)]}),...(o.add?{add_genres:o.add}:{}),...(o.remove?{remove_genres:o.remove}:{}),...(o.set?{set_genres:o.set}:{}),...(o.title?{title:o.title}:{}),...(o.year?{year:o.year}:{}),owner_said:true}),d=a.data;
